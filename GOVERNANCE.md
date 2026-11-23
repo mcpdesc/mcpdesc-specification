@@ -105,9 +105,9 @@ If an included proposal is later rejected or withdrawn, its normative implementa
 
 ## Branch and release model
 
-- `main` is the integration branch and the default view of the project. Community-released specification versions live in `spec/<version>/`, historical releases may use pointers to their canonical source, and the in-progress specification lives in `spec/draft/`.
-- All contribution branches target `main` via pull request. Normative feature branches change `spec/draft/` and all corresponding artifacts.
-- Community stable releases are frozen into `spec/<version>/` and tagged; `spec/draft/` is then re-initialized for subsequent work.
+- `main` is the integration branch and the default view of the project. Community-released specification versions live in `spec/<version>/`, historical releases may use pointers to their canonical source, and, when development is active, the in-progress specification lives in `spec/draft/`.
+- All contribution branches target `main` via pull request. When an active development version has been initialized, normative feature branches change `spec/draft/` and all corresponding artifacts.
+- Community stable releases are frozen into `spec/<version>/` and tagged. The next `spec/draft/` is initialized only when development of the next version explicitly begins.
 - `schemas/latest.json` identifies the latest stable schema, not the active draft.
 - Draft status may be represented separately in `schemas/draft.json` and `specification-status.json`.
 - Maintainers may publish annotated draft snapshot tags named `v<version>-draft.<iteration>` for community feedback. A draft snapshot does not change the `mcpdesc` conformance version, freeze `spec/draft/`, update `schemas/latest.json`, or satisfy the approval requirements for a stable release.

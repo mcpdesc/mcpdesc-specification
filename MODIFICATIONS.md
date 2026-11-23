@@ -6,8 +6,8 @@ source repository, commit, import date, method, and imported paths are recorded
 in [`ORIGIN.md`](ORIGIN.md).
 
 This is a provenance record, not a release changelog. Specification changes and
-release history are recorded in
-[`spec/draft/CHANGELOG.md`](spec/draft/CHANGELOG.md), proposals, release notes,
+release history are recorded in the versioned specification changelogs under
+[`spec/`](spec/), the repository [`CHANGELOG.md`](CHANGELOG.md), proposals, release notes,
 Git tags, and Git history. This aggregate record complements prominent
 file-local modification notices where the file format permits them.
 
@@ -16,8 +16,6 @@ file-local modification notices where the file format permits them.
 - `schemas/mcp-description/0.1.0.json` through `0.7.0.json` remain unchanged
   from the imported JSON Schema files. The stable v0.7.0 schema is preserved
   byte for byte.
-- `schemas/latest.json` remains the imported stable-version pointer until a
-  later stable specification is explicitly released.
 - `LICENSE` remains the imported Apache License 2.0 text.
 - The upstream attribution in `NOTICE` is preserved verbatim within the
   repository notice.
@@ -31,7 +29,11 @@ file-local modification notices where the file format permits them.
   the folder-versioned layout.
 - The imported v0.7.0 specification baseline, schema, guides, and examples were
   substantially revised to develop the v0.8.0 specification. The specification
-  changelog and proposal records describe those changes.
+  changelog and proposal records describe those changes. The v0.8.0 and v0.9.0
+  releases were frozen into `spec/0.8.0/` and `spec/0.9.0/`.
+- `schemas/latest.json` was updated on each community stable release and now
+  identifies v0.9.0. New schemas were added for v0.8.0 and later versions; the
+  imported schemas were not modified.
 - Repository-specific governance, contribution guidance, status metadata,
   validation scripts, fixtures, release tooling, and documentation were added
   or replaced to support independent community development.

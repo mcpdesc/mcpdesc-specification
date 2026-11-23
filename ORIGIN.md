@@ -1,8 +1,8 @@
 # Origin and provenance
 
-MCP Description v0.7.0 originated in the Cisco Open `mcptoolkit-contract` repository and remains the current stable release as of 2026-07-28; its canonical source stays there.
+MCP Description v0.7.0 originated in the Cisco Open `mcptoolkit-contract` repository, and its canonical source stays there.
 
-This repository is the development home for v0.8.0 and later community work. 
+This repository is the development home for v0.8.0 and later community work. The current stable release is v0.9.0; see [`specification-status.json`](specification-status.json).
 The transition changes future development and governance only — it is **not** a
 copyright assignment or donation, and it does not transfer Cisco's copyright in
 existing contributions.
