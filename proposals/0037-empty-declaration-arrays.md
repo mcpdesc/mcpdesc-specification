@@ -5,6 +5,7 @@
 - Created: 2026-12-05
 - Target version: 0.9.1 (proposed; subject to release decision)
 - Related issues: https://github.com/mcpdesc/mcpdesc-specification/issues/124
+- Review PR: https://github.com/mcpdesc/mcpdesc-specification/pull/125
 - Related proposals: 0013, 0025, 0028
 - AI assistance disclosure: GitHub Copilot assisted with historical research,
   field inventory, analysis, and drafting. The human contributor is responsible
