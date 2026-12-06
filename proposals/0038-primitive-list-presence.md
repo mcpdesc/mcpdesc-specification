@@ -6,6 +6,7 @@
 - Review period: 2026-12-06 through 2027-01-05
 - Target version: Next specification version, to be determined
 - Related issue: https://github.com/mcpdesc/mcpdesc-specification/issues/126
+- Review PR: https://github.com/mcpdesc/mcpdesc-specification/pull/127
 - Related proposals: 0013; [Proposal 0037](https://github.com/mcpdesc/mcpdesc-specification/pull/125)
 - AI assistance disclosure: GitHub Copilot assisted with protocol research,
   proposal analysis, drafting, and review preparation. The human contributor
