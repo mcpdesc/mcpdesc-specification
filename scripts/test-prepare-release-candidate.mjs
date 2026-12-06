@@ -36,7 +36,11 @@ try {
     'scripts/draft-assembly.mjs'
   ]) copy(relative);
 
-  const initial = JSON.parse(read('specification-status.json')).draft;
+  let initial = JSON.parse(read('specification-status.json')).draft;
+  if (initial.status !== 'release-candidate') {
+    prepare(1, initial.snapshotDate);
+    initial = JSON.parse(read('specification-status.json')).draft;
+  }
   assert.equal(initial.status, 'release-candidate');
   prepare(initial.iteration, initial.snapshotDate);
   const repeated = JSON.parse(read('specification-status.json')).draft;

@@ -26,6 +26,7 @@ const baseline = JSON.parse(fs.readFileSync(
   path.join(process.cwd(), 'scripts/fixtures/mcp-description-0.9.0-rc.2.schema.json'),
   'utf8'
 ));
+baseline.properties.mcpdesc.const = schema.properties.mcpdesc.const;
 for (const [name, selector] of Object.entries(definitions)) {
   const definition = schema.$defs[name];
   assert.equal(definition.type, 'object', `${name}: reject non-objects at the union level`);

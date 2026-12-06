@@ -286,15 +286,15 @@ function checkIncludedProposalSnapshots(specificationPath) {
   const manifest = fs.existsSync(path.join(root, manifestPath)) ? readText(manifestPath) : '';
   const directory = path.join(root, snapshotDirectory);
   if (!manifest) fail(`missing required file: ${manifestPath}`);
-  if (!fs.existsSync(directory)) {
+  if (!hasActiveDraft && !fs.existsSync(directory)) {
     fail(`missing proposal snapshot directory: ${snapshotDirectory}`);
     return;
   }
 
   const listed = [...manifest.matchAll(/\]\(proposal-snapshots\/([^/)]+\.md)\)/g)].map((match) => match[1]);
   const uniqueListed = new Set(listed);
-  const snapshots = fs.readdirSync(directory).filter((filename) => filename.endsWith('.md')).sort();
-  if (listed.length === 0) fail(`${manifestPath}: list the included proposal snapshots`);
+  const snapshots = fs.existsSync(directory) ? fs.readdirSync(directory).filter((filename) => filename.endsWith('.md')).sort() : [];
+  if (!hasActiveDraft && listed.length === 0) fail(`${manifestPath}: list the included proposal snapshots`);
   if (uniqueListed.size !== listed.length) fail(`${manifestPath}: duplicate proposal snapshot link`);
   for (const filename of snapshots) {
     if (!uniqueListed.has(filename)) fail(`${manifestPath}: proposal snapshot is not listed: ${filename}`);

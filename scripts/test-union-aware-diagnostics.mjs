@@ -11,6 +11,7 @@ const root = process.cwd();
 const candidate = candidateSpecification(root);
 const baseline = JSON.parse(fs.readFileSync('scripts/fixtures/mcp-description-0.9.0-rc.2.schema.json', 'utf8'));
 const current = JSON.parse(fs.readFileSync(candidate.schemaPath, 'utf8'));
+baseline.properties.mcpdesc.const = current.properties.mcpdesc.const;
 
 function compile(schema) {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -207,7 +208,7 @@ function assertSourceLocations(document, diagnostics, label) {
 }
 
 const misspelledTransport = {
-  mcpdesc: '0.9.0',
+  mcpdesc: candidate.version,
   info: { name: 'probe', version: '1.0.0' },
   protocolVersions: ['2025-11-25'],
   transports: [{ typ: 'stdio', command: 'probe' }]

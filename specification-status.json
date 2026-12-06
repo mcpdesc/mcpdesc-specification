@@ -6,5 +6,16 @@
     "path": "spec/0.9.0",
     "releaseTag": "v0.9.0",
     "releaseDate": "2026-11-16"
+  },
+  "draft": {
+    "version": "0.9.1",
+    "status": "community-working-draft",
+    "iteration": 1,
+    "snapshotTag": "v0.9.1-draft.1",
+    "snapshotDate": "2026-12-06",
+    "canonicalSource": "https://github.com/mcpdesc/mcpdesc-specification",
+    "branch": "main",
+    "path": "spec/draft",
+    "released": false
   }
 }
