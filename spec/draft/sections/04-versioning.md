@@ -120,7 +120,7 @@ For protocol version `V`, the Effective Protocol View `P_V(D)` of document `D` c
 4. retain applicable transports, capabilities, primitives, and nested declarations;
 5. remove `protocolVersions` from retained declarations because applicability is unambiguous;
 6. preserve semantically significant empty values and inheritance, including security declarations;
-7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; omit other ordinary declaration collections from which projection removes the last entry; and
+7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty primitive attribute listed in Section 3.3, and when filtering removes its last entry either omit it or retain its empty value; omit other ordinary declaration collections from which projection removes the last entry; and
 8. validate the projected document structurally and semantically for `V`.
 
 Projection produces an ordinary conforming MCP Description document, not a second format. A present primitive list asserts completeness for every root protocol version, including an empty list for a version to which no entry applies. A single root field cannot express unknown for one version and complete for another. <a id="req-view-projection-transports"></a>It MUST NOT materialize transport-dependent inherited values onto a primitive unless the operation also selects a transport and defines that resolution.
@@ -141,7 +141,7 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>A merge result MUST omit an ordinary declaration collection when it has no entries. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
 
 <a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
 

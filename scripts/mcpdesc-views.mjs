@@ -9,6 +9,15 @@ import { specificationVersion, validateDocument } from './validate-document.mjs'
 
 const scopedCollections = ['transports', 'capabilities', 'tools', 'resources', 'resourceTemplates', 'prompts'];
 const primitiveCollections = new Set(['tools', 'resources', 'resourceTemplates', 'prompts']);
+const emptyEquivalentPrimitiveAttributes = [
+  'icons',
+  'tags',
+  'elicitations',
+  'examples',
+  'interactionExamples',
+  'completionExamples',
+  'arguments',
+];
 const componentNamespaces = ['schemas', 'toolExamples', 'resourceExamples', 'resourceTemplateExamples', 'promptExamples'];
 
 function clone(value) {
@@ -42,6 +51,17 @@ function normalizeSecurity(owner) {
     .sort((left, right) => canonicalString(left).localeCompare(canonicalString(right)));
 }
 
+function normalizePrimitiveAttributes(declaration) {
+  for (const attribute of emptyEquivalentPrimitiveAttributes) {
+    const value = declaration[attribute];
+    if (Array.isArray(value) && value.length === 0) {
+      delete declaration[attribute];
+    } else if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) {
+      delete declaration[attribute];
+    }
+  }
+}
+
 function semanticCanonicalString(value) {
   const normalized = clone(value);
   if (Array.isArray(normalized.protocolVersions)) normalized.protocolVersions.sort();
@@ -50,6 +70,7 @@ function semanticCanonicalString(value) {
     if (!Array.isArray(normalized[collection])) continue;
     for (const item of normalized[collection]) {
       if (Array.isArray(item.protocolVersions)) item.protocolVersions.sort();
+      if (primitiveCollections.has(collection)) normalizePrimitiveAttributes(item);
       for (const elicitation of item.elicitations ?? []) {
         if (Array.isArray(elicitation.protocolVersions)) elicitation.protocolVersions.sort();
       }
@@ -65,7 +86,9 @@ function semanticDeclarationCanonicalString(value) {
 }
 
 function mergeDeclarationCanonicalString(value) {
-  return semanticDeclarationCanonicalString(value);
+  const normalized = clone(value);
+  normalizePrimitiveAttributes(normalized);
+  return semanticDeclarationCanonicalString(normalized);
 }
 
 function withoutScope(value) {
@@ -177,7 +200,7 @@ function projectUnchecked(document, version, pruneUnusedComponents = true) {
           const projectedElicitations = item.elicitations
             .filter((elicitation) => effectiveScope(elicitation, itemScope).includes(version))
             .map(withoutScope);
-          if (projectedElicitations.length) {
+          if (projectedElicitations.length || item.elicitations.length === 0) {
             projectedItem.elicitations = projectedElicitations;
           } else {
             delete projectedItem.elicitations;
@@ -314,7 +337,9 @@ function mergeCollection(views, collection, allVersions) {
   for (const [version, view] of views) {
     for (const declaration of view[collection] ?? []) {
       const unscoped = withoutScope(declaration);
-      const key = mergeDeclarationCanonicalString(unscoped);
+      const key = primitiveCollections.has(collection)
+        ? mergeDeclarationCanonicalString(unscoped)
+        : semanticDeclarationCanonicalString(unscoped);
       const existing = declarations.get(key) ?? { declaration: unscoped, versions: [] };
       existing.versions.push(version);
       declarations.set(key, existing);

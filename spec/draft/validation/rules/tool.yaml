@@ -732,20 +732,21 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.0, Sections 9.1 and 9.7
+      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3, 9.1, and 9.7
         locations:
+          - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/09-tools.md#req-tool-fields
           - sections/09-tools.md#req-tool-input-schema-required
           - sections/09-tools.md#req-execution-fields
-          - sections/12-elicitation.md#req-elicitations-non-empty
+          - sections/12-elicitation.md#req-elicitations-entries
           - sections/13-tags.md#req-entity-tags-shape
           - sections/13-tags.md#req-entity-tags-unique
     enforcement: internal
     status: internal
     fixtures:
-      - path: expected-invalid/empty-ordinary-nested-collections.json
-        pointer: "/tools/0/elicitations"
-        outcome: error
       - path: expected-invalid/missing-tool-input-schema.json
         pointer: "/tools/0"
         outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/tools/0"
+        outcome: passes

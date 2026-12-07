@@ -42,19 +42,20 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 <a id="req-omission-not-absence"></a>Unless a property's definition explicitly states otherwise, omission MUST NOT be interpreted as proof that the server does not support, expose, or use the corresponding runtime behavior.
 
-<a id="req-ordinary-collections-non-empty"></a>An optional ordinary declaration collection MUST contain at least one entry when present.
+<a id="req-ordinary-collections-non-empty"></a>An optional ordinary declaration collection identified below as non-empty MUST contain at least one entry when present.
 
-<a id="req-ordinary-collections-omitted"></a>A producer MUST omit such a property when it has no entries, and a consumer MUST reject a present empty collection.
+<a id="req-ordinary-collections-omitted"></a>A producer MUST omit a non-empty-required collection when it has no entries, and a consumer MUST reject a present empty collection.
+
+The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. An empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
 
 The non-empty collection requirement applies to:
 
-- Root `transports`, `securitySchemes`, `capabilities`, and `tags`.
+- Root `transports`, `securitySchemes`, `capabilities`, and `tags`, and `info.icons`.
 - The outer `components` object and each present component namespace map.
-- Icon, primitive tag-reference, Elicitation Declaration, Prompt Argument, and extension-capability collections.
-- Named Tool, Resource, Resource Template, and Prompt example maps.
-- Prompt and Resource Template `completionExamples` maps.
+- Icon collections outside the listed primitive attributes, and extension-capability collections.
+- Protocol scope arrays and required example-content collections as defined in their respective sections.
 
-This requirement does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections follow their own rules.
+This requirement does not constrain primitive tag-reference arrays, Elicitation Declaration arrays, Prompt `arguments`, named primitive example maps, Tool `interactionExamples`, or primitive `completionExamples`; these follow the rule above. It also does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections follow their own rules.
 
 An empty collection remains valid when its property definition assigns a distinct meaning to emptiness. <a id="req-security-empties-preserved"></a>Implementations MUST preserve `security: []`, `security: [{}]`, and empty scope arrays in Security Requirement Objects.
 

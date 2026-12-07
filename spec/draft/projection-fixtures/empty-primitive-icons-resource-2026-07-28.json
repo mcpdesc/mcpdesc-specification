@@ -1,0 +1,13 @@
+{
+  "description": "An empty Resource icons array is copied and passes the MCP 2026-07-28 Resource schema.",
+  "document": "documents/empty-primitive-icons.json",
+  "kind": "resource",
+  "expected": [
+    {
+      "uri": "example://resource",
+      "name": "resource-without-icons",
+      "icons": []
+    }
+  ],
+  "protocolVersion": "2026-07-28"
+}

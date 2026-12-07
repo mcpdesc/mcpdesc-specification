@@ -300,8 +300,9 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.0, Sections 10.1.1 and 10.2.1
+      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3, 10.1.1, and 10.2.1
         locations:
+          - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/10-resources.md#req-resource-fields
           - sections/10-resources.md#req-resource-template-fields
           - sections/13-tags.md#req-entity-tags-shape
@@ -312,3 +313,9 @@ rules:
       - path: expected-invalid/malformed-info-transport-tag-resource.json
         pointer: "/resources/0"
         outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/resources/0"
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/resourceTemplates/0"
+        outcome: passes

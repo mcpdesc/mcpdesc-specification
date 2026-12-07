@@ -79,12 +79,14 @@ A JSON document and a YAML document that decode to the same JSON-compatible data
 
 MCP Description-defined properties do not accept `null`; a property without a value is omitted. A `null` inside a JSON-compatible value, such as an example value, an extension value, or `_meta`, is data and is preserved.
 
-<a id="req-serialization-empty-collections"></a>An ordinary declaration collection with no entries MUST be omitted (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. <a id="req-serialization-empty-values-preserved"></a>Serialization MUST NOT convert omission into an explicit empty value. Implementations MUST preserve semantically significant empty values and MUST NOT convert them to omission. These forms are not interchangeable:
+<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including the empty primitive attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
 
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
 - An empty root primitive list asserts emptiness, while omission makes no list assertion.
+
+For the listed primitive attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 

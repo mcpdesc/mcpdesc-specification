@@ -12,12 +12,12 @@ The `prompts` array declares the prompt templates exposed by the MCP server. Eac
 | `name` | string | **Yes** | Programmatic prompt name (identifier). |
 | `title` | string | No | Human-readable display name for UI contexts. Available since MCP 2025-06-18. |
 | `description` | string | No | Human-readable Prompt description. |
-| `arguments` | non-empty array\<[Prompt Argument](#112-prompt-argument-object)\> | No | Prompt arguments. |
+| `arguments` | array\<[Prompt Argument](#112-prompt-argument-object)\> | No | Prompt arguments. Omission and an empty array both declare no arguments. |
 | `examples` | map\<string, [Prompt Example Object](#113-named-prompt-examples)\> | No | Named completed Prompt retrieval examples. |
 | `completionExamples` | map\<string, [Completion Example Object](#114-prompt-completion-examples)\> | No | Named `completion/complete` request-result observations for Prompt arguments. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-prompt-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while retrieving the Prompt (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-prompt-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while retrieving the Prompt (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Prompt is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Prompt declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -38,7 +38,7 @@ The `prompts` array declares the prompt templates exposed by the MCP server. Eac
 
 A Prompt Object MAY contain an `examples` map. Each value is either an inline Prompt Example Object or a Reference Object targeting `#/components/promptExamples/<name>` (see [Section 17](#17-reusable-components-and-local-references)).
 
-<a id="req-prompt-examples-map"></a>When present, the map MUST contain at least one entry. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Prompt declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant.
+<a id="req-prompt-examples-map"></a>The map MAY be empty; an empty map declares no named examples. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Prompt declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant.
 
 <a id="req-prompt-example-references-resolved"></a>A referenced example MUST be resolved before the requirements of the containing Prompt and its effective protocol scope are applied.
 
@@ -69,7 +69,7 @@ Prompt examples are MCP Description metadata, not fields of the MCP Prompt type.
 
 ### 11.4 Prompt Completion Examples
 
-A Prompt Object MAY contain `completionExamples`, a non-empty map from a local example name to an inline Completion Example Object. Unlike Prompt `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Prompt declaration identifies the completion target.
+A Prompt Object MAY contain `completionExamples`, a map from a local example name to an inline Completion Example Object. The map MAY be empty; an empty map declares no completion examples. Unlike Prompt `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Prompt declaration identifies the completion target.
 
 <a id="req-prompt-completion-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Prompt declaration. Entry order is not semantically significant. A Completion Example Object MAY carry `x-*` specification extensions and contains these fields:
 

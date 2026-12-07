@@ -27,8 +27,8 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 Initialized the 0.9.1 draft from the 0.9.0 stable release. The draft aims to
 preserve 0.9.0 document validity after updating version and schema identity,
 while allowing clarified meanings. [PR127](https://github.com/mcpdesc/mcpdesc-specification/pull/127)
-is implemented for review but not accepted; [PR125](https://github.com/mcpdesc/mcpdesc-specification/pull/125)
-remains under review and is not implemented. The draft tag is not published.
+and [PR125](https://github.com/mcpdesc/mcpdesc-specification/pull/125) are
+implemented for review but not accepted. The draft tag is not published.
 See the [0.9.0 to 0.9.1 migration notes](guides/migration-0.9-to-0.9.1.md).
 
 - Allow empty root primitive lists and distinguish omitted, empty, and complete
@@ -36,6 +36,15 @@ See the [0.9.0 to 0.9.1 migration notes](guides/migration-0.9-to-0.9.1.md).
   an undeclared list for native list projection rather than treating it as empty.
 - A present 0.9.0 list may be partial, so retargeting it without establishing
   completeness can change its meaning even when it remains valid.
+- Allow empty `icons`, `tags`, `elicitations`, and `examples` on primitive
+  declarations, Tool `interactionExamples`, Prompt and Resource Template
+  `completionExamples`, and Prompt `arguments`. Omitted and empty selected
+  attributes declare no entries; serialization and projection preserve explicit
+  empties, and merge treats them as zero entries. Root collections, `info.icons`,
+  protocol scopes, and security empties retain their existing rules.
+- Add native projection postcondition fixtures for empty Prompt arguments across
+  all supported MCP versions and empty primitive icons for every applicable type
+  and version. Proposal 0037 remains review-stage and is not accepted.
 
 ## [0.9.0] — 2026-11-16
 

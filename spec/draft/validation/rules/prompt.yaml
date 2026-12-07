@@ -60,8 +60,9 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.0, Sections 11.1 and 11.2
+      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3, 11.1, and 11.2
         locations:
+          - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/11-prompts.md#req-prompt-fields
           - sections/11-prompts.md#req-prompt-argument-fields
           - sections/13-tags.md#req-entity-tags-shape
@@ -69,6 +70,6 @@ rules:
     enforcement: internal
     status: internal
     fixtures:
-      - path: expected-invalid/empty-ordinary-nested-collections.json
-        pointer: "/prompts/0/arguments"
-        outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/prompts/0"
+        outcome: passes

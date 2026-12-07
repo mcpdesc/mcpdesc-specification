@@ -4,7 +4,7 @@
 
 An Elicitation Declaration documents that fulfilling a Tool, Resource, Resource Template, or Prompt may require additional interaction with the user through the MCP client.
 
-Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. <a id="req-elicitations-non-empty"></a>When present, the array MUST contain at least one declaration.
+Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. The array MAY be empty; an empty array declares no Elicitation Declarations and does not assert that no runtime interaction occurs. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
 
 A Resource Template declaration applies to `resources/read` operations on concrete Resource URIs produced from that template. It does not describe elicitation during template discovery.
 

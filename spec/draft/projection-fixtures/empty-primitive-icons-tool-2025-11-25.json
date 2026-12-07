@@ -1,0 +1,15 @@
+{
+  "description": "An empty Tool icons array is copied and passes the MCP 2025-11-25 Tool schema.",
+  "document": "documents/empty-primitive-icons.json",
+  "kind": "tool",
+  "expected": [
+    {
+      "name": "tool-without-icons",
+      "inputSchema": {
+        "type": "object"
+      },
+      "icons": []
+    }
+  ],
+  "protocolVersion": "2025-11-25"
+}

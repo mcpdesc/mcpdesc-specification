@@ -18,9 +18,9 @@ The `tools` array declares the tools exposed by the MCP server. Each tool repres
 | `execution` | [Execution Object](#97-execution-object) | No | Task-augmented execution support. MCP 2025-11-25 only. |
 | `examples` | map&lt;string, Tool Example Object&gt; | No | Named complete Tool invocation/result pairs. |
 | `interactionExamples` | map&lt;string, Tool Interaction Example Object&gt; | No | Named ordered semantic client-input scenarios attached to one Tool invocation. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-tool-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while fulfilling the Tool (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-tool-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while fulfilling the Tool (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Tool is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Tool declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -59,7 +59,7 @@ For MCP 2026-07-28, `inputSchema` properties MAY use `x-mcp-header` to map an in
 
 ### 9.3 Named Tool Examples
 
-A Tool Object MAY contain `examples`, a map from a local example name to an inline Tool Example Object or a Reference Object targeting `#/components/toolExamples/<name>`. <a id="req-tool-examples-map"></a>When present, the map MUST contain at least one entry. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Tool declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. <a id="req-tool-example-references-resolved"></a>A referenced example MUST be resolved before any requirement that depends on the containing Tool or its effective protocol scope is applied.
+A Tool Object MAY contain `examples`, a map from a local example name to an inline Tool Example Object or a Reference Object targeting `#/components/toolExamples/<name>`. The map MAY be empty; an empty map declares no named examples. <a id="req-tool-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Tool declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. <a id="req-tool-example-references-resolved"></a>A referenced example MUST be resolved before any requirement that depends on the containing Tool or its effective protocol scope is applied.
 
 <a id="req-tool-example-fields"></a>A Tool Example Object contains these core properties and MAY carry `x-*` specification extensions:
 
@@ -92,7 +92,7 @@ Tool Examples are MCP Description metadata, not fields of the MCP Tool type. <a 
 
 ### 9.4 Tool Interaction Examples
 
-A Tool Object MAY contain `interactionExamples`, a non-empty map from a local scenario name to a Tool Interaction Example Object. <a id="req-interaction-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`, is case-sensitive, and is scoped to the containing Tool declaration. The map is declaration-local: MCP Description 0.9.1 defines no `components` namespace for interaction scenarios.
+A Tool Object MAY contain `interactionExamples`, a map from a local scenario name to a Tool Interaction Example Object. The map MAY be empty; an empty map declares no named scenarios. <a id="req-interaction-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`, is case-sensitive, and is scoped to the containing Tool declaration. The map is declaration-local: MCP Description 0.9.1 defines no `components` namespace for interaction scenarios.
 
 Tool `interactionExamples` are separate from completed Tool `examples`. <a id="req-tool-example-not-interaction"></a>A producer MUST NOT place an incomplete workflow, semantic interaction step, or non-terminal Tool result in the completed `examples` map.
 

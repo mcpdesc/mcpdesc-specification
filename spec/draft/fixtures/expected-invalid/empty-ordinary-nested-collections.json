@@ -19,16 +19,7 @@
       "name": "empty_tool_collections",
       "inputSchema": {
         "type": "object"
-      },
-      "icons": [],
-      "tags": [],
-      "elicitations": []
-    }
-  ],
-  "prompts": [
-    {
-      "name": "empty_prompt_collections",
-      "arguments": []
+      }
     }
   ]
 }

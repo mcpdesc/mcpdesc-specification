@@ -1,0 +1,39 @@
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json
+mcpdesc: 0.9.1
+info:
+  name: empty-primitive-attributes
+  version: 1.0.0
+protocolVersions:
+  - "2026-07-28"
+tools:
+  - name: empty-tool
+    inputSchema:
+      type: object
+    icons: []
+    tags: []
+    elicitations: []
+    examples: {}
+    interactionExamples: {}
+resources:
+  - uri: example://resource
+    name: empty-resource
+    icons: []
+    tags: []
+    elicitations: []
+    examples: {}
+resourceTemplates:
+  - uriTemplate: example://resource/{id}
+    name: empty-resource-template
+    icons: []
+    tags: []
+    elicitations: []
+    examples: {}
+    completionExamples: {}
+prompts:
+  - name: empty-prompt
+    arguments: []
+    icons: []
+    tags: []
+    elicitations: []
+    examples: {}
+    completionExamples: {}

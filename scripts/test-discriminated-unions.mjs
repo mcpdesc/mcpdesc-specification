@@ -291,6 +291,17 @@ for (const directory of ['examples', 'fixtures']) {
   for (const relative of fs.readdirSync(root, { recursive: true }).filter((name) => /\.(?:json|ya?ml)$/.test(name))) {
     const full = path.join(root, relative);
     const document = decodeDocumentSource(fs.readFileSync(full, 'utf8'), documentFormatForPath(full), full);
+    if (relative === 'expected-valid/empty-primitive-attributes.json') {
+      assert.equal(baselineAjv.getSchema(baselineExports.document)(document), false,
+        'The frozen baseline rejects proposal 0037 empty primitive attributes');
+      for (const { runtime, standalone } of modes) {
+        assert.equal(runtime.document(document), true);
+        assert.equal(standalone.document(document), true);
+      }
+      accepted++;
+      corpus++;
+      continue;
+    }
     if (relative === 'expected-invalid/elicitation-response-unknown-member.json') {
       assert.equal(baselineAjv.getSchema(baselineExports.document)(document), true);
       for (const { runtime, standalone } of modes) {

@@ -27,3 +27,19 @@ complete. When completeness cannot be established, retain the 0.9.0 document
 or omit that list in the new description. Structural validity alone cannot
 establish that an assertion is true; this is a potentially breaking semantic
 change even though 0.9.0 shapes remain valid after retargeting.
+
+## Empty primitive attributes
+
+This draft permits empty `icons`, `tags`, `elicitations`, and `examples` on
+Tool, Resource, Resource Template, and Prompt declarations; empty Tool
+`interactionExamples`; empty Prompt and Resource Template `completionExamples`;
+and empty Prompt `arguments`. Omission and an empty value both declare no
+entries for these attributes. This does not assert runtime absence. The change
+does not apply to root collections, `info.icons`, protocol scopes, security, or
+other empty values with their own meanings.
+
+Producers targeting 0.9.0 must omit these attributes when empty. An explicit
+conversion to 0.9.0 may omit them only at the listed primitive paths, then
+validate the result against the 0.9.0 schema. Preserve security empties, empty
+scopes, protocol-native values, and all other data. No 0.9.1-to-0.9.0 conversion
+profile is currently defined.

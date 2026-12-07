@@ -133,6 +133,45 @@ rules:
       - path: projection-fixtures/prompt-arguments-2024-11-05.json
         pointer: /expected/arguments
         outcome: passes
+      - path: projection-fixtures/empty-prompt-arguments-2024-11-05.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-prompt-arguments-2025-03-26.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-prompt-arguments-2025-06-18.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-prompt-arguments-2025-11-25.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-prompt-arguments-2026-07-28.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-tool-2025-11-25.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-tool-2026-07-28.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-resource-2025-11-25.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-resource-2026-07-28.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-resource-template-2025-11-25.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-resource-template-2026-07-28.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-prompt-2025-11-25.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/empty-primitive-icons-prompt-2026-07-28.json
+        pointer: /expected
+        outcome: passes
       - path: projection-fixtures/tools-list-2025-11-25.json
         pointer: /expected
         outcome: passes
@@ -188,6 +227,7 @@ rules:
         locations:
           - sections/04-versioning.md#req-view-projection
           - sections/04-versioning.md#req-view-projection-transports
+          - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/03-document-structure.md#req-security-empties-preserved
           - sections/07-security.md#req-security-empty-distinction
           - sections/07-security.md#req-security-projection
@@ -245,6 +285,9 @@ rules:
         pointer: /expected
         outcome: passes
       - path: view-fixtures/view-tool-interaction-examples-2025-11-25.json
+        pointer: /expected
+        outcome: passes
+      - path: view-fixtures/view-empty-primitive-attributes.json
         pointer: /expected
         outcome: passes
     notes: >-
@@ -317,6 +360,9 @@ rules:
       - path: view-fixtures/merge-unscoped-conflict.json
         pointer: /expectedFailure
         outcome: error
+      - path: view-fixtures/merge-empty-primitive-attributes.json
+        pointer: /expected
+        outcome: passes
     notes: >-
       Checked by the cases in view-fixtures/; scripts/test-view-fixtures.mjs also
       checks the round-trip invariant of Section 4.13 for every merge result.

@@ -183,19 +183,20 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 <a id="req-omission-not-absence"></a>Unless a property's definition explicitly states otherwise, omission MUST NOT be interpreted as proof that the server does not support, expose, or use the corresponding runtime behavior.
 
-<a id="req-ordinary-collections-non-empty"></a>An optional ordinary declaration collection MUST contain at least one entry when present.
+<a id="req-ordinary-collections-non-empty"></a>An optional ordinary declaration collection identified below as non-empty MUST contain at least one entry when present.
 
-<a id="req-ordinary-collections-omitted"></a>A producer MUST omit such a property when it has no entries, and a consumer MUST reject a present empty collection.
+<a id="req-ordinary-collections-omitted"></a>A producer MUST omit a non-empty-required collection when it has no entries, and a consumer MUST reject a present empty collection.
+
+The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. An empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
 
 The non-empty collection requirement applies to:
 
-- Root `transports`, `securitySchemes`, `capabilities`, and `tags`.
+- Root `transports`, `securitySchemes`, `capabilities`, and `tags`, and `info.icons`.
 - The outer `components` object and each present component namespace map.
-- Icon, primitive tag-reference, Elicitation Declaration, Prompt Argument, and extension-capability collections.
-- Named Tool, Resource, Resource Template, and Prompt example maps.
-- Prompt and Resource Template `completionExamples` maps.
+- Icon collections outside the listed primitive attributes, and extension-capability collections.
+- Protocol scope arrays and required example-content collections as defined in their respective sections.
 
-This requirement does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections follow their own rules.
+This requirement does not constrain primitive tag-reference arrays, Elicitation Declaration arrays, Prompt `arguments`, named primitive example maps, Tool `interactionExamples`, or primitive `completionExamples`; these follow the rule above. It also does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections follow their own rules.
 
 An empty collection remains valid when its property definition assigns a distinct meaning to emptiness. <a id="req-security-empties-preserved"></a>Implementations MUST preserve `security: []`, `security: [{}]`, and empty scope arrays in Security Requirement Objects.
 
@@ -417,7 +418,7 @@ For protocol version `V`, the Effective Protocol View `P_V(D)` of document `D` c
 4. retain applicable transports, capabilities, primitives, and nested declarations;
 5. remove `protocolVersions` from retained declarations because applicability is unambiguous;
 6. preserve semantically significant empty values and inheritance, including security declarations;
-7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; omit other ordinary declaration collections from which projection removes the last entry; and
+7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty primitive attribute listed in Section 3.3, and when filtering removes its last entry either omit it or retain its empty value; omit other ordinary declaration collections from which projection removes the last entry; and
 8. validate the projected document structurally and semantically for `V`.
 
 Projection produces an ordinary conforming MCP Description document, not a second format. A present primitive list asserts completeness for every root protocol version, including an empty list for a version to which no entry applies. A single root field cannot express unknown for one version and complete for another. <a id="req-view-projection-transports"></a>It MUST NOT materialize transport-dependent inherited values onto a primitive unless the operation also selects a transport and defines that resolution.
@@ -438,7 +439,7 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>A merge result MUST omit an ordinary declaration collection when it has no entries. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
 
 <a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
 
@@ -914,9 +915,9 @@ The `tools` array declares the tools exposed by the MCP server. Each tool repres
 | `execution` | [Execution Object](#97-execution-object) | No | Task-augmented execution support. MCP 2025-11-25 only. |
 | `examples` | map&lt;string, Tool Example Object&gt; | No | Named complete Tool invocation/result pairs. |
 | `interactionExamples` | map&lt;string, Tool Interaction Example Object&gt; | No | Named ordered semantic client-input scenarios attached to one Tool invocation. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-tool-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while fulfilling the Tool (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-tool-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while fulfilling the Tool (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Tool is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Tool declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -955,7 +956,7 @@ For MCP 2026-07-28, `inputSchema` properties MAY use `x-mcp-header` to map an in
 
 ### 9.3 Named Tool Examples
 
-A Tool Object MAY contain `examples`, a map from a local example name to an inline Tool Example Object or a Reference Object targeting `#/components/toolExamples/<name>`. <a id="req-tool-examples-map"></a>When present, the map MUST contain at least one entry. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Tool declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. <a id="req-tool-example-references-resolved"></a>A referenced example MUST be resolved before any requirement that depends on the containing Tool or its effective protocol scope is applied.
+A Tool Object MAY contain `examples`, a map from a local example name to an inline Tool Example Object or a Reference Object targeting `#/components/toolExamples/<name>`. The map MAY be empty; an empty map declares no named examples. <a id="req-tool-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Tool declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. <a id="req-tool-example-references-resolved"></a>A referenced example MUST be resolved before any requirement that depends on the containing Tool or its effective protocol scope is applied.
 
 <a id="req-tool-example-fields"></a>A Tool Example Object contains these core properties and MAY carry `x-*` specification extensions:
 
@@ -988,7 +989,7 @@ Tool Examples are MCP Description metadata, not fields of the MCP Tool type. <a 
 
 ### 9.4 Tool Interaction Examples
 
-A Tool Object MAY contain `interactionExamples`, a non-empty map from a local scenario name to a Tool Interaction Example Object. <a id="req-interaction-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`, is case-sensitive, and is scoped to the containing Tool declaration. The map is declaration-local: MCP Description 0.9.1 defines no `components` namespace for interaction scenarios.
+A Tool Object MAY contain `interactionExamples`, a map from a local scenario name to a Tool Interaction Example Object. The map MAY be empty; an empty map declares no named scenarios. <a id="req-interaction-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`, is case-sensitive, and is scoped to the containing Tool declaration. The map is declaration-local: MCP Description 0.9.1 defines no `components` namespace for interaction scenarios.
 
 Tool `interactionExamples` are separate from completed Tool `examples`. <a id="req-tool-example-not-interaction"></a>A producer MUST NOT place an incomplete workflow, semantic interaction step, or non-terminal Tool result in the completed `examples` map.
 
@@ -1121,9 +1122,9 @@ The `resources` array declares the static resources exposed by the MCP server. E
 | `size` | integer | No | Size of the raw Resource content in bytes. |
 | `annotations` | [Resource Annotations Object](#103-resource-annotations) | No | Audience, priority, and modification-time hints. |
 | `examples` | map\<string, [Resource Example Object](#1042-static-resource-example-object)\> | No | Named completed Resource read examples. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-resource-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading the Resource (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-resource-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading the Resource (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Resource is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Resource declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -1154,9 +1155,9 @@ The `resourceTemplates` array declares parameterized resource definitions using 
 | `annotations` | [Resource Annotations Object](#103-resource-annotations) | No | Audience, priority, and modification-time hints. |
 | `examples` | map\<string, [Resource Template Example Object](#1043-resource-template-example-object)\> | No | Named concrete URI and completed read-result examples. |
 | `completionExamples` | map\<string, [Completion Example Object](#1046-resource-template-completion-examples)\> | No | Named `completion/complete` request-result observations for template variables. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-resource-template-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading an expanded Resource (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-resource-template-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading an expanded Resource (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Resource Template is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Resource Template declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -1192,7 +1193,7 @@ MCP also uses the Resource Annotations type for content blocks: text, image, aud
 
 A Resource or Resource Template Object MAY contain an `examples` map. Each value is either an inline example object or a Reference Object (see [Section 17](#17-reusable-components-and-local-references)). A Resource references the `resourceExamples` component namespace, and a Resource Template references `resourceTemplateExamples`.
 
-<a id="req-resource-examples-map"></a>When present, the map MUST contain at least one entry. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. MCP Description 0.9.1 does not define separate example prose fields.
+<a id="req-resource-examples-map"></a>The map MAY be empty; an empty map declares no named examples. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. MCP Description 0.9.1 does not define separate example prose fields.
 
 <a id="req-resource-example-references-resolved"></a>A referenced example MUST be resolved before the URI, result-shape, content, and protocol-scope requirements of its use site are applied.
 
@@ -1251,7 +1252,7 @@ Examples and their URIs are untrusted. <a id="req-resource-example-no-secrets"><
 
 #### 10.4.6 Resource Template Completion Examples
 
-A Resource Template Object MAY contain `completionExamples`, a non-empty map from a local example name to an inline Completion Example Object. Unlike Resource Template `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Resource Template identifies the completion target.
+A Resource Template Object MAY contain `completionExamples`, a map from a local example name to an inline Completion Example Object. The map MAY be empty; an empty map declares no completion examples. Unlike Resource Template `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Resource Template identifies the completion target.
 
 <a id="req-template-completion-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Resource Template declaration. Entry order is not semantically significant. A Completion Example Object MAY carry `x-*` specification extensions and contains these fields:
 
@@ -1362,12 +1363,12 @@ The `prompts` array declares the prompt templates exposed by the MCP server. Eac
 | `name` | string | **Yes** | Programmatic prompt name (identifier). |
 | `title` | string | No | Human-readable display name for UI contexts. Available since MCP 2025-06-18. |
 | `description` | string | No | Human-readable Prompt description. |
-| `arguments` | non-empty array\<[Prompt Argument](#112-prompt-argument-object)\> | No | Prompt arguments. |
+| `arguments` | array\<[Prompt Argument](#112-prompt-argument-object)\> | No | Prompt arguments. Omission and an empty array both declare no arguments. |
 | `examples` | map\<string, [Prompt Example Object](#113-named-prompt-examples)\> | No | Named completed Prompt retrieval examples. |
 | `completionExamples` | map\<string, [Completion Example Object](#114-prompt-completion-examples)\> | No | Named `completion/complete` request-result observations for Prompt arguments. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-prompt-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while retrieving the Prompt (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-prompt-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while retrieving the Prompt (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Prompt is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Prompt declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -1388,7 +1389,7 @@ The `prompts` array declares the prompt templates exposed by the MCP server. Eac
 
 A Prompt Object MAY contain an `examples` map. Each value is either an inline Prompt Example Object or a Reference Object targeting `#/components/promptExamples/<name>` (see [Section 17](#17-reusable-components-and-local-references)).
 
-<a id="req-prompt-examples-map"></a>When present, the map MUST contain at least one entry. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Prompt declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant.
+<a id="req-prompt-examples-map"></a>The map MAY be empty; an empty map declares no named examples. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Prompt declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant.
 
 <a id="req-prompt-example-references-resolved"></a>A referenced example MUST be resolved before the requirements of the containing Prompt and its effective protocol scope are applied.
 
@@ -1419,7 +1420,7 @@ Prompt examples are MCP Description metadata, not fields of the MCP Prompt type.
 
 ### 11.4 Prompt Completion Examples
 
-A Prompt Object MAY contain `completionExamples`, a non-empty map from a local example name to an inline Completion Example Object. Unlike Prompt `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Prompt declaration identifies the completion target.
+A Prompt Object MAY contain `completionExamples`, a map from a local example name to an inline Completion Example Object. The map MAY be empty; an empty map declares no completion examples. Unlike Prompt `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Prompt declaration identifies the completion target.
 
 <a id="req-prompt-completion-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Prompt declaration. Entry order is not semantically significant. A Completion Example Object MAY carry `x-*` specification extensions and contains these fields:
 
@@ -1516,7 +1517,7 @@ prompts:
 
 An Elicitation Declaration documents that fulfilling a Tool, Resource, Resource Template, or Prompt may require additional interaction with the user through the MCP client.
 
-Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. <a id="req-elicitations-non-empty"></a>When present, the array MUST contain at least one declaration.
+Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. The array MAY be empty; an empty array declares no Elicitation Declarations and does not assert that no runtime interaction occurs. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
 
 A Resource Template declaration applies to `resources/read` operations on concrete Resource URIs produced from that template. It does not describe elicitation during template discovery.
 
@@ -1643,7 +1644,7 @@ tools:
 
 ## 13. Tags
 
-The root `tags` array is a flat, document-wide tag catalog for the MCP server. Tags are MCP Description metadata, not fields defined by the MCP protocol. <a id="req-tags-non-empty"></a>The array is OPTIONAL and MUST be non-empty when present. <a id="req-tags-omitted"></a>Producers MUST omit `tags` when they declare no catalog entries.
+The root `tags` array is a flat, document-wide tag catalog for the MCP server. Tags are MCP Description metadata, not fields defined by the MCP protocol. <a id="req-tags-non-empty"></a>The array is OPTIONAL and MUST be non-empty when present. <a id="req-tags-omitted"></a>Producers MUST omit root `tags` when they declare no catalog entries.
 
 When present, `tags` lists the tag names that Tools, Resources, Resource Templates, and Prompts can reference. <a id="req-tags-display-order"></a>Array order sets display priority: user interfaces and documentation SHOULD present earlier tags first.
 
@@ -1662,7 +1663,7 @@ When present, `tags` lists the tag names that Tools, Resources, Resource Templat
 
 ### 13.3 Tag References
 
-A Tool, Resource, Resource Template, or Prompt can carry its own `tags` array of tag names. <a id="req-entity-tags-shape"></a>A primitive's `tags` array MUST be non-empty when present and MUST contain only strings. <a id="req-entity-tags-unique"></a>It MUST NOT contain duplicate values.
+A Tool, Resource, Resource Template, or Prompt can carry its own `tags` array of tag names. A primitive's `tags` array MAY be empty; an empty array declares no tag references. <a id="req-entity-tags-shape"></a>Each value MUST be a string. <a id="req-entity-tags-unique"></a>It MUST NOT contain duplicate values.
 
 <a id="req-tags-references"></a>When the root `tags` array is present, every tag that a primitive references MUST be declared in it. When the root `tags` array is absent, primitive tags are unconstrained strings.
 
@@ -1895,12 +1896,14 @@ A JSON document and a YAML document that decode to the same JSON-compatible data
 
 MCP Description-defined properties do not accept `null`; a property without a value is omitted. A `null` inside a JSON-compatible value, such as an example value, an extension value, or `_meta`, is data and is preserved.
 
-<a id="req-serialization-empty-collections"></a>An ordinary declaration collection with no entries MUST be omitted (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. <a id="req-serialization-empty-values-preserved"></a>Serialization MUST NOT convert omission into an explicit empty value. Implementations MUST preserve semantically significant empty values and MUST NOT convert them to omission. These forms are not interchangeable:
+<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including the empty primitive attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
 
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
 - An empty root primitive list asserts emptiness, while omission makes no list assertion.
+
+For the listed primitive attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 

@@ -1,6 +1,6 @@
 ## 13. Tags
 
-The root `tags` array is a flat, document-wide tag catalog for the MCP server. Tags are MCP Description metadata, not fields defined by the MCP protocol. <a id="req-tags-non-empty"></a>The array is OPTIONAL and MUST be non-empty when present. <a id="req-tags-omitted"></a>Producers MUST omit `tags` when they declare no catalog entries.
+The root `tags` array is a flat, document-wide tag catalog for the MCP server. Tags are MCP Description metadata, not fields defined by the MCP protocol. <a id="req-tags-non-empty"></a>The array is OPTIONAL and MUST be non-empty when present. <a id="req-tags-omitted"></a>Producers MUST omit root `tags` when they declare no catalog entries.
 
 When present, `tags` lists the tag names that Tools, Resources, Resource Templates, and Prompts can reference. <a id="req-tags-display-order"></a>Array order sets display priority: user interfaces and documentation SHOULD present earlier tags first.
 
@@ -19,7 +19,7 @@ When present, `tags` lists the tag names that Tools, Resources, Resource Templat
 
 ### 13.3 Tag References
 
-A Tool, Resource, Resource Template, or Prompt can carry its own `tags` array of tag names. <a id="req-entity-tags-shape"></a>A primitive's `tags` array MUST be non-empty when present and MUST contain only strings. <a id="req-entity-tags-unique"></a>It MUST NOT contain duplicate values.
+A Tool, Resource, Resource Template, or Prompt can carry its own `tags` array of tag names. A primitive's `tags` array MAY be empty; an empty array declares no tag references. <a id="req-entity-tags-shape"></a>Each value MUST be a string. <a id="req-entity-tags-unique"></a>It MUST NOT contain duplicate values.
 
 <a id="req-tags-references"></a>When the root `tags` array is present, every tag that a primitive references MUST be declared in it. When the root `tags` array is absent, primitive tags are unconstrained strings.
 

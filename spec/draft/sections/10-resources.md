@@ -19,9 +19,9 @@ The `resources` array declares the static resources exposed by the MCP server. E
 | `size` | integer | No | Size of the raw Resource content in bytes. |
 | `annotations` | [Resource Annotations Object](#103-resource-annotations) | No | Audience, priority, and modification-time hints. |
 | `examples` | map\<string, [Resource Example Object](#1042-static-resource-example-object)\> | No | Named completed Resource read examples. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-resource-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading the Resource (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-resource-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading the Resource (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Resource is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Resource declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -52,9 +52,9 @@ The `resourceTemplates` array declares parameterized resource definitions using 
 | `annotations` | [Resource Annotations Object](#103-resource-annotations) | No | Audience, priority, and modification-time hints. |
 | `examples` | map\<string, [Resource Template Example Object](#1043-resource-template-example-object)\> | No | Named concrete URI and completed read-result examples. |
 | `completionExamples` | map\<string, [Completion Example Object](#1046-resource-template-completion-examples)\> | No | Named `completion/complete` request-result observations for template variables. |
-| `icons` | non-empty array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
-| `tags` | non-empty array\<string\> | No | Categorization tags. <a id="req-resource-template-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
-| `elicitations` | non-empty array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading an expanded Resource (see [Section 12](#12-elicitation-declarations)). |
+| `icons` | array\<Icon\> | No | Icons for UI display. Available since MCP 2025-11-25. |
+| `tags` | array\<string\> | No | Categorization tags. <a id="req-resource-template-tags-references"></a>When a root-level `tags` array is present, values MUST reference declared tag names (see [Section 13.3](#133-tag-references)). |
+| `elicitations` | array\<Elicitation Declaration Object\> | No | Additional user interactions that may be needed while reading an expanded Resource (see [Section 12](#12-elicitation-declarations)). |
 | `deprecated` | boolean | No | Whether the Resource Template is deprecated. |
 | `_meta` | object | No | Literal MCP metadata on the Resource Template declaration, subject to [Section 3.5](#35-mcp-_meta). Available since MCP 2025-06-18. |
 | `security` | Security Requirement Array | No | Primitive security override. |
@@ -90,7 +90,7 @@ MCP also uses the Resource Annotations type for content blocks: text, image, aud
 
 A Resource or Resource Template Object MAY contain an `examples` map. Each value is either an inline example object or a Reference Object (see [Section 17](#17-reusable-components-and-local-references)). A Resource references the `resourceExamples` component namespace, and a Resource Template references `resourceTemplateExamples`.
 
-<a id="req-resource-examples-map"></a>When present, the map MUST contain at least one entry. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. MCP Description 0.9.1 does not define separate example prose fields.
+<a id="req-resource-examples-map"></a>The map MAY be empty; an empty map declares no named examples. Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing declaration. They serve both as human-meaningful labels and as stable local selection names. Entry order is not semantically significant. MCP Description 0.9.1 does not define separate example prose fields.
 
 <a id="req-resource-example-references-resolved"></a>A referenced example MUST be resolved before the URI, result-shape, content, and protocol-scope requirements of its use site are applied.
 
@@ -149,7 +149,7 @@ Examples and their URIs are untrusted. <a id="req-resource-example-no-secrets"><
 
 #### 10.4.6 Resource Template Completion Examples
 
-A Resource Template Object MAY contain `completionExamples`, a non-empty map from a local example name to an inline Completion Example Object. Unlike Resource Template `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Resource Template identifies the completion target.
+A Resource Template Object MAY contain `completionExamples`, a map from a local example name to an inline Completion Example Object. The map MAY be empty; an empty map declares no completion examples. Unlike Resource Template `examples`, `completionExamples` entries cannot be Reference Objects and have no component namespace. The containing Resource Template identifies the completion target.
 
 <a id="req-template-completion-examples-map"></a>Each name MUST match `^[A-Za-z0-9._-]+$`. Names are case-sensitive and scoped to the containing Resource Template declaration. Entry order is not semantically significant. A Completion Example Object MAY carry `x-*` specification extensions and contains these fields:
 
