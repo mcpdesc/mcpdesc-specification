@@ -38,7 +38,6 @@
       "items": {
         "$ref": "#/$defs/prompt"
       },
-      "minItems": 1,
       "type": "array"
     },
     "protocolVersions": {
@@ -48,14 +47,12 @@
       "items": {
         "$ref": "#/$defs/resourceTemplate"
       },
-      "minItems": 1,
       "type": "array"
     },
     "resources": {
       "items": {
         "$ref": "#/$defs/resource"
       },
-      "minItems": 1,
       "type": "array"
     },
     "security": {
@@ -75,7 +72,6 @@
       "items": {
         "$ref": "#/$defs/tool"
       },
-      "minItems": 1,
       "type": "array"
     },
     "transports": {

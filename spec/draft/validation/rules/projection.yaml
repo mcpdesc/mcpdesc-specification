@@ -87,7 +87,8 @@ rules:
       schema. It does not repair values or invent defaults. A postcondition
       failure returns no projected value. It is an implementation or
       specification defect, unless validation warned about the Tool schema
-      under mcp.tool.schema.native-shape for that protocol version.
+      under mcp.tool.schema.native-shape for that protocol version. A list
+      projection reports an undeclared list instead of treating it as empty.
     applicability:
       protocolVersions:
         "2024-11-05": applies
@@ -111,6 +112,7 @@ rules:
           - sections/04-versioning.md#req-native-projection-postcondition
           - sections/04-versioning.md#req-native-projection-no-synthesis
           - sections/04-versioning.md#req-native-projection-lists
+          - sections/04-versioning.md#req-native-projection-list-unknown
           - sections/09-tools.md#req-tool-example-projection-omitted
           - sections/09-tools.md#req-interaction-projection-omitted
           - sections/04-versioning.md#req-native-projection-steps
@@ -132,6 +134,12 @@ rules:
         pointer: /expected/arguments
         outcome: passes
       - path: projection-fixtures/tools-list-2025-11-25.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/tools-list-undeclared.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/tools-list-empty.json
         pointer: /expected
         outcome: passes
       - path: projection-fixtures/tool-boolean-property-schema-2026-07-28.json
@@ -215,6 +223,9 @@ rules:
       - path: view-fixtures/view-protocol-scoped-primitives-2026-07-28.json
         pointer: /expected
         outcome: passes
+      - path: view-fixtures/view-primitive-lists-filtered-empty.json
+        pointer: /expected
+        outcome: passes
       - path: view-fixtures/view-resource-examples-2026-07-28.json
         pointer: /expected
         outcome: passes
@@ -244,7 +255,7 @@ rules:
   - id: mcpdesc.view.merge
     title: "Merge protocol views without guessing"
     description: >-
-      A merge validates every input, requires equivalent views for a shared
+      A merge validates every input, preserves primitive-list presence, requires equivalent views for a shared
       protocol version and equal unscoped metadata, collapses equivalent declarations,
       keeps differing ones as disjoint variants, renames colliding components,
       and fails rather than guess when inputs conflict.
@@ -265,6 +276,7 @@ rules:
           - sections/04-versioning.md#req-merge-equivalence
           - sections/04-versioning.md#req-merge-security
           - sections/04-versioning.md#req-merge-collections
+          - sections/04-versioning.md#req-merge-primitive-presence
           - sections/13-tags.md#req-tags-merge
           - sections/14-specification-extensions.md#req-extension-merge
           - sections/17-components.md#req-component-merge
@@ -290,6 +302,9 @@ rules:
       - path: view-fixtures/merge-protocol-scoped-primitives.json
         pointer: /expected
         outcome: passes
+      - path: view-fixtures/merge-primitive-list-presence-conflict.json
+        pointer: /expectedFailure
+        outcome: error
       - path: view-fixtures/merge-same-protocol-version-conflict.json
         pointer: /expectedFailure
         outcome: error

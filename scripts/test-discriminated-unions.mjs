@@ -27,6 +27,11 @@ const baseline = JSON.parse(fs.readFileSync(
   'utf8'
 ));
 baseline.properties.mcpdesc.const = schema.properties.mcpdesc.const;
+for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts']) {
+  assert.equal(baseline.properties[collection].minItems, 1);
+  assert.equal(schema.properties[collection].minItems, undefined);
+  delete baseline.properties[collection].minItems;
+}
 for (const [name, selector] of Object.entries(definitions)) {
   const definition = schema.$defs[name];
   assert.equal(definition.type, 'object', `${name}: reject non-objects at the union level`);

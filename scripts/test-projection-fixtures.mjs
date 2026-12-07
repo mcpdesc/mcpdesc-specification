@@ -44,7 +44,7 @@ const collection = { tool: 'tools', resource: 'resources', resourceTemplate: 're
 const identifierField = { tool: 'name', resource: 'uri', resourceTemplate: 'uriTemplate', prompt: 'name' };
 // Section 4.14: declaration fields that never reach an MCP value.
 const descriptionOnlyFields = new Set(['protocolVersions', 'examples', 'interactionExamples', 'completionExamples', 'tags', 'elicitations', 'deprecated', 'security', 'clientRequirements']);
-const projectionErrors = ['projection-source-invalid', 'projection-protocol-version-not-declared', 'projection-declaration-not-applicable'];
+const projectionErrors = ['projection-source-invalid', 'projection-protocol-version-not-declared', 'projection-declaration-not-applicable', 'projection-list-undeclared'];
 const postconditionError = 'projection-postcondition-failed';
 
 const mcpValidators = new Map();
@@ -164,6 +164,14 @@ for (const name of caseFiles) {
   }
 
   const view = resolveComponentReferences(projectProtocolView(source, protocolVersion)).document;
+  if (expectedError === 'projection-list-undeclared') {
+    if (identifier !== undefined || Object.hasOwn(view, collection[kind])) fail(`${where}: list must be omitted for ${expectedError}`);
+    continue;
+  }
+  if (identifier === undefined && !Object.hasOwn(view, collection[kind])) {
+    fail(`${where}: an omitted list must report projection-list-undeclared`);
+    continue;
+  }
   const declarations = view[collection[kind]] ?? [];
   const select = (id) => declarations.find((declaration) => declaration[identifierField[kind]] === id);
   if (expectedError === 'projection-declaration-not-applicable') {

@@ -35,6 +35,27 @@ uncheckedRequirements:
   - location: sections/03-document-structure.md#req-primitive-absence
     reason: runtime
     note: "Constrains how consumers interpret an absent collection."
+  - location: sections/03-document-structure.md#req-primitive-list-completeness
+    reason: guidance
+    note: "Completeness is an author assertion that document validation cannot establish."
+  - location: sections/03-document-structure.md#req-primitive-list-context
+    reason: runtime
+    note: "Constrains interpretation when external context is unavailable."
+  - location: sections/03-document-structure.md#req-primitive-list-security
+    reason: runtime
+    note: "Constrains security decisions made using external context."
+  - location: sections/03-document-structure.md#req-primitive-list-observation
+    reason: guidance
+    note: "A document cannot establish whether a listing was complete and consistent."
+  - location: sections/03-document-structure.md#req-primitive-list-incomplete-observation
+    reason: guidance
+    note: "A document cannot establish how an observation was obtained."
+  - location: sections/03-document-structure.md#req-primitive-list-pagination
+    reason: runtime
+    note: "Pagination behavior occurs outside the document."
+  - location: sections/04-versioning.md#req-merge-primitive-context
+    reason: processing
+    note: "External observation context is not encoded in merge inputs."
   - location: sections/03-document-structure.md#req-property-order
     reason: processing
     note: "Concerns how tools read a serialization, not a document value."

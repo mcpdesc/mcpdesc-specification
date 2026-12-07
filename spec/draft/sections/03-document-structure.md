@@ -25,10 +25,10 @@ Property ordering is not significant unless a field explicitly defines ordering 
 | `securitySchemes` | non-empty map\<string, [Security Scheme Object](#72-security-scheme-object)\> | No | Reusable named security schemes |
 | `security` | [Security Requirement Array](#73-security-requirement-array) | No | Default security requirements |
 | `capabilities` | non-empty array\<[Capabilities Object](#8-capabilities)\> | No | Protocol-scoped server capability declarations |
-| `tools` | non-empty array\<[Tool Object](#9-tools)\> | No | Tools declared by the document |
-| `resources` | non-empty array\<[Resource Object](#1011-resource-object)\> | No | Resources declared by the document |
-| `resourceTemplates` | non-empty array\<[Resource Template Object](#1021-resource-template-object)\> | No | Resource templates declared by the document |
-| `prompts` | non-empty array\<[Prompt Object](#11-prompts)\> | No | Prompts declared by the document |
+| `tools` | array\<[Tool Object](#9-tools)\> | No | Complete Tool list within the applicable context of the document |
+| `resources` | array\<[Resource Object](#1011-resource-object)\> | No | Complete static Resource list within the applicable context of the document |
+| `resourceTemplates` | array\<[Resource Template Object](#1021-resource-template-object)\> | No | Complete Resource Template list within the applicable context of the document |
+| `prompts` | array\<[Prompt Object](#11-prompts)\> | No | Complete Prompt list within the applicable context of the document |
 | `components` | [Components Object](#171-components-object) | No | Reusable schemas and named primitive examples |
 | `tags` | non-empty array\<[Tag Object](#13-tags)\> | No | Document-wide flat tag catalog for primitive categorization |
 
@@ -48,7 +48,7 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 The non-empty collection requirement applies to:
 
-- Root `transports`, `securitySchemes`, `capabilities`, `tools`, `resources`, `resourceTemplates`, `prompts`, and `tags`.
+- Root `transports`, `securitySchemes`, `capabilities`, and `tags`.
 - The outer `components` object and each present component namespace map.
 - Icon, primitive tag-reference, Elicitation Declaration, Prompt Argument, and extension-capability collections.
 - Named Tool, Resource, Resource Template, and Prompt example maps.
@@ -58,11 +58,23 @@ This requirement does not constrain embedded JSON Schemas, specification-extensi
 
 An empty collection remains valid when its property definition assigns a distinct meaning to emptiness. <a id="req-security-empties-preserved"></a>Implementations MUST preserve `security: []`, `security: [{}]`, and empty scope arrays in Security Requirement Objects.
 
-### 3.4 Zero-Primitive Descriptions
+### 3.4 Primitive List Assertions
 
-A document MAY omit all of `tools`, `resources`, `resourceTemplates`, and `prompts`. It can still describe a server under development, a legitimately empty server, or an authorization-scoped observation.
+Each root primitive list, `tools`, `resources`, `resourceTemplates`, or `prompts`, is independent:
 
-<a id="req-primitive-absence"></a>Absence of a primitive collection MUST NOT be interpreted as proof that no other runtime context exposes primitives of that kind.
+| State | Assertion for the applicable context and protocol versions |
+| --- | --- |
+| Omitted | No assertion about that list. |
+| Empty array | The list is empty. |
+| Non-empty array | The listed declarations form the complete list. |
+
+<a id="req-primitive-list-completeness"></a>A producer MUST NOT present a partial list as complete. <a id="req-primitive-absence"></a>Omission MUST NOT be interpreted as an empty list or as proof that no runtime context exposes primitives of that kind. A present list is an author assertion, not proof of current server behavior or authorization.
+
+External context determines whether an assertion describes the intended server surface or a single observation, including its authorization context and time. No default interpretation or context field is defined. <a id="req-primitive-list-context"></a>A consumer lacking this context MUST NOT assume a server-wide assertion. <a id="req-primitive-list-security"></a>Consumers making security decisions MUST account for uncertainty in context, freshness, and trust. Discovery does not establish that a Tool was called, a Resource read, or a Prompt retrieved, or that those actions are authorized.
+
+For a server surface, a present list asserts the complete list of that kind within the intended surface. For an observation, it asserts a completed discovery result in that observation context; it does not assert what other contexts or future observations expose. An empty `resources` list concerns static Resource declarations and does not rule out resources available through templates or other mechanisms. An empty `resourceTemplates` list does not rule out static resources.
+
+<a id="req-primitive-list-observation"></a>An observed list MUST be based on a completed listing, including all pages, with sufficient evidence of a consistent result. <a id="req-primitive-list-incomplete-observation"></a>If listing failed, was incomplete, or is known to be inconsistent, the producer MUST omit the field unless another reliable source establishes the list. Completing all pages does not itself guarantee consistency. An empty page does not establish completion; in MCP 2026-07-28 an empty-string `nextCursor` is a valid cursor. <a id="req-primitive-list-pagination"></a>Producers SHOULD follow the applicable MCP pagination rules.
 
 ### 3.5 MCP `_meta`
 

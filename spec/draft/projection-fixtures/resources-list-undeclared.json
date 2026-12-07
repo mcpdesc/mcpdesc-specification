@@ -1,0 +1,7 @@
+{
+  "description": "An omitted Resource list is unknown, not empty.",
+  "document": "../fixtures/expected-valid/minimal-zero-primitives.json",
+  "protocolVersion": "2026-07-28",
+  "kind": "resource",
+  "expectedError": "projection-list-undeclared"
+}

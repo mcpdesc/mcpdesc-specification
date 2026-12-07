@@ -185,7 +185,7 @@ function projectUnchecked(document, version, pruneUnusedComponents = true) {
         }
         return projectedItem;
       });
-    if (projected.length) {
+    if (projected.length || primitiveCollections.has(collection)) {
       result[collection] = projected;
     } else {
       delete result[collection];
@@ -350,6 +350,15 @@ export function mergeProtocolDescriptions(documents) {
   const result = unscopedDocumentPart(firstView);
   result.protocolVersions = versions;
   for (const collection of scopedCollections) {
+    if (primitiveCollections.has(collection)) {
+      const presence = [...views.values()].map((view) => Object.hasOwn(view, collection));
+      if (presence.some(Boolean) && !presence.every(Boolean)) {
+        throw new Error(`Conflicting ${collection} list presence across MCP protocol versions cannot be represented during merge`);
+      }
+      if (!presence.some(Boolean)) continue;
+      result[collection] = mergeCollection(views, collection, versions);
+      continue;
+    }
     const merged = mergeCollection(views, collection, versions);
     if (merged.length) result[collection] = merged;
   }

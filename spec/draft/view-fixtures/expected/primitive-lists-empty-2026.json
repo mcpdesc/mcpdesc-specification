@@ -1,0 +1,10 @@
+{
+  "mcpdesc": "0.9.1",
+  "info": { "name": "scoped-lists", "version": "1.0.0" },
+  "protocolVersions": ["2026-07-28"],
+  "security": [],
+  "tools": [],
+  "resources": [],
+  "resourceTemplates": [],
+  "prompts": []
+}

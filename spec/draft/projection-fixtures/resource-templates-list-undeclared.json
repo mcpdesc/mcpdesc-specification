@@ -1,0 +1,7 @@
+{
+  "description": "An omitted Resource Template list is unknown, not empty.",
+  "document": "../fixtures/expected-valid/minimal-zero-primitives.json",
+  "protocolVersion": "2026-07-28",
+  "kind": "resourceTemplate",
+  "expectedError": "projection-list-undeclared"
+}

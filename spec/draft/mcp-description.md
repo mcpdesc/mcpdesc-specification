@@ -33,7 +33,7 @@ This document is Community Working Draft 1 of MCP Description 0.9.1, prepared fo
 
 The draft starts from 0.9.0 and aims to preserve validity of 0.9.0 documents when their version and, if present, schema identity are updated. More precise semantics may change the interpretation of some documents; compatibility must be assessed as changes are implemented. Unchanged 0.9.0 documents continue to use the 0.9.0 schema.
 
-Proposals implemented in this draft are listed in [`PROPOSALS.md`](PROPOSALS.md); the baseline's proposals are recorded in [`../0.9.0/PROPOSALS.md`](../0.9.0/PROPOSALS.md). The open proposals for [primitive collection attributes](https://github.com/mcpdesc/mcpdesc-specification/pull/125) and [primitive list presence](https://github.com/mcpdesc/mcpdesc-specification/pull/127) are intended for consideration in this draft; they are not yet implemented.
+Proposals implemented in this draft are listed in [`PROPOSALS.md`](PROPOSALS.md); the baseline's proposals are recorded in [`../0.9.0/PROPOSALS.md`](../0.9.0/PROPOSALS.md). The review-stage [primitive list presence proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/127) is implemented in this draft but not yet accepted. The [primitive collection attributes proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/125) remains under review and is not yet implemented.
 
 ## 1. Introduction
 
@@ -101,19 +101,22 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ### 2.2 Definitions
 
 **MCP Description Document**
-A document conforming to this specification that describes an MCP server surface as the JSON-compatible data model defined in Section 3.1, serialized as conforming JSON or YAML.
+A document conforming to this specification that describes the complete server surface of an MCP server, or a partial surface corresponding to what's observed through a particular runtime context. The format of an MCP Description document may be JSON or YAML. Also a valid MCP Description document must conform to the JSON-compatible data model defined in Section 3.1.
 
 **Server Surface**
-The durable, externally relevant characteristics and behavior of an MCP server that MCP Description can represent, including transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
+The durable, externally relevant characteristics and behavior of an MCP server that an MCP Description document can represent, including transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
 
 **Described Server Surface**
-The server surface represented by an MCP Description Document. It need not include everything the server implements or exposes in every runtime context.
+A server surface represented by an MCP Description document. It does not need to include everything that server implements or exposes in every runtime context.
 
 **Effective Protocol View**
-The projection of an MCP Description Document containing the declarations applicable to one MCP protocol version.
+The projection of an MCP Description document containing the declarations applicable to one MCP protocol version.
+
+**Applicable Context and Observation**
+This is the context to consider when reading an MCP Description document. The context may be complete which means that the full server surface is described, or partial when the document corresponds only to what 's observed for a particular access and/or runtime condictions - defined as an Observation.
 
 **Primitive**
-A Tool, Resource, Resource Template, or Prompt declaration in an MCP Description. The [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server) calls Tools, Resources, and Prompts server primitives.
+A Tool, Resource, Resource Template, or Prompt declaration in an MCP Description. Indeed, the [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server) calls Tools, Resources, and Prompts server primitives.
 
 **Specification Extension**
 A property in an MCP Description document whose name begins with `x-` that provides vendor-specific metadata outside the core specification.
@@ -163,10 +166,10 @@ Property ordering is not significant unless a field explicitly defines ordering 
 | `securitySchemes` | non-empty map\<string, [Security Scheme Object](#72-security-scheme-object)\> | No | Reusable named security schemes |
 | `security` | [Security Requirement Array](#73-security-requirement-array) | No | Default security requirements |
 | `capabilities` | non-empty array\<[Capabilities Object](#8-capabilities)\> | No | Protocol-scoped server capability declarations |
-| `tools` | non-empty array\<[Tool Object](#9-tools)\> | No | Tools declared by the document |
-| `resources` | non-empty array\<[Resource Object](#1011-resource-object)\> | No | Resources declared by the document |
-| `resourceTemplates` | non-empty array\<[Resource Template Object](#1021-resource-template-object)\> | No | Resource templates declared by the document |
-| `prompts` | non-empty array\<[Prompt Object](#11-prompts)\> | No | Prompts declared by the document |
+| `tools` | array\<[Tool Object](#9-tools)\> | No | Complete Tool list within the applicable context of the document |
+| `resources` | array\<[Resource Object](#1011-resource-object)\> | No | Complete static Resource list within the applicable context of the document |
+| `resourceTemplates` | array\<[Resource Template Object](#1021-resource-template-object)\> | No | Complete Resource Template list within the applicable context of the document |
+| `prompts` | array\<[Prompt Object](#11-prompts)\> | No | Complete Prompt list within the applicable context of the document |
 | `components` | [Components Object](#171-components-object) | No | Reusable schemas and named primitive examples |
 | `tags` | non-empty array\<[Tag Object](#13-tags)\> | No | Document-wide flat tag catalog for primitive categorization |
 
@@ -186,7 +189,7 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 The non-empty collection requirement applies to:
 
-- Root `transports`, `securitySchemes`, `capabilities`, `tools`, `resources`, `resourceTemplates`, `prompts`, and `tags`.
+- Root `transports`, `securitySchemes`, `capabilities`, and `tags`.
 - The outer `components` object and each present component namespace map.
 - Icon, primitive tag-reference, Elicitation Declaration, Prompt Argument, and extension-capability collections.
 - Named Tool, Resource, Resource Template, and Prompt example maps.
@@ -196,11 +199,23 @@ This requirement does not constrain embedded JSON Schemas, specification-extensi
 
 An empty collection remains valid when its property definition assigns a distinct meaning to emptiness. <a id="req-security-empties-preserved"></a>Implementations MUST preserve `security: []`, `security: [{}]`, and empty scope arrays in Security Requirement Objects.
 
-### 3.4 Zero-Primitive Descriptions
+### 3.4 Primitive List Assertions
 
-A document MAY omit all of `tools`, `resources`, `resourceTemplates`, and `prompts`. It can still describe a server under development, a legitimately empty server, or an authorization-scoped observation.
+Each root primitive list, `tools`, `resources`, `resourceTemplates`, or `prompts`, is independent:
 
-<a id="req-primitive-absence"></a>Absence of a primitive collection MUST NOT be interpreted as proof that no other runtime context exposes primitives of that kind.
+| State | Assertion for the applicable context and protocol versions |
+| --- | --- |
+| Omitted | No assertion about that list. |
+| Empty array | The list is empty. |
+| Non-empty array | The listed declarations form the complete list. |
+
+<a id="req-primitive-list-completeness"></a>A producer MUST NOT present a partial list as complete. <a id="req-primitive-absence"></a>Omission MUST NOT be interpreted as an empty list or as proof that no runtime context exposes primitives of that kind. A present list is an author assertion, not proof of current server behavior or authorization.
+
+External context determines whether an assertion describes the intended server surface or a single observation, including its authorization context and time. No default interpretation or context field is defined. <a id="req-primitive-list-context"></a>A consumer lacking this context MUST NOT assume a server-wide assertion. <a id="req-primitive-list-security"></a>Consumers making security decisions MUST account for uncertainty in context, freshness, and trust. Discovery does not establish that a Tool was called, a Resource read, or a Prompt retrieved, or that those actions are authorized.
+
+For a server surface, a present list asserts the complete list of that kind within the intended surface. For an observation, it asserts a completed discovery result in that observation context; it does not assert what other contexts or future observations expose. An empty `resources` list concerns static Resource declarations and does not rule out resources available through templates or other mechanisms. An empty `resourceTemplates` list does not rule out static resources.
+
+<a id="req-primitive-list-observation"></a>An observed list MUST be based on a completed listing, including all pages, with sufficient evidence of a consistent result. <a id="req-primitive-list-incomplete-observation"></a>If listing failed, was incomplete, or is known to be inconsistent, the producer MUST omit the field unless another reliable source establishes the list. Completing all pages does not itself guarantee consistency. An empty page does not establish completion; in MCP 2026-07-28 an empty-string `nextCursor` is a valid cursor. <a id="req-primitive-list-pagination"></a>Producers SHOULD follow the applicable MCP pagination rules.
 
 ### 3.5 MCP `_meta`
 
@@ -402,10 +417,10 @@ For protocol version `V`, the Effective Protocol View `P_V(D)` of document `D` c
 4. retain applicable transports, capabilities, primitives, and nested declarations;
 5. remove `protocolVersions` from retained declarations because applicability is unambiguous;
 6. preserve semantically significant empty values and inheritance, including security declarations;
-7. omit every ordinary declaration collection from which projection removes the last entry; and
+7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; omit other ordinary declaration collections from which projection removes the last entry; and
 8. validate the projected document structurally and semantically for `V`.
 
-Projection produces an ordinary conforming MCP Description document, not a second format. <a id="req-view-projection-transports"></a>It MUST NOT materialize transport-dependent inherited values onto a primitive unless the operation also selects a transport and defines that resolution.
+Projection produces an ordinary conforming MCP Description document, not a second format. A present primitive list asserts completeness for every root protocol version, including an empty list for a version to which no entry applies. A single root field cannot express unknown for one version and complete for another. <a id="req-view-projection-transports"></a>It MUST NOT materialize transport-dependent inherited values onto a primitive unless the operation also selects a transport and defines that resolution.
 
 ### 4.13 Merge
 
@@ -425,6 +440,8 @@ Semantic equivalence need not preserve property order, redundant scopes, array o
 
 Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>A merge result MUST omit an ordinary declaration collection when it has no entries. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
 
+<a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
+
 ### 4.14 Native MCP Projection
 
 Native projection produces the MCP values that a server returns from `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` for one MCP protocol version. Unlike the Effective Protocol View (Section 4.12), its result is not an MCP Description document.
@@ -442,7 +459,7 @@ Because validation already rejects fields that `V` does not define, step 5 remov
 
 <a id="req-native-projection-no-synthesis"></a>Native projection MUST NOT add a field that the declaration does not contain, materialize a protocol default, copy a value into another field, or rewrite a value. An absent annotation hint stays absent, `execution.taskSupport` is not set to `"forbidden"`, no `$schema` is inserted into an embedded schema, and a Prompt argument without `required` stays without it. `deprecated` has no MCP counterpart and is omitted rather than moved into `_meta` or `description`.
 
-<a id="req-native-projection-lists"></a>The list projection of kind `k` for `V` is the sequence of `N_V(D, k, i)` for every declaration of kind `k` in `P_V(D)`, in document order. A failure for any declaration fails the whole list.
+<a id="req-native-projection-lists"></a>When the root list for kind `k` is present, its list projection for `V` is the sequence of `N_V(D, k, i)` for every declaration of kind `k` in `P_V(D)`, in document order; an asserted empty list produces `[]`. A failure for any declaration fails the whole list. <a id="req-native-projection-list-unknown"></a>When that root list is omitted, a list projection MUST fail with `projection-list-undeclared` rather than return an empty list.
 
 <a id="req-native-projection-no-repair"></a>A `projection-postcondition-failed` failure indicates a defect in this specification, its validator, or the implementation. The exception is a Tool and protocol version for which validation reports the warning of [Section 9.2](#req-tool-schema-native-shape). There, the failure reflects a restriction of the MCP `Tool` type that this specification reports but does not enforce. In either case, implementations MUST NOT repair the value.
 
@@ -1883,6 +1900,7 @@ MCP Description-defined properties do not accept `null`; a property without a va
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
+- An empty root primitive list asserts emptiness, while omission makes no list assertion.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 

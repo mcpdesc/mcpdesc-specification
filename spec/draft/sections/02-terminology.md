@@ -7,19 +7,22 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ### 2.2 Definitions
 
 **MCP Description Document**
-A document conforming to this specification that describes an MCP server surface as the JSON-compatible data model defined in Section 3.1, serialized as conforming JSON or YAML.
+A document conforming to this specification that describes the complete server surface of an MCP server, or a partial surface corresponding to what's observed through a particular runtime context. The format of an MCP Description document may be JSON or YAML. Also a valid MCP Description document must conform to the JSON-compatible data model defined in Section 3.1.
 
 **Server Surface**
-The durable, externally relevant characteristics and behavior of an MCP server that MCP Description can represent, including transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
+The durable, externally relevant characteristics and behavior of an MCP server that an MCP Description document can represent, including transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
 
 **Described Server Surface**
-The server surface represented by an MCP Description Document. It need not include everything the server implements or exposes in every runtime context.
+A server surface represented by an MCP Description document. It does not need to include everything that server implements or exposes in every runtime context.
 
 **Effective Protocol View**
-The projection of an MCP Description Document containing the declarations applicable to one MCP protocol version.
+The projection of an MCP Description document containing the declarations applicable to one MCP protocol version.
+
+**Applicable Context and Observation**
+This is the context to consider when reading an MCP Description document. The context may be complete which means that the full server surface is described, or partial when the document corresponds only to what 's observed for a particular access and/or runtime condictions - defined as an Observation.
 
 **Primitive**
-A Tool, Resource, Resource Template, or Prompt declaration in an MCP Description. The [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server) calls Tools, Resources, and Prompts server primitives.
+A Tool, Resource, Resource Template, or Prompt declaration in an MCP Description. Indeed, the [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server) calls Tools, Resources, and Prompts server primitives.
 
 **Specification Extension**
 A property in an MCP Description document whose name begins with `x-` that provides vendor-specific metadata outside the core specification.

@@ -12,6 +12,11 @@ const candidate = candidateSpecification(root);
 const baseline = JSON.parse(fs.readFileSync('scripts/fixtures/mcp-description-0.9.0-rc.2.schema.json', 'utf8'));
 const current = JSON.parse(fs.readFileSync(candidate.schemaPath, 'utf8'));
 baseline.properties.mcpdesc.const = current.properties.mcpdesc.const;
+for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts']) {
+  assert.equal(baseline.properties[collection].minItems, 1);
+  assert.equal(current.properties[collection].minItems, undefined);
+  delete baseline.properties[collection].minItems;
+}
 
 function compile(schema) {
   const ajv = new Ajv2020({ allErrors: true, strict: false });

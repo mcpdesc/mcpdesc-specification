@@ -47,7 +47,16 @@ tools:
 
 That's a valid MCP Description document. It declares a server with one tool accessible via stdio.
 
-The sample `$schema` value points to the exact schema resource for structural validation and editor tooling. The `mcpdesc` field carries the MCP Description conformance version independently of the schema resource.
+The sample `$schema` value points to the exact schema resource for structural validation and editor tooling. The `mcpdesc` field carries the MCP Description conformance version independently of the schema resource. The present `tools` list asserts that this is the complete Tool list in the applicable external context; omit it if the list is only partial or unknown.
+
+The [primitive list presence example](../examples/primitive-list-presence.yaml)
+asserts a complete Tool list, empty static Resource and Prompt lists, and no
+Resource Template list assertion. External context determines whether these
+are assertions about the intended server surface or a completed observation
+for a particular authorization context and time. The same document does not
+prove the server currently agrees, and an empty static Resource list does not
+rule out resources available through templates. An incomplete, failed, or
+known-inconsistent discovery listing is not evidence for a complete list.
 
 ## Step 2: Add Richer Info
 

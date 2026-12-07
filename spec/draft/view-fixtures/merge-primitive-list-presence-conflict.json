@@ -1,0 +1,6 @@
+{
+  "description": "Unknown lists in one version and asserted empty lists in another cannot be represented faithfully in one document.",
+  "operation": "merge",
+  "inputs": ["inputs/primitive-lists-unknown-2025.json", "expected/primitive-lists-empty-2026.json"],
+  "expectedFailure": "req-merge-primitive-presence"
+}

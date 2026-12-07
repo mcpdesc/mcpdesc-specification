@@ -43,6 +43,7 @@
         "projection-source-invalid",
         "projection-protocol-version-not-declared",
         "projection-declaration-not-applicable",
+        "projection-list-undeclared",
         "projection-postcondition-failed"
       ]
     },
@@ -76,6 +77,18 @@
         "properties": {
           "expected": {
             "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["identifier"]
+      },
+      "then": {
+        "properties": {
+          "expectedError": {
+            "not": { "const": "projection-list-undeclared" }
           }
         }
       }

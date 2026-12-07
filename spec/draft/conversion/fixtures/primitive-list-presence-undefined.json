@@ -1,0 +1,15 @@
+{
+  "description": "A 0.9.0 list cannot be automatically reclassified as complete without a conversion profile and external context.",
+  "document": {
+    "mcpdesc": "0.9.0",
+    "info": { "name": "partial-list", "version": "1.0.0" },
+    "protocolVersions": ["2026-07-28"],
+    "tools": [{ "name": "search", "inputSchema": { "type": "object" } }]
+  },
+  "from": "0.9.0",
+  "to": "0.9.1",
+  "expectedStatus": "unsupported",
+  "expectedDiagnostics": [
+    { "code": "conversion-path-undefined", "rule": "mcpdesc.conversion.path-defined", "path": [] }
+  ]
+}

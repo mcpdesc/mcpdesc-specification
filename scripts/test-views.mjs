@@ -61,10 +61,6 @@ for (const [property, emptyValue] of [
   ['transports', []],
   ['securitySchemes', {}],
   ['capabilities', []],
-  ['tools', []],
-  ['resources', []],
-  ['resourceTemplates', []],
-  ['prompts', []],
   ['tags', []]
 ]) {
   const invalid = { ...partial, [property]: emptyValue };
@@ -95,6 +91,43 @@ const partialView = projectProtocolView(partial, '2026-07-28');
 assert.equal('transports' in partialView, false);
 const mergedPartial = mergeProtocolDescriptions([partialView]);
 assert.equal('transports' in mergedPartial, false);
+
+for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts']) {
+  const empty = { ...partial, [collection]: [] };
+  assertStructurallyConforming(empty);
+  assert.deepEqual(projectProtocolView(empty, '2026-07-28')[collection], []);
+  assert.deepEqual(mergeProtocolDescriptions([empty])[collection], []);
+  assert.equal(semanticallyEquivalent(partial, empty), false);
+  const earlier = { ...partial, protocolVersions: ['2025-11-25'] };
+  const earlierEmpty = { ...earlier, [collection]: [] };
+  const mergedEmpty = mergeProtocolDescriptions([earlierEmpty, empty]);
+  assert.deepEqual(mergedEmpty[collection], []);
+  assert.ok(semanticallyEquivalent(projectProtocolView(mergedEmpty, '2025-11-25'), earlierEmpty));
+  assert.ok(semanticallyEquivalent(projectProtocolView(mergedEmpty, '2026-07-28'), empty));
+  assert.throws(() => mergeProtocolDescriptions([earlier, empty]), /list presence/);
+  assert.throws(() => mergeProtocolDescriptions([partial, empty]), /Conflicting Effective Protocol Views/);
+}
+
+const scopedPrimitiveEntries = {
+  tools: { name: 'search', inputSchema: { type: 'object' } },
+  resources: { name: 'resource', uri: 'test://resource' },
+  resourceTemplates: { name: 'template', uriTemplate: 'test://resource/{id}' },
+  prompts: { name: 'prompt' }
+};
+for (const [collection, declaration] of Object.entries(scopedPrimitiveEntries)) {
+  const source = {
+    ...partial,
+    protocolVersions: ['2025-11-25', '2026-07-28'],
+    [collection]: [{ ...declaration, protocolVersions: ['2025-11-25'] }]
+  };
+  const earlier = projectProtocolView(source, '2025-11-25');
+  const later = projectProtocolView(source, '2026-07-28');
+  assert.equal(earlier[collection].length, 1);
+  assert.deepEqual(later[collection], []);
+  const mergedViews = mergeProtocolDescriptions([earlier, later]);
+  assert.ok(semanticallyEquivalent(projectProtocolView(mergedViews, '2025-11-25'), earlier));
+  assert.ok(semanticallyEquivalent(projectProtocolView(mergedViews, '2026-07-28'), later));
+}
 
 function toolSchemaDocument(protocolVersions, inputSchema) {
   return {
@@ -244,7 +277,7 @@ assertStructurallyConforming(viewWithoutCapabilities);
 const primitiveScoped = structuredClone(scoped);
 primitiveScoped.tools = primitiveScoped.tools.filter((tool) => tool.protocolVersions?.includes('2025-11-25'));
 const viewWithoutTools = projectProtocolView(primitiveScoped, '2026-07-28');
-assert.equal('tools' in viewWithoutTools, false);
+assert.deepEqual(viewWithoutTools.tools, []);
 assertStructurallyConforming(viewWithoutTools);
 
 const merged = mergeProtocolDescriptions([view2025, view2026]);

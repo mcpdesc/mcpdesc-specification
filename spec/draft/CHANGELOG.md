@@ -26,10 +26,16 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 Initialized the 0.9.1 draft from the 0.9.0 stable release. The draft aims to
 preserve 0.9.0 document validity after updating version and schema identity,
-while allowing clarified meanings. Proposals [PR125](https://github.com/mcpdesc/mcpdesc-specification/pull/125)
-and [PR127](https://github.com/mcpdesc/mcpdesc-specification/pull/127) are
-under review and have not yet been implemented. The draft tag is not published.
+while allowing clarified meanings. [PR127](https://github.com/mcpdesc/mcpdesc-specification/pull/127)
+is implemented for review but not accepted; [PR125](https://github.com/mcpdesc/mcpdesc-specification/pull/125)
+remains under review and is not implemented. The draft tag is not published.
 See the [0.9.0 to 0.9.1 migration notes](guides/migration-0.9-to-0.9.1.md).
+
+- Allow empty root primitive lists and distinguish omitted, empty, and complete
+  non-empty lists. Preserve assertions through protocol views and merge; report
+  an undeclared list for native list projection rather than treating it as empty.
+- A present 0.9.0 list may be partial, so retargeting it without establishing
+  completeness can change its meaning even when it remains valid.
 
 ## [0.9.0] — 2026-11-16
 
