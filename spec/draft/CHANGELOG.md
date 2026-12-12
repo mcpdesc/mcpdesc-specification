@@ -22,7 +22,7 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 <!-- tocstop -->
 
-## Community Working Draft 1 — 2026-12-06 (`v0.9.1-draft.1`)
+## Community Working Draft 1 — 2026-12-12 (`v0.9.1-draft.1`)
 
 Initialized the 0.9.1 draft from the 0.9.0 stable release. The draft aims to
 preserve 0.9.0 document validity after updating version and schema identity,

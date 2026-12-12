@@ -6,7 +6,7 @@ draft-iteration: 1
 snapshot-tag: v0.9.1-draft.1
 released: false
 baseline: 0.9.0
-date: 2026-12-06
+date: 2026-12-12
 ---
 
 # MCP Description Specification
@@ -17,7 +17,7 @@ date: 2026-12-06
 
 **Baseline**: v0.9.0
 
-**Date**: 2026-12-06
+**Date**: 2026-12-12
 
 ## Abstract
 
