@@ -1,0 +1,12 @@
+{
+  "description": "An empty Prompt icons array is copied and passes the MCP 2026-07-28 Prompt schema.",
+  "document": "documents/empty-primitive-icons.json",
+  "kind": "prompt",
+  "expected": [
+    {
+      "name": "prompt-without-icons",
+      "icons": []
+    }
+  ],
+  "protocolVersion": "2026-07-28"
+}

@@ -1,0 +1,7 @@
+{
+  "description": "Filtering all scoped primitive declarations preserves all four present lists as empty and retains security emptiness.",
+  "operation": "view",
+  "inputs": ["../fixtures/expected-valid/primitive-list-scopes.json"],
+  "protocolVersion": "2026-07-28",
+  "expected": "expected/primitive-lists-empty-2026.json"
+}

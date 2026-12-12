@@ -1,0 +1,13 @@
+{
+  "description": "An empty Resource Template icons array is copied and passes the MCP 2025-11-25 ResourceTemplate schema.",
+  "document": "documents/empty-primitive-icons.json",
+  "kind": "resourceTemplate",
+  "expected": [
+    {
+      "uriTemplate": "example://resource/{id}",
+      "name": "template-without-icons",
+      "icons": []
+    }
+  ],
+  "protocolVersion": "2025-11-25"
+}

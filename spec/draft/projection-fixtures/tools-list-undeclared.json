@@ -1,0 +1,7 @@
+{
+  "description": "An omitted Tool list is unknown, not empty.",
+  "document": "../fixtures/expected-valid/minimal-zero-primitives.json",
+  "protocolVersion": "2026-07-28",
+  "kind": "tool",
+  "expectedError": "projection-list-undeclared"
+}

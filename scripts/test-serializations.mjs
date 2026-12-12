@@ -23,6 +23,18 @@ const jsonDocument = decodeDocumentSource(
 assert.deepEqual(yamlDocument, jsonDocument);
 assert.deepEqual(validateDocument(yamlDocument), validateDocument(jsonDocument));
 
+const presenceYaml = decodeDocumentSource(
+  `mcpdesc: ${candidateSpecification().version}\ninfo: {name: lists, version: 1.0.0}\nprotocolVersions: ["2026-07-28"]\ntools: []\nresources: []\nresourceTemplates: []\nprompts: []\nsecurity: []\n`,
+  'yaml',
+  'primitive-lists.yaml'
+);
+const presenceJson = decodeDocumentSource(JSON.stringify(presenceYaml), 'json', 'primitive-lists.json');
+assert.deepEqual(presenceJson, presenceYaml);
+for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts', 'security']) {
+  assert.deepEqual(presenceJson[collection], []);
+}
+assert.deepEqual(validateDocument(presenceJson).filter((diagnostic) => diagnostic.severity === 'error'), []);
+
 for (const spelling of ['.inf', '+.inf', '-.inf', '.NaN', '+.NAN', '-.nan', '1e400']) {
   assert.throws(
     () => decodeDocumentSource(`value: ${spelling}\n`, 'yaml', 'non-finite.yaml'),

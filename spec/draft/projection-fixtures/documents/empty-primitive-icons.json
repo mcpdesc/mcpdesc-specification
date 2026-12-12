@@ -1,0 +1,41 @@
+{
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json",
+  "mcpdesc": "0.9.1",
+  "info": {
+    "name": "empty-primitive-icons",
+    "version": "1.0.0"
+  },
+  "protocolVersions": [
+    "2025-11-25",
+    "2026-07-28"
+  ],
+  "tools": [
+    {
+      "name": "tool-without-icons",
+      "inputSchema": {
+        "type": "object"
+      },
+      "icons": []
+    }
+  ],
+  "resources": [
+    {
+      "uri": "example://resource",
+      "name": "resource-without-icons",
+      "icons": []
+    }
+  ],
+  "resourceTemplates": [
+    {
+      "uriTemplate": "example://resource/{id}",
+      "name": "template-without-icons",
+      "icons": []
+    }
+  ],
+  "prompts": [
+    {
+      "name": "prompt-without-icons",
+      "icons": []
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 This changelog records repository governance, release-process, and project-tooling changes. Changes to the MCP Description format are recorded in the versioned specification changelog, currently [0.9.0](spec/0.9.0/CHANGELOG.md).
 
+## 2026-12-06 — 0.9.1 draft
+
+- Initialized the [0.9.1 working draft](spec/draft/CHANGELOG.md) from the frozen 0.9.0 release and added a released-corpus compatibility check. The 0.9.0 schema remains the stable pointer.
+
 ## 0.9.0 release — 2026-11-16
 
 - Released the stable 0.9.0 artifact tree and promoted Proposals 0024–0036 as durable decision records. Downstream default adoption remains a separate coordination step.

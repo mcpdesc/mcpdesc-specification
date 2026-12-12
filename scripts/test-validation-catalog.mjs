@@ -163,6 +163,7 @@ const earlierManifest = {
   $schema: `${earlierSchemaUrl}#/$defs/catalog-manifest`,
   ruleFormatVersion: '1.1.0',
   snapshot: earlierSnapshot,
+  mcpdescVersion: earlierIdentity.mcpdescVersion,
   status: earlierIdentity.status,
   source: { ...bundle.manifest.source, tag: earlierIdentity.tag, specificationPath: earlierIdentity.specificationPath },
   ruleSchema: { url: earlierSchemaUrl, sha256: catalogDigest(earlierSchemaBytes) },

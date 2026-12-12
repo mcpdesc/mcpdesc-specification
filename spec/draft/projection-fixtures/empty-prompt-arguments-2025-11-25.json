@@ -1,0 +1,12 @@
+{
+  "description": "An explicitly empty Prompt arguments array is copied and passes the MCP 2025-11-25 Prompt schema.",
+  "document": "documents/empty-prompt-arguments.json",
+  "kind": "prompt",
+  "expected": [
+    {
+      "name": "no-arguments",
+      "arguments": []
+    }
+  ],
+  "protocolVersion": "2025-11-25"
+}

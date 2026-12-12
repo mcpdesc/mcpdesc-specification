@@ -1,0 +1,75 @@
+rules:
+  - id: mcpdesc.prompt.example.arguments
+    title: "Supply the Prompt arguments the example requires"
+    description: >-
+      A Prompt example supplies every required argument and no undeclared
+      argument. Check names against the containing Prompt, including when the
+      example comes from a reusable component. Omitted optional arguments do
+      not need placeholder values.
+    applicability:
+      protocolVersions: independent
+    owner: mcpdesc
+    summary: >-
+      A Prompt example supplies every required Prompt argument and no
+      undeclared argument.
+    surface: Prompt example
+    path: arguments
+    kind: mcpdesc-semantic
+    requirement: must
+    specification:
+      - reference: MCP Description 0.9.0, Section 11.3
+        locations:
+          - sections/11-prompts.md#req-prompt-example-arguments
+    sources:
+      - tier: 1
+        reference: MCP 2024-11-05 to 2026-07-28 schema.ts, interface PromptArgument, required ("Whether this argument must be provided")
+        locations:
+          - validation/mcp-schemas/2024-11-05/schema.ts#L588-L591
+          - validation/mcp-schemas/2025-03-26/schema.ts#L626-L629
+          - validation/mcp-schemas/2025-06-18/schema.ts#L727-L730
+          - validation/mcp-schemas/2025-11-25/schema.ts#L1011-L1014
+          - validation/mcp-schemas/2026-07-28/schema.ts#L1683-L1686
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-invalid/invalid-prompt-example-semantics.json
+        pointer: /prompts/0/examples/unknown-and-missing/arguments
+        outcome: error
+      - path: expected-invalid/component-contextual-examples.json
+        pointer: /components/promptExamples/bad-arguments
+        outcome: error
+      - path: expected-valid/named-prompt-examples.json
+        pointer: /prompts/2
+        outcome: passes
+
+  - id: mcpdesc.prompt.members
+    title: "Declare Prompts and arguments with their fields"
+    description: >-
+      A Prompt has a name, and each argument has a name. Both accept only the
+      properties of their Section 11 tables, each with its defined type.
+    owner: mcpdesc
+    summary: >-
+      Prompt and Prompt Argument Objects have their required fields, defined
+      property types, and no unknown properties.
+    surface: Prompt, PromptArgument
+    kind: structural
+    documentSchema:
+      - "#/$defs/prompt"
+      - "#/$defs/promptArgument"
+    requirement: must
+    applicability:
+      protocolVersions: independent
+    specification:
+      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3, 11.1, and 11.2
+        locations:
+          - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
+          - sections/11-prompts.md#req-prompt-fields
+          - sections/11-prompts.md#req-prompt-argument-fields
+          - sections/13-tags.md#req-entity-tags-shape
+          - sections/13-tags.md#req-entity-tags-unique
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/prompts/0"
+        outcome: passes

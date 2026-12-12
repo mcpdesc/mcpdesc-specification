@@ -1,0 +1,7 @@
+{
+  "description": "An explicitly empty Prompt list projects to an empty list.",
+  "document": "../fixtures/expected-valid/empty-primitive-lists.json",
+  "protocolVersion": "2026-07-28",
+  "kind": "prompt",
+  "expected": []
+}

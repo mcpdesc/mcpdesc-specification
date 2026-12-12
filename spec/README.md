@@ -17,6 +17,7 @@ Think of it as **OpenAPI for MCP servers**: a static description that enables di
 
 | Version | Status | Canonical source | Schema |
 |---------|--------|------------------|--------|
+| 0.9.1 | Community Working Draft 1 (`v0.9.1-draft.1`; unreleased) | [`draft/`](draft/) | [`../schemas/mcp-description/0.9.1.json`](../schemas/mcp-description/0.9.1.json) |
 | 0.9.0 | Current stable release | [`mcpdesc/mcpdesc-specification`](https://github.com/mcpdesc/mcpdesc-specification/tree/v0.9.0/spec/0.9.0) | [`../schemas/mcp-description/0.9.0.json`](../schemas/mcp-description/0.9.0.json) |
 | 0.8.0 | Previous stable release | [`mcpdesc/mcpdesc-specification`](https://github.com/mcpdesc/mcpdesc-specification/tree/v0.8.0/spec/0.8.0) | [`../schemas/mcp-description/0.8.0.json`](../schemas/mcp-description/0.8.0.json) |
 | 0.7.0 | Historical stable release | [`cisco-open/mcptoolkit-contract`](https://github.com/cisco-open/mcptoolkit-contract/tree/main/spec) | [`../schemas/mcp-description/0.7.0.json`](../schemas/mcp-description/0.7.0.json) |
@@ -55,6 +56,7 @@ read directly, without consulting git history. An in-progress working draft live
 
 ```
 spec/
+  draft/               Active 0.9.1 working draft
   0.9.0/               Frozen current stable release
   0.8.0/               Frozen previous stable release
   0.7.0/               Frozen release pointer (canonical source: Cisco Open)

@@ -18,6 +18,7 @@ export function assembleSpecification(root, versionDirectory = 'draft') {
     .replaceAll('../examples/', 'examples/')
     .replaceAll('../fixtures/', 'fixtures/')
     .replaceAll('../validation/', 'validation/')
+    .replace(/\.\.\/\.\.\/(?=\d+\.\d+\.\d+\/)/g, '../')
     .replaceAll('../../../schemas/', '../../schemas/');
 
   return { content: `${content}\n`, sections };

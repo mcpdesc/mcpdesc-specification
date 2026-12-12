@@ -1,0 +1,9 @@
+{
+  "description": "A single-version view preserves already-empty primitive attributes, including elicitations.",
+  "operation": "view",
+  "inputs": [
+    "inputs/empty-primitive-attributes.json"
+  ],
+  "protocolVersion": "2026-07-28",
+  "expected": "expected/empty-primitive-attributes-view.json"
+}

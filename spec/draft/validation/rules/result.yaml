@@ -1,0 +1,367 @@
+rules:
+  - id: mcp.completion.protocol-version
+    title: "Check completion example protocol support"
+    description: >-
+      MCP Description does not support completion examples for MCP 2024-11-05,
+      despite the underlying protocol defining completion. The registry
+      records that deliberate historical limitation. Scope completion examples
+      to supported versions instead of treating this as a missing capability
+      advertisement.
+    owner: mcp
+    summary: >-
+      Completion examples are available in every protocol version that defines
+      completion/complete and CompleteResult.
+    surface: CompleteResult
+    kind: structural
+    applicability:
+      protocolVersions:
+        "2024-11-05": applies
+        "2025-03-26": applies
+        "2025-06-18": applies
+        "2025-11-25": applies
+        "2026-07-28": applies
+    specification:
+      - reference: MCP Description 0.9.0, Sections 10.4.6 and 11.4 (no completion examples for MCP 2024-11-05)
+        locations:
+          - sections/10-resources.md#req-template-completion-protocol-versions
+          - sections/11-prompts.md#req-prompt-completion-protocol-versions
+    sources:
+      - tier: 1
+        reference: "MCP 2024-11-05 schema.ts, interfaces CompleteRequest (method completion/complete) and CompleteResult; the ServerCapabilities.completions capability is added in MCP 2025-03-26"
+        locations:
+          - validation/mcp-schemas/2024-11-05/schema.ts#L951-L972
+          - validation/mcp-schemas/2024-11-05/schema.ts#L974-L992
+          - validation/mcp-schemas/2025-03-26/schema.ts#L237-L240
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-invalid/invalid-completion-example-semantics.json
+        pointer: /prompts/0/completionExamples
+        outcome: error
+      - path: expected-warning/legacy-completion-examples.json
+        pointer: /resourceTemplates/0/completionExamples/issue-prefix
+        outcome: passes
+    gaps:
+      - protocolVersions: ["2024-11-05"]
+        behavior: >-
+          Completion examples are rejected with
+          completion-example-version-mismatch, although MCP 2024-11-05 defines
+          completion/complete. MCP Description does not support completion
+          examples for this protocol version: it is old and the use case is narrow.
+        resolution: not-fixed
+        reference: "Maintainer decision on issue #72, 2026-10-25"
+
+  - id: mcp.result.additional-properties.preserve
+    title: "Preserve fields on open results with a warning"
+    description: >-
+      An open MCP result can carry fields that its protocol version does not
+      define. Those values are preserved without assigning them later-version
+      meaning, and a warning identifies the affected version. Review the field
+      or split protocol variants if the warning is not intended.
+    owner: mcp
+    summary: >-
+      A field that an open MCP result type allows but the MCP protocol version does not
+      define is accepted and preserved without meaning, with a warning
+      attributed to that protocol version.
+    surface: Result
+    kind: preservation
+    requirement: may
+    applicability:
+      protocolVersions:
+        "2024-11-05": applies
+        "2025-03-26": applies
+        "2025-06-18": applies
+        "2025-11-25": applies
+        "2026-07-28": applies
+    specification:
+      - reference: MCP Description 0.9.0, Section 3.6 (Carried MCP Values)
+        locations:
+          - sections/03-document-structure.md#req-carried-open-preserve
+    sources:
+      - tier: 1
+        reference: "MCP 2024-11-05 to 2026-07-28 schema.ts, interface Result (index signature [key: string]: unknown, inherited by every result type)"
+        locations:
+          - validation/mcp-schemas/2024-11-05/schema.ts#L42-L48
+          - validation/mcp-schemas/2025-03-26/schema.ts#L61-L67
+          - validation/mcp-schemas/2025-06-18/schema.ts#L60-L69
+          - validation/mcp-schemas/2025-11-25/schema.ts#L88-L97
+          - validation/mcp-schemas/2026-07-28/schema.ts#L218-L236
+      - tier: 1
+        reference: MCP 2024-11-05 to 2025-11-25 schema.ts, CreateMessageResult, ElicitResult, and ListRootsResult extend Result
+        locations:
+          - validation/mcp-schemas/2024-11-05/schema.ts#L793-L805
+          - validation/mcp-schemas/2025-03-26/schema.ts#L899-L911
+          - validation/mcp-schemas/2025-06-18/schema.ts#L1067-L1081
+          - validation/mcp-schemas/2025-11-25/schema.ts#L1649-L1674
+          - validation/mcp-schemas/2025-06-18/schema.ts#L1538-L1557
+          - validation/mcp-schemas/2025-11-25/schema.ts#L2466-L2486
+          - validation/mcp-schemas/2024-11-05/schema.ts#L1032-L1039
+          - validation/mcp-schemas/2025-03-26/schema.ts#L1173-L1180
+          - validation/mcp-schemas/2025-06-18/schema.ts#L1404-L1413
+          - validation/mcp-schemas/2025-11-25/schema.ts#L2100-L2109
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-warning/open-result-unknown-properties.json
+        pointer: /tools/0/examples/traced/result
+        outcome: warning
+      - path: expected-warning/open-results-shared-across-protocol-versions.json
+        pointer: /prompts/0/examples/default/result
+        outcome: warning
+      - path: expected-warning/open-step-responses-before-2026.json
+        pointer: /tools/0/interactionExamples/approved/steps/0/response
+        outcome: warning
+      - path: expected-warning/component-protocol-scope.json
+        pointer: /components/resourceExamples/current/result
+        outcome: warning
+    notes: >-
+      The warnings of this rule for a document equal the union of its warnings
+      for each protocol-version-specific Effective Protocol View (scripts/test-views.mjs).
+
+  - id: mcp.input-response.closed
+    title: "Keep newer client input responses closed"
+    description: >-
+      In MCP 2026-07-28, sampling, elicitation, and roots responses are closed
+      input responses rather than open results. Remove undefined fields; _meta
+      is defined only for the sampling response. Earlier versions' open-result
+      behavior does not carry forward to these types.
+    owner: mcp
+    summary: >-
+      In MCP 2026-07-28, sampling, elicitation, and roots responses are input
+      responses, not results, and accept only the fields their types define.
+    surface: InputResponse
+    kind: structural
+    requirement: must
+    applicability:
+      protocolVersions:
+        "2024-11-05": not-applicable
+        "2025-03-26": not-applicable
+        "2025-06-18": not-applicable
+        "2025-11-25": not-applicable
+        "2026-07-28": applies
+    specification:
+      - reference: MCP Description 0.9.0, Sections 3.6 and 9.4
+        locations:
+          - sections/03-document-structure.md#req-carried-closed-reject
+          - sections/09-tools.md#req-interaction-protocol-version-valid
+    sources:
+      - tier: 1
+        reference: "MCP 2026-07-28 schema.ts, type InputResponse (CreateMessageResult, ListRootsResult, ElicitResult); none extends Result; only CreateMessageResult defines _meta, through SamplingMessage"
+        locations:
+          - validation/mcp-schemas/2026-07-28/schema.ts#L541-L542
+          - validation/mcp-schemas/2026-07-28/schema.ts#L2190-L2228
+          - validation/mcp-schemas/2026-07-28/schema.ts#L3120-L3149
+          - validation/mcp-schemas/2026-07-28/schema.ts#L2725-L2744
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-invalid/closed-step-responses-2026.json
+        pointer: /tools/0/interactionExamples/approved/steps/0/response
+        outcome: error
+
+  - id: mcp.root.meta.protocol-version
+    title: "Use root metadata only where supported"
+    description: >-
+      Root entries acquire _meta from MCP 2025-06-18. This is different from
+      metadata on the surrounding roots result. Remove misplaced metadata or
+      scope the containing example to protocol versions that define it.
+    owner: mcp
+    summary: >-
+      A root in a roots response may carry _meta from MCP 2025-06-18.
+    surface: Root
+    path: _meta
+    kind: structural
+    requirement: must
+    applicability:
+      protocolVersions:
+        "2024-11-05": applies
+        "2025-03-26": applies
+        "2025-06-18": applies
+        "2025-11-25": applies
+        "2026-07-28": applies
+    specification:
+      - reference: MCP Description 0.9.0, Sections 3.5, 3.6, and 9.4
+        locations:
+          - sections/03-document-structure.md#req-meta-protocol-version-availability
+          - sections/09-tools.md#req-interaction-protocol-version-valid
+    sources:
+      - tier: 1
+        reference: MCP 2024-11-05 and 2025-03-26 schema.ts, interface Root (uri, name); MCP 2025-06-18 to 2026-07-28 schema.ts, interface Root (adds _meta)
+        locations:
+          - validation/mcp-schemas/2024-11-05/schema.ts#L1041-L1059
+          - validation/mcp-schemas/2025-03-26/schema.ts#L1182-L1200
+          - validation/mcp-schemas/2025-06-18/schema.ts#L1415-L1440
+          - validation/mcp-schemas/2025-11-25/schema.ts#L2111-L2136
+          - validation/mcp-schemas/2026-07-28/schema.ts#L2746-L2775
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-invalid/root-meta-before-2025-06-18.json
+        pointer: /tools/0/interactionExamples/with-root-meta/steps/0/response/roots/0
+        outcome: error
+      - path: expected-warning/open-step-responses-before-2026.json
+        pointer: /tools/0/interactionExamples/approved/steps/0/response/roots/0
+        outcome: passes
+
+  - id: mcp.meta.reserved-key-context
+    title: "Place reserved metadata in its defined context"
+    description: >-
+      A recognized reserved metadata key has a specific context and value
+      shape. A key valid on one message or object may be invalid on another.
+      Check the containing object and protocol version rather than moving the
+      same key unchanged into every _meta object.
+    owner: mcp
+    summary: >-
+      A reserved _meta key appears only in the message context, and with the
+      value, that the MCP protocol version defines for it.
+    surface: _meta
+    kind: semantic
+    requirement: must
+    applicability:
+      protocolVersions:
+        "2024-11-05": not-applicable
+        "2025-03-26": not-applicable
+        "2025-06-18": applies
+        "2025-11-25": applies
+        "2026-07-28": applies
+    specification:
+      - reference: MCP Description 0.9.0, Section 3.5
+        locations:
+          - sections/03-document-structure.md#req-meta-keys
+    sources:
+      - tier: 1
+        reference: MCP 2025-06-18 to 2026-07-28 specification, Basic, General fields, _meta (reserved keys and where they apply)
+        locations:
+          - https://github.com/modelcontextprotocol/modelcontextprotocol/blob/dae694f61a31f7a3ec2af3aff709e11f70f61e48/docs/specification/2025-06-18/basic/index.mdx#L123-L147
+          - https://github.com/modelcontextprotocol/modelcontextprotocol/blob/dae694f61a31f7a3ec2af3aff709e11f70f61e48/docs/specification/2025-11-25/basic/index.mdx#L190-L215
+          - https://github.com/modelcontextprotocol/modelcontextprotocol/blob/dae694f61a31f7a3ec2af3aff709e11f70f61e48/docs/specification/2026-07-28/basic/index.mdx#L322-L446
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-invalid/meta-reserved-key-misuse.json
+        pointer: /tools/0/_meta
+        outcome: error
+      - path: expected-invalid/meta-reserved-keys-in-carried-values.json
+        pointer: /prompts/0/completionExamples/request-key-in-result/result/_meta
+        outcome: error
+    notes: >-
+      Checked on declarations and on every carried value: example results,
+      their content, interaction step responses, and roots. MCP 2024-11-05 and
+      2025-03-26 do not define reserved keys; Section 16.2 limits validation
+      for those protocol versions.
+
+  - id: mcp.completion.result-closed
+    title: "Keep completion result members within MCP fields"
+    description: >-
+      The nested completion object is closed even when its surrounding result
+      is open. It accepts values, total, and hasMore, not arbitrary pagination
+      or vendor fields. Remove additional members or explicitly review a
+      different metadata destination.
+    owner: mcp
+    summary: >-
+      The completion object of a completion result contains only values,
+      total, and hasMore.
+    surface: CompleteResult
+    path: completion
+    kind: structural
+    documentSchema:
+      - "#/$defs/completionResult"
+    requirement: must
+    applicability:
+      protocolVersions: independent
+    specification:
+      - reference: MCP Description 0.9.0, Sections 10.4.6 and 11.4
+        locations:
+          - sections/03-document-structure.md#req-carried-nested-closed
+          - sections/03-document-structure.md#req-carried-closed-reject
+    sources:
+      - tier: 1
+        reference: MCP 2024-11-05 to 2026-07-28 schema.ts, interface CompleteResult, completion (no index signature)
+        locations:
+          - validation/mcp-schemas/2024-11-05/schema.ts#L974-L992
+          - validation/mcp-schemas/2025-03-26/schema.ts#L1115-L1133
+          - validation/mcp-schemas/2025-06-18/schema.ts#L1342-L1362
+          - validation/mcp-schemas/2025-11-25/schema.ts#L2037-L2057
+          - validation/mcp-schemas/2026-07-28/schema.ts#L2633-L2661
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-invalid/completion-result-extra-field.json
+        pointer: /resourceTemplates/0/completionExamples/issue-prefix/result/completion
+        outcome: error
+      - path: expected-valid/named-completion-examples.json
+        pointer: /resourceTemplates/0/completionExamples
+        outcome: passes
+
+  - id: mcp.cacheable-result.ttl-ms
+    title: "Express cache lifetimes as non-negative integers"
+    description: >-
+      Resource example ttlMs values are non-negative integer milliseconds.
+      This value constraint also applies when an older protocol version
+      permits the field without defining it. Replace fractions or negative
+      values with the intended duration rather than relying on automatic
+      rounding.
+    owner: mcp
+    summary: >-
+      ttlMs in a Resource example result is a non-negative integer when
+      present.
+    surface: CacheableResult
+    path: ttlMs
+    kind: structural
+    documentSchema:
+      - "#/$defs/completedReadResourceResultExample/properties/ttlMs"
+    requirement: must
+    applicability:
+      protocolVersions: independent
+    specification:
+      - reference: MCP Description 0.9.0, Sections 3.6 and 10.4.4
+        locations:
+          - sections/03-document-structure.md#req-mcp-integer-numbers
+          - sections/10-resources.md#req-resource-example-result-shape
+      - reference: Proposal 0029, Integer MCP Numbers
+        locations:
+          - ../../proposals/0029-integer-mcp-numbers.md
+    sources:
+      - tier: 1
+        reference: MCP 2026-07-28 schema.ts, interface CacheableResult, ttlMs (unannotated number, @minimum 0)
+        locations:
+          - validation/mcp-schemas/2026-07-28/schema.ts#L1081-L1094
+      - tier: 3
+        reference: MCP 2026-07-28 generated schema.json, ReadResourceResult.ttlMs typed integer
+        locations:
+          - validation/mcp-schemas/2026-07-28/schema.json#L2625-L2629
+      - tier: 3
+        reference: "MCP scripts/generate-schemas.ts: typescript-json-schema --defaultNumberType integer"
+        locations:
+          - https://github.com/modelcontextprotocol/modelcontextprotocol/blob/dae694f61a31f7a3ec2af3aff709e11f70f61e48/scripts/generate-schemas.ts#L95
+    enforcement: internal
+    status: arbitrated
+    fixtures:
+      - path: expected-invalid/fractional-ttl-ms.json
+        pointer: /resources/0/examples/cached/result/ttlMs
+        outcome: error
+      - path: expected-invalid/resource-example-cache-fields.json
+        pointer: /resources/1/examples/invalid/result/ttlMs
+        outcome: error
+      - path: expected-valid/named-resource-examples.json
+        pointer: /resources/1/examples/two-files/result/ttlMs
+        outcome: passes
+    notes: >-
+      MCP defines ttlMs from 2026-07-28 only. In earlier protocol versions it is a
+      field not defined by the MCP protocol version (mcp.result.additional-properties.preserve),
+      and Section 3.6 keeps the same value constraint so that one example can
+      serve several protocol versions.
+    arbitrations:
+      - protocolVersions: ["2026-07-28"]
+        conflict: >-
+          schema.ts declares ttlMs as number, which TypeScript cannot restrict
+          to integers; the generated schema.json types it as integer.
+        authority: >-
+          MCP's schema generation configuration (--defaultNumberType integer),
+          under which an unannotated number denotes an integer.
+        behavior: Reject a non-integer or negative ttlMs with schema-validation.
+        rationale: >-
+          A millisecond duration is an integer in MCP's generated schema;
+          accepting fractions would let examples disagree with MCP's types.
+        reviewTrigger: MCP changes its generator configuration or annotates ttlMs with @TJS-type number.
+        status: active

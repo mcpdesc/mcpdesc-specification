@@ -11,6 +11,12 @@ const root = process.cwd();
 const candidate = candidateSpecification(root);
 const baseline = JSON.parse(fs.readFileSync('scripts/fixtures/mcp-description-0.9.0-rc.2.schema.json', 'utf8'));
 const current = JSON.parse(fs.readFileSync(candidate.schemaPath, 'utf8'));
+baseline.properties.mcpdesc.const = current.properties.mcpdesc.const;
+for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts']) {
+  assert.equal(baseline.properties[collection].minItems, 1);
+  assert.equal(current.properties[collection].minItems, undefined);
+  delete baseline.properties[collection].minItems;
+}
 
 function compile(schema) {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -42,10 +48,12 @@ function fixturePaths(directory) {
     .map((name) => path.join(directory, name)).sort();
 }
 
-const validDocuments = fixturePaths(fixtureRoot).map((file) => {
+const validDocuments = fixturePaths(fixtureRoot)
+  .filter((file) => path.basename(file) !== 'empty-primitive-attributes.json')
+  .map((file) => {
   const relative = path.relative(root, file);
   return { file, relative, document: decodeDocumentSource(fs.readFileSync(file, 'utf8'), documentFormatForPath(file), relative) };
-});
+  });
 for (const file of [...fixturePaths(invalidRoot), ...validDocuments.map(({ file }) => file)]) {
   const relative = path.relative(root, file);
   const isResponseClosureNarrowing = relative.endsWith('/elicitation-response-unknown-member.json');
@@ -76,6 +84,19 @@ function collectLocations(value, segments = [], result = []) {
 }
 
 const replacements = [null, true, 0, '', [], {}];
+const primitiveCollections = new Set(['tools', 'resources', 'resourceTemplates', 'prompts']);
+const emptyEquivalentAttributes = new Set([
+  'icons', 'tags', 'elicitations', 'examples', 'interactionExamples', 'completionExamples', 'arguments'
+]);
+function isEmptyReplacementForPrimitiveAttribute(pathSegments, value) {
+  const isPrimitiveAttribute = pathSegments.length === 3
+    && primitiveCollections.has(pathSegments[0])
+    && emptyEquivalentAttributes.has(pathSegments[2]);
+  const isEmptyCollection = (Array.isArray(value) || (value && typeof value === 'object'))
+    && Object.keys(value).length === 0;
+  return isPrimitiveAttribute && isEmptyCollection;
+}
+
 for (const { relative, document } of validDocuments) {
   for (const { value, segments } of collectLocations(document)) {
     if (Array.isArray(value)) {
@@ -93,15 +114,21 @@ for (const { relative, document } of validDocuments) {
       !elicitationResponse
     );
     for (const key of Object.keys(value)) {
-      compareDocument(mutateAt(document, segments, (target) => {
+      const withoutMember = { ...value };
+      delete withoutMember[key];
+      if (!isEmptyReplacementForPrimitiveAttribute(segments, withoutMember)) {
+        compareDocument(mutateAt(document, segments, (target) => {
         const clone = { ...target };
         delete clone[key];
         return clone;
       }),
         `${relative}: missing ${JSON.stringify([...segments, key])}`);
+      }
       for (const replacement of replacements) {
+        const replacementPath = [...segments, key];
+        if (isEmptyReplacementForPrimitiveAttribute(replacementPath, replacement)) continue;
         compareDocument(mutateAt(document, segments, (target) => ({ ...target, [key]: replacement })),
-          `${relative}: replacement ${JSON.stringify([...segments, key])}`);
+          `${relative}: replacement ${JSON.stringify(replacementPath)}`);
       }
     }
   }
@@ -207,7 +234,7 @@ function assertSourceLocations(document, diagnostics, label) {
 }
 
 const misspelledTransport = {
-  mcpdesc: '0.9.0',
+  mcpdesc: candidate.version,
   info: { name: 'probe', version: '1.0.0' },
   protocolVersions: ['2025-11-25'],
   transports: [{ typ: 'stdio', command: 'probe' }]

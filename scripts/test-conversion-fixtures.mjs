@@ -20,7 +20,7 @@ import { decodeDocumentSource, documentFormatForPath } from './decode-document.m
 import { validateDocument } from './validate-document.mjs';
 
 const root = process.cwd();
-const { specificationRoot } = candidateSpecification(root);
+const { specificationRoot, version: candidateVersion } = candidateSpecification(root);
 const specificationDirectory = path.join(root, specificationRoot);
 const conversionDirectory = path.join(specificationDirectory, 'conversion');
 const conversionRel = `${specificationRoot}/conversion`;
@@ -133,7 +133,10 @@ function applyPatch(source, patch) {
 // consequence of it (for example the alternatives of a oneOf); any other
 // target error is an undeclared incompatibility.
 function analyze(conversion, document, where) {
-  const targetErrors = validateDocument(document).filter((diagnostic) => diagnostic.severity === 'error');
+  const candidateDocument = document.mcpdesc === conversion.to && conversion.to !== candidateVersion
+    ? { ...document, mcpdesc: candidateVersion }
+    : document;
+  const targetErrors = validateDocument(candidateDocument).filter((diagnostic) => diagnostic.severity === 'error');
   const explained = targetErrors.filter((diagnostic) => conversion.explained.has(diagnostic.rule));
   const blockers = new Map();
   for (const diagnostic of explained) {

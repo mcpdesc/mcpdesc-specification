@@ -1,0 +1,10 @@
+{
+  "mcpdesc": "0.9.1",
+  "info": { "name": "scoped-lists", "version": "1.0.0" },
+  "protocolVersions": ["2025-11-25", "2026-07-28"],
+  "security": [],
+  "tools": [{ "name": "search", "inputSchema": { "type": "object" }, "protocolVersions": ["2025-11-25"] }],
+  "resources": [{ "name": "resource", "uri": "test://resource", "protocolVersions": ["2025-11-25"] }],
+  "resourceTemplates": [{ "name": "template", "uriTemplate": "test://resource/{id}", "protocolVersions": ["2025-11-25"] }],
+  "prompts": [{ "name": "prompt", "protocolVersions": ["2025-11-25"] }]
+}
