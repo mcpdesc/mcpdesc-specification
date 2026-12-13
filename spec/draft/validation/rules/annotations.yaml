@@ -148,13 +148,13 @@ rules:
   - id: mcp.icon.members
     title: "Use MCP Icon objects for icons"
     description: >-
-      Info icons are non-empty; primitive declaration icons may be empty. Every
-      Icon has a src and only the MCP Icon properties mimeType, sizes, and theme,
-      with theme light or dark.
+      Info, primitive declaration, and carried resource-link icon arrays may be
+      empty. Every Icon has a src and only the MCP Icon properties mimeType,
+      sizes, and theme, with theme light or dark.
     owner: mcp
     summary: >-
       Icon arrays use MCP Icon objects with a src and only the properties MCP
-      defines; Info icons are non-empty while primitive icons may be empty.
+      defines; Info, primitive declaration, and resource-link icons may be empty.
     surface: Icon
     kind: structural
     documentSchema:
@@ -165,9 +165,10 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.1 Draft 1, Section 3.3 and Appendix A
+      - reference: MCP Description 0.9.1 Draft 2, Section 3.3 and Appendix A
         locations:
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
+          - sections/03-document-structure.md#req-info-icons-stdio-args-empty-equivalent
           - sections/99-appendices.md#req-icon-fields
           - sections/15-serialization.md#req-serialization-value-formats
     sources:
@@ -180,8 +181,11 @@ rules:
     status: internal
     fixtures:
       - path: expected-invalid/empty-ordinary-nested-collections.json
-        pointer: "/info/icons"
+        pointer: "/info/icons/0"
         outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/info/icons"
+        outcome: passes
       - path: expected-valid/empty-primitive-attributes.json
         pointer: "/tools/0/icons"
         outcome: passes

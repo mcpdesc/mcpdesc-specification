@@ -62,8 +62,16 @@ function normalizePrimitiveAttributes(declaration) {
   }
 }
 
+function normalizeTransport(transport) {
+  if (transport?.type === 'stdio' && Array.isArray(transport.args) && transport.args.length === 0) {
+    delete transport.args;
+  }
+}
+
 function semanticCanonicalString(value) {
   const normalized = clone(value);
+  if (Array.isArray(normalized.info?.icons) && normalized.info.icons.length === 0) delete normalized.info.icons;
+  normalizeTransport(normalized);
   if (Array.isArray(normalized.protocolVersions)) normalized.protocolVersions.sort();
   normalizeSecurity(normalized);
   for (const collection of scopedCollections) {
@@ -71,6 +79,7 @@ function semanticCanonicalString(value) {
     for (const item of normalized[collection]) {
       if (Array.isArray(item.protocolVersions)) item.protocolVersions.sort();
       if (primitiveCollections.has(collection)) normalizePrimitiveAttributes(item);
+      if (collection === 'transports') normalizeTransport(item);
       for (const elicitation of item.elicitations ?? []) {
         if (Array.isArray(elicitation.protocolVersions)) elicitation.protocolVersions.sort();
       }

@@ -24,12 +24,14 @@ assert.deepEqual(yamlDocument, jsonDocument);
 assert.deepEqual(validateDocument(yamlDocument), validateDocument(jsonDocument));
 
 const presenceYaml = decodeDocumentSource(
-  `mcpdesc: ${candidateSpecification().version}\ninfo: {name: lists, version: 1.0.0}\nprotocolVersions: ["2026-07-28"]\ntools: []\nresources: []\nresourceTemplates: []\nprompts: []\nsecurity: []\n`,
+  `mcpdesc: ${candidateSpecification().version}\ninfo: {name: lists, version: 1.0.0, icons: []}\nprotocolVersions: ["2026-07-28"]\ntransports: [{type: stdio, command: server, args: []}]\ntools: []\nresources: []\nresourceTemplates: []\nprompts: []\nsecurity: []\n`,
   'yaml',
   'primitive-lists.yaml'
 );
 const presenceJson = decodeDocumentSource(JSON.stringify(presenceYaml), 'json', 'primitive-lists.json');
 assert.deepEqual(presenceJson, presenceYaml);
+assert.deepEqual(presenceJson.info.icons, []);
+assert.deepEqual(presenceJson.transports[0].args, []);
 for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts', 'security']) {
   assert.deepEqual(presenceJson[collection], []);
 }

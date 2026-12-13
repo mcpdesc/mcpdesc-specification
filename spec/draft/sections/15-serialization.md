@@ -79,14 +79,14 @@ A JSON document and a YAML document that decode to the same JSON-compatible data
 
 MCP Description-defined properties do not accept `null`; a property without a value is omitted. A `null` inside a JSON-compatible value, such as an example value, an extension value, or `_meta`, is data and is preserved.
 
-<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including the empty primitive attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
+<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
 
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
 - An empty root primitive list asserts emptiness, while omission makes no list assertion.
 
-For the listed primitive attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
+For the listed attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 
@@ -94,10 +94,10 @@ For the listed primitive attributes, omitted and empty forms are semantically eq
 
 <a id="req-serialization-schema-property"></a>MCP Description documents SHOULD include a `$schema` property that references the appropriate JSON Schema, for editor validation and tooling support. `$schema` has the same meaning in JSON and YAML. The referenced schema remains a JSON Schema when the document is serialized as YAML.
 
-For this working draft, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
+For this release candidate, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
 mcpdesc: 0.9.1
 ```
 

@@ -1,23 +1,26 @@
 ---
 title: MCP Description Specification
 version: 0.9.1
-status: Community working draft 1
-draft-iteration: 1
-snapshot-tag: v0.9.1-draft.1
+status: Release candidate 1
+release-candidate-iteration: 1
+snapshot-tag: v0.9.1-rc.1
 released: false
 baseline: 0.9.0
-date: 2026-12-12
+baseline-snapshot: v0.9.1-draft.1
+date: 2026-12-13
 ---
 
 # MCP Description Specification
 
-**Version**: 0.9.1 (community working draft 1; `v0.9.1-draft.1`)
+**Version**: 0.9.1 (release candidate 1; `v0.9.1-rc.1`)
 
-**Status**: Community working draft 1 — not released
+**Status**: Release candidate 1 — not released
 
 **Baseline**: v0.9.0
 
-**Date**: 2026-12-12
+**Snapshot baseline**: `v0.9.1-draft.1`
+
+**Date**: 2026-12-13
 
 ## Abstract
 
@@ -29,11 +32,11 @@ It enables offline discovery and documentation generation. It also supports desc
 
 ## Status of This Document
 
-This document is Community Working Draft 1 of MCP Description 0.9.1, prepared for the prospective tag `v0.9.1-draft.1`. It is not yet tagged or published and may change before release. MCP Description 0.9.0 remains the current stable release.
+This document is Release Candidate 1 of MCP Description 0.9.1, prepared for the prospective tag `v0.9.1-rc.1` from `v0.9.1-draft.1` with additional review-stage changes. It is not yet tagged or published and may change before release. MCP Description 0.9.0 remains the current stable release.
 
 The draft starts from 0.9.0 and aims to preserve validity of 0.9.0 documents when their version and, if present, schema identity are updated. More precise semantics may change the interpretation of some documents; compatibility must be assessed as changes are implemented. Unchanged 0.9.0 documents continue to use the 0.9.0 schema.
 
-Proposals implemented in this draft are listed in [`PROPOSALS.md`](PROPOSALS.md); the baseline's proposals are recorded in [`../0.9.0/PROPOSALS.md`](../0.9.0/PROPOSALS.md). The review-stage [primitive list presence proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/127) is implemented in this draft but not yet accepted. The [primitive collection attributes proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/125) remains under review and is not yet implemented.
+Proposals implemented in this draft are listed in [`PROPOSALS.md`](PROPOSALS.md); the baseline's proposals are recorded in [`../0.9.0/PROPOSALS.md`](../0.9.0/PROPOSALS.md). The review-stage [primitive list presence proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/127) and [primitive collection attributes proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/125) are implemented in this draft but are not yet accepted.
 
 ## 1. Introduction
 
@@ -189,14 +192,16 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. An empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
 
+Info `icons` and stdio transport `args` MAY also be empty. Omission and an empty array both declare no icons or command arguments, respectively; no icons declared does not assert runtime absence. <a id="req-info-icons-stdio-args-empty-equivalent"></a>Implementations MUST preserve these empty values when they serialize, convert between JSON and YAML, or project a description that already contains them.
+
 The non-empty collection requirement applies to:
 
-- Root `transports`, `securitySchemes`, `capabilities`, and `tags`, and `info.icons`.
+- Root `transports`, `securitySchemes`, `capabilities`, and `tags`.
 - The outer `components` object and each present component namespace map.
-- Icon collections outside the listed primitive attributes, and extension-capability collections.
+- Extension-capability collections.
 - Protocol scope arrays and required example-content collections as defined in their respective sections.
 
-This requirement does not constrain primitive tag-reference arrays, Elicitation Declaration arrays, Prompt `arguments`, named primitive example maps, Tool `interactionExamples`, or primitive `completionExamples`; these follow the rule above. It also does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections follow their own rules.
+This requirement does not constrain the collections allowed to be empty above. It also does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections, including resource-link `icons` in examples, follow their applicable MCP rules.
 
 An empty collection remains valid when its property definition assigns a distinct meaning to emptiness. <a id="req-security-empties-preserved"></a>Implementations MUST preserve `security: []`, `security: [{}]`, and empty scope arrays in Security Requirement Objects.
 
@@ -284,7 +289,7 @@ A minimal valid MCP Description document:
 
 ```json
 {
-  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json",
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json",
   "mcpdesc": "0.9.1",
   "info": {
     "name": "chess-rating-server",
@@ -319,7 +324,7 @@ The specification uses [Semantic Versioning](https://semver.org/) for its versio
 The root `$schema` property, when present, identifies a JSON Schema resource for structurally validating the document's data model. It does not replace the `mcpdesc` format discriminator.
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
 mcpdesc: 0.9.1
 ```
 
@@ -439,7 +444,7 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
 
 <a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
 
@@ -489,7 +494,7 @@ A producer MAY obtain Info metadata from author input, configuration, package me
 | `title` | string | No | Human-readable display name for UI contexts. Falls back to `name` if not provided. Runtime mapping: `Implementation.title` (MCP `BaseMetadata`, available since MCP 2025-06-18). |
 | `description` | string | No | Brief description of what the server does. Runtime mapping: `Implementation.description` (available since MCP 2025-11-25). |
 | `id` | string | No | Unique server identifier (URI, DID, or URN). |
-| `icons` | non-empty array\<[Icon](#appendix-a-icon-object)\> | No | Icons for UI display. Runtime mapping: `Implementation.icons` (available since MCP 2025-11-25). |
+| `icons` | array\<[Icon](#appendix-a-icon-object)\> | No | Icons for UI display. Omission and an empty array both declare no icons. Runtime mapping: `Implementation.icons` (available since MCP 2025-11-25). |
 | `websiteUrl` | string (URI) | No | URL of the server's website. Runtime mapping: `Implementation.websiteUrl` (available since MCP 2025-11-25). |
 | `contact` | [Contact Object](#52-contact-object) | No | Contact information (OpenAPI-style, not part of MCP `Implementation`). |
 | `license` | [License Object](#53-license-object) | No | License information (OpenAPI-style, not part of MCP `Implementation`). |
@@ -592,7 +597,7 @@ The streamable HTTP transport connects to an MCP server over HTTP with streaming
 |----------|------|----------|-------------|
 | `type` | `"stdio"` | **Yes** | Transport type identifier |
 | `command` | string | **Yes** | Command to launch the server |
-| `args` | array\<string\> | No | Command arguments |
+| `args` | array\<string\> | No | Command arguments. Omission and an empty array both declare no arguments. |
 | `env` | object | No | Environment variables (string values) |
 
 The stdio transport launches the MCP server as a subprocess and communicates over standard input/output.
@@ -1020,6 +1025,8 @@ An `elicitation` step MAY contain `declaration`, naming an Elicitation Declarati
 <a id="req-interaction-response-closed"></a>The Elicitation Interaction Response Object is closed. It MUST NOT contain fields other than `action`, `content`, and `_meta`. The action rules above determine when `content` is permitted. This closure applies to the response value in a Tool Interaction Example, not to the native MCP response received at runtime.
 
 <a id="req-interaction-sampling-protocol-version"></a>A `sampling` step request uses the native `sampling/createMessage` parameter field names and constraints of every MCP protocol version in the containing Tool's effective protocol scope, excluding JSON-RPC, transport, task, and Multi Round-Trip Request framing. The request includes the required `messages` and `maxTokens`. It MAY include model preferences, system prompt, context inclusion, stop sequences, temperature, metadata, and Tool-related fields where the applicable protocol versions support them. Its response uses the native completed sampling result field names and constraints of every applicable protocol version, excluding JSON-RPC and task framing.
+
+A present sampling request `tools` array, including `[]`, remains subject to the applicable MCP client capability requirements. Its presence is part of the illustrated request and is not equated with omission.
 
 A `roots` step request is an empty object. Its response contains the ordered native `roots` declarations returned by the client for this illustration. Roots are descriptive input only; they do not authorize filesystem access.
 
@@ -1896,14 +1903,14 @@ A JSON document and a YAML document that decode to the same JSON-compatible data
 
 MCP Description-defined properties do not accept `null`; a property without a value is omitted. A `null` inside a JSON-compatible value, such as an example value, an extension value, or `_meta`, is data and is preserved.
 
-<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including the empty primitive attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
+<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
 
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
 - An empty root primitive list asserts emptiness, while omission makes no list assertion.
 
-For the listed primitive attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
+For the listed attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 
@@ -1911,10 +1918,10 @@ For the listed primitive attributes, omitted and empty forms are semantically eq
 
 <a id="req-serialization-schema-property"></a>MCP Description documents SHOULD include a `$schema` property that references the appropriate JSON Schema, for editor validation and tooling support. `$schema` has the same meaning in JSON and YAML. The referenced schema remains a JSON Schema when the document is serialized as YAML.
 
-For this working draft, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
+For this release candidate, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
 mcpdesc: 0.9.1
 ```
 
@@ -2491,6 +2498,8 @@ inline values, or convert between relative and absolute references.
 | `sizes` | array\<string\> | No | Sizes at which the icon can be used (e.g., `"48x48"`, `"96x96"`, `"any"`). |
 | `theme` | string | No | Theme the icon is designed for: `"light"` or `"dark"`. |
 
+When `sizes` is omitted, the MCP Icon definition says clients should assume that the icon can be used at any size. This specification does not equate omission with `sizes: []`.
+
 <a id="req-icon-client-formats"></a>Clients MUST support `image/png` and `image/jpeg`. Clients SHOULD also support `image/svg+xml` and `image/webp`.
 
 ---
@@ -2503,7 +2512,7 @@ See [examples/full-featured.yaml](examples/full-featured.yaml) for a complete MC
 
 ## Appendix C: JSON Schema
 
-The intended schema resource for this unpublished draft is `https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json`. This repository contains the working JSON Schema at [../../schemas/mcp-description/0.9.1.json](../../schemas/mcp-description/0.9.1.json).
+The intended schema resource for this unpublished release candidate is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`. This repository contains the working JSON Schema at [../../schemas/mcp-description/0.9.1.json](../../schemas/mcp-description/0.9.1.json).
 
 Frozen copies of earlier schemas may also be available from archival URLs, such as the legacy Draft 3 short URI `https://mcpdesc.org/schema/0.8.0.json` and the stable 0.7.0 mirror `https://mcpdesc.org/schema/mcp-description/0.7.0.json`. These URLs are only retrieval locations. They do not change the `$id` values embedded in the frozen schemas they mirror.
 

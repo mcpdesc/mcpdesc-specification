@@ -1,12 +1,20 @@
 {
-  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json",
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json",
   "mcpdesc": "0.9.1",
   "info": {
     "name": "empty-primitive-attributes",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "icons": []
   },
   "protocolVersions": [
     "2026-07-28"
+  ],
+  "transports": [
+    {
+      "type": "stdio",
+      "command": "empty-collections",
+      "args": []
+    }
   ],
   "tags": [
     {
@@ -24,6 +32,35 @@
       "elicitations": [],
       "examples": {},
       "interactionExamples": {}
+    },
+    {
+      "name": "empty-native-collections",
+      "inputSchema": { "type": "object" },
+      "examples": {
+        "resource-link": {
+          "input": {},
+          "result": {
+            "resultType": "complete",
+            "content": [{ "type": "resource_link", "uri": "https://example.com/resource", "name": "resource", "icons": [] }]
+          }
+        }
+      },
+      "interactionExamples": {
+        "sampling": {
+          "input": {},
+          "steps": [{
+            "type": "sampling",
+            "request": {
+              "messages": [{ "role": "user", "content": { "type": "text", "text": "Summarize." } }],
+              "maxTokens": 10,
+              "modelPreferences": { "hints": [] },
+              "tools": []
+            },
+            "response": { "role": "assistant", "model": "example", "content": { "type": "text", "text": "Done." } }
+          }],
+          "result": { "resultType": "complete", "content": [{ "type": "text", "text": "Done." }] }
+        }
+      }
     }
   ],
   "resources": [

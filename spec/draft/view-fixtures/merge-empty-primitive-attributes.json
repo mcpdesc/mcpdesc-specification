@@ -1,5 +1,5 @@
 {
-  "description": "Empty and omitted primitive attributes contribute the same zero entries when equivalent views are merged.",
+  "description": "Empty and omitted primitive attributes, Info icons, and stdio arguments contribute the same zero entries when equivalent views are merged.",
   "operation": "merge",
   "inputs": [
     "inputs/empty-primitive-attributes.json",

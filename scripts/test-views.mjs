@@ -93,7 +93,6 @@ for (const [label, document] of [
   assert.equal(semanticValidateDocument(document).some((diagnostic) => diagnostic.severity === 'error'), false, `${label} must be permitted to be empty`);
 }
 for (const [label, document] of [
-  ['info.icons', { ...partial, info: { ...partial.info, icons: [] } }],
   ['capabilities.extensions', { ...partial, capabilities: [{ extensions: {} }] }],
   ['prompt.clientRequirements', { ...partial, prompts: [{ name: 'prompt', clientRequirements: {} }] }]
 ]) {
@@ -103,6 +102,33 @@ const partialView = projectProtocolView(partial, '2026-07-28');
 assert.equal('transports' in partialView, false);
 const mergedPartial = mergeProtocolDescriptions([partialView]);
 assert.equal('transports' in mergedPartial, false);
+
+const emptyInfoIcons = { ...partial, info: { ...partial.info, icons: [] } };
+assertStructurallyConforming(emptyInfoIcons);
+assert.ok(semanticallyEquivalent(partial, emptyInfoIcons));
+assert.deepEqual(projectProtocolView(emptyInfoIcons, '2026-07-28').info.icons, []);
+assert.ok(semanticallyEquivalent(mergeProtocolDescriptions([partial, emptyInfoIcons]), partial));
+assert.equal(semanticallyEquivalent(partial, { ...partial, info: { ...partial.info, icons: [{ src: 'https://example.com/icon.png' }] } }), false);
+const earlierEmptyInfoIcons = { ...emptyInfoIcons, protocolVersions: ['2025-11-25'] };
+assert.ok(semanticallyEquivalent(mergeProtocolDescriptions([earlierEmptyInfoIcons, partial]), {
+  ...partial, protocolVersions: ['2025-11-25', '2026-07-28']
+}));
+const iconWithoutSizes = { ...partial, info: { ...partial.info, icons: [{ src: 'https://example.com/icon.png' }] } };
+const iconWithEmptySizes = { ...partial, info: { ...partial.info, icons: [{ src: 'https://example.com/icon.png', sizes: [] }] } };
+assert.equal(semanticallyEquivalent(iconWithoutSizes, iconWithEmptySizes), false);
+
+const stdioWithoutArgs = { ...partial, transports: [{ type: 'stdio', command: 'server' }] };
+const stdioWithEmptyArgs = { ...partial, transports: [{ type: 'stdio', command: 'server', args: [] }] };
+assertStructurallyConforming(stdioWithEmptyArgs);
+assert.ok(semanticallyEquivalent(stdioWithoutArgs, stdioWithEmptyArgs));
+assert.deepEqual(projectProtocolView(stdioWithEmptyArgs, '2026-07-28').transports[0].args, []);
+assert.ok(semanticallyEquivalent(mergeProtocolDescriptions([stdioWithoutArgs, stdioWithEmptyArgs]), stdioWithoutArgs));
+const earlierStdio = { ...stdioWithoutArgs, protocolVersions: ['2025-11-25'] };
+const mergedStdio = mergeProtocolDescriptions([earlierStdio, stdioWithEmptyArgs]);
+assert.equal(mergedStdio.transports.length, 1);
+assert.ok(semanticallyEquivalent(projectProtocolView(mergedStdio, '2025-11-25'), earlierStdio));
+assert.ok(semanticallyEquivalent(projectProtocolView(mergedStdio, '2026-07-28'), stdioWithEmptyArgs));
+assert.equal(semanticallyEquivalent(stdioWithoutArgs, { ...partial, transports: [{ type: 'stdio', command: 'server', args: ['--verbose'] }] }), false);
 
 for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts']) {
   const empty = { ...partial, [collection]: [] };
@@ -155,6 +181,33 @@ function errorCodes(document) {
     .filter((diagnostic) => diagnostic.severity === 'error')
     .map((diagnostic) => diagnostic.code);
 }
+
+const emptyNativeCollections = fixture('spec/draft/fixtures/expected-valid/empty-primitive-attributes.json');
+const nativeCollectionTool = emptyNativeCollections.tools[1];
+const samplingRequest = nativeCollectionTool.interactionExamples.sampling.steps[0].request;
+const resourceLink = nativeCollectionTool.examples['resource-link'].result.content[0];
+assert.deepEqual(errorCodes(emptyNativeCollections), []);
+for (const version of ['2025-11-25', '2026-07-28']) {
+  const pinned = fixture(`spec/draft/validation/mcp-schemas/${version}/schema.json`);
+  const mcpAjv = new Ajv2020({ allErrors: true, strict: false });
+  addFormats(mcpAjv);
+  mcpAjv.addSchema(pinned, 'mcp');
+  assert.equal(mcpAjv.getSchema('mcp#/$defs/ResourceLink')(resourceLink), true, `${version} accepts empty resource-link icons`);
+  assert.equal(mcpAjv.getSchema('mcp#/$defs/CreateMessageRequestParams')(samplingRequest), true, `${version} accepts empty sampling tools and hints`);
+  assert.deepEqual(errorCodes({ ...emptyNativeCollections, protocolVersions: [version] }), [], `${version} accepts the corresponding description`);
+}
+const projectedNativeCollections = projectProtocolView(emptyNativeCollections, '2026-07-28');
+assert.deepEqual(projectedNativeCollections.tools[1].interactionExamples.sampling.steps[0].request, samplingRequest);
+assert.deepEqual(projectedNativeCollections.tools[1].examples['resource-link'].result.content[0].icons, []);
+const withoutSamplingTools = structuredClone(emptyNativeCollections);
+delete withoutSamplingTools.tools[1].interactionExamples.sampling.steps[0].request.tools;
+assert.equal(semanticallyEquivalent(emptyNativeCollections, withoutSamplingTools), false);
+const invalidSamplingCollections = structuredClone(emptyNativeCollections);
+invalidSamplingCollections.tools[1].interactionExamples.sampling.steps[0].request.modelPreferences.hints = [5];
+assert.ok(errorCodes(invalidSamplingCollections).length > 0);
+const invalidResourceLinkIcons = structuredClone(emptyNativeCollections);
+invalidResourceLinkIcons.tools[1].examples['resource-link'].result.content[0].icons = [{}];
+assert.ok(errorCodes(invalidResourceLinkIcons).length > 0);
 
 const legacyMcpHeader = fixture('spec/draft/fixtures/expected-valid/protocol-version-inapplicable-mcp-header.json');
 assert.deepEqual(errorCodes(legacyMcpHeader), []);

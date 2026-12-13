@@ -17,6 +17,13 @@ for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts'])
   assert.equal(current.properties[collection].minItems, undefined);
   delete baseline.properties[collection].minItems;
 }
+for (const [definition, property] of [['icons'], ['samplingCreateMessageRequest', 'tools'], ['samplingModelPreferences', 'hints']]) {
+  const previous = property ? baseline.$defs[definition].properties[property] : baseline.$defs[definition];
+  const candidateDefinition = property ? current.$defs[definition].properties[property] : current.$defs[definition];
+  assert.equal(previous.minItems, 1);
+  assert.equal(candidateDefinition.minItems, undefined);
+  delete previous.minItems;
+}
 
 function compile(schema) {
   const ajv = new Ajv2020({ allErrors: true, strict: false });

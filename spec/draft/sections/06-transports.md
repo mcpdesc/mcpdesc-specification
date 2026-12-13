@@ -40,7 +40,7 @@ The streamable HTTP transport connects to an MCP server over HTTP with streaming
 |----------|------|----------|-------------|
 | `type` | `"stdio"` | **Yes** | Transport type identifier |
 | `command` | string | **Yes** | Command to launch the server |
-| `args` | array\<string\> | No | Command arguments |
+| `args` | array\<string\> | No | Command arguments. Omission and an empty array both declare no arguments. |
 | `env` | object | No | Environment variables (string values) |
 
 The stdio transport launches the MCP server as a subprocess and communicates over standard input/output.
