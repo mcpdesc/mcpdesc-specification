@@ -24,14 +24,14 @@ MCP Description 0.9.1 also supports MCP protocol versions 2024-11-05, 2025-03-26
 | `inputSchema` | Required inline JSON Schema object with an object root | Required inline JSON Schema or local `$componentRef` whose root describes an object after resolution; from MCP 2025-11-25 a root without a literal `type: "object"` is valid with a warning | Local reuse avoids duplicating schemas. A Reference Object is not itself valid against MCP's inline `inputSchema`, so this is not a purely additive extension. Native MCP projection must resolve the component, and fails for a protocol version whose `Tool` type rejects the resolved schema. |
 | `outputSchema` | Optional inline JSON Schema object; any schema root is allowed | Optional inline JSON Schema or local `$componentRef`; root rules depend on the effective MCP protocol version | Reuse and multi-protocol version validation are benefits. Consumers must resolve a component before producing a native MCP Tool. |
 | `annotations` | Optional Tool Annotations | Optional Tool Annotations | Shared MCP hints. Closed, as in MCP; MCP Description 0.8.0 allowed additional properties. |
-| `icons` | Optional array of Icon values | Optional non-empty array of Icon values | Shared MCP field. mcpdesc excludes an explicitly empty collection because omission has the same static meaning. This is more canonical but stricter. |
+| `icons` | Optional array of Icon values | Optional array of Icon values | Shared MCP field. Empty and omitted arrays declare no icons; an explicit empty array is preserved in native projection. |
 | `_meta` | Optional MCP metadata object | Optional MCP metadata object | Shared literal MCP metadata. mcpdesc adds protocol version-aware key and reserved-namespace validation. |
 | `protocolVersions` | Not a Tool field | Optional non-empty protocol version scope | Allows one document to carry disjoint Tool variants for several MCP protocol versions. It is removed when projecting a native MCP value. |
 | `execution` | Not in the 2026-07-28 core Tool type | Optional; applicable only to MCP 2025-11-25 | Preserves an earlier protocol version's Tool semantics. It demonstrates why one latest-version base schema cannot describe every supported view. |
 | `examples` | Not a Tool field | Optional named invocation/result examples | Supports documentation, contract testing, and deterministic mocks. Examples are illustrative and are omitted from native MCP Tool projection. |
 | `interactionExamples` | Not a Tool field | Optional named multi-step examples | Describes elicitation, sampling, and roots interactions without encoding JSON-RPC choreography. It adds documentation value but requires mcpdesc-aware tooling. |
-| `tags` | Not a Tool field | Optional non-empty tag-name array | Provides document-wide categorization for grouping or filtering documentation purpose. It has no native MCP projection. |
-| `elicitations` | Not a Tool field | Optional non-empty declaration array | Statically documents possible user interactions. It does not execute or replace MCP elicitation. |
+| `tags` | Not a Tool field | Optional tag-name array | Provides document-wide categorization for grouping or filtering documentation purpose. It has no native MCP projection. |
+| `elicitations` | Not a Tool field | Optional declaration array | Statically documents possible user interactions. It does not execute or replace MCP elicitation. |
 | `deprecated` | Not a Tool field | Optional boolean | Records lifecycle status for documentation and governance. It has no native MCP projection. |
 | `security` | Not a Tool field | Optional Security Requirement Array | Describes statically known authorization requirements. It does not enforce authorization or override MCP security rules. |
 | `clientRequirements` | Not a Tool field | Optional client-capability requirements | Describes unconditional minimum client capabilities for calling the Tool. MCP still controls runtime capability advertisement and enforcement. |
@@ -45,14 +45,14 @@ MCP Description 0.9.1 also supports MCP protocol versions 2024-11-05, 2025-03-26
 | `title` | Optional string | Optional string | Shared display title with protocol version-aware applicability in mcpdesc. |
 | `description` | Optional string | Optional string | Shared human-readable description. |
 | `mimeType` | Optional string | Optional string | Shared media-type hint. |
-| `size` | Optional integer | Optional number | Shared raw-content size concept. The mcpdesc type is unnecessarily broader than the current MCP type and is a candidate for future alignment. |
+| `size` | Optional integer | Optional integer | Shared raw-content size concept. |
 | `annotations` | Optional Resource Annotations | Optional Resource Annotations | Shared audience, priority, and modification-time hints. mcpdesc validates their protocol version applicability. |
-| `icons` | Optional array of Icon values | Optional non-empty array of Icon values | Shared MCP field. Rejecting an empty array gives mcpdesc one canonical static representation but is stricter. |
+| `icons` | Optional array of Icon values | Optional array of Icon values | Shared MCP field. Empty and omitted arrays declare no icons; an explicit empty array is preserved in native projection. |
 | `_meta` | Optional MCP metadata object | Optional MCP metadata object | Shared literal MCP metadata with protocol version-aware mcpdesc validation. |
 | `protocolVersions` | Not a Resource field | Optional non-empty protocol version scope | Supports disjoint Resource variants across MCP protocol versions; omitted from native projection. |
 | `examples` | Not a Resource field | Optional named completed read examples | Supports documentation, tests, and mocks while preserving native Resource Contents. It does not guarantee live content or freshness. |
-| `tags` | Not a Resource field | Optional non-empty tag-name array | Adds static categorization for grouping or filtering documentation purpose with no native MCP projection. |
-| `elicitations` | Not a Resource field | Optional non-empty declaration array | Documents possible user interaction needed to read the Resource without defining runtime flow. |
+| `tags` | Not a Resource field | Optional tag-name array | Adds static categorization for grouping or filtering documentation purpose with no native MCP projection. |
+| `elicitations` | Not a Resource field | Optional declaration array | Documents possible user interaction needed to read the Resource without defining runtime flow. |
 | `deprecated` | Not a Resource field | Optional boolean | Adds lifecycle metadata with no native MCP projection. |
 | `security` | Not a Resource field | Optional Security Requirement Array | Describes statically known read authorization; runtime enforcement remains authoritative. |
 | `clientRequirements` | Not a Resource field | Optional client-capability requirements | Describes unconditional minimum client capabilities for reading the Resource. |
@@ -66,14 +66,14 @@ Resource Template Objects follow the same design. Their MCP-derived fields are `
 | `name` | Required string | Required string | Shared programmatic identity. |
 | `title` | Optional string | Optional string | Shared display title with protocol version-aware applicability in mcpdesc. |
 | `description` | Optional string | Optional string | Shared human-readable description. |
-| `arguments` | Optional array of Prompt Argument values, including an empty array | Optional non-empty array of Prompt Argument values | Prompt Argument fields (`name`, `title`, `description`, and `required`) are shared. mcpdesc uses omission instead of an empty array as the canonical no-argument form. |
-| `icons` | Optional array of Icon values | Optional non-empty array of Icon values | Shared MCP field. The mcpdesc non-empty rule is canonical but stricter. |
+| `arguments` | Optional array of Prompt Argument values, including an empty array | Optional array of Prompt Argument values | Prompt Argument fields are shared. Omission and an empty array both declare no arguments; native projection preserves explicit empties. |
+| `icons` | Optional array of Icon values | Optional array of Icon values | Shared MCP field. Empty and omitted arrays declare no icons; an explicit empty array is preserved in native projection. |
 | `_meta` | Optional MCP metadata object | Optional MCP metadata object | Shared literal MCP metadata with protocol version-aware mcpdesc validation. |
 | `protocolVersions` | Not a Prompt field | Optional non-empty protocol version scope | Supports disjoint Prompt variants across protocol versions; omitted from native projection. |
 | `examples` | Not a Prompt field | Optional named invocation/result examples | Supports documentation, contract tests, and mocks. It has no native MCP Prompt field. |
 | `completionExamples` | Not a Prompt field | Optional named completion examples | Documents observed completion behavior without asserting capability advertisement or future availability. |
-| `tags` | Not a Prompt field | Optional non-empty tag-name array | Adds static categorization for grouping or filtering documentation purpose with no native MCP projection. |
-| `elicitations` | Not a Prompt field | Optional non-empty declaration array | Documents possible user interaction needed to retrieve the Prompt. |
+| `tags` | Not a Prompt field | Optional tag-name array | Adds static categorization for grouping or filtering documentation purpose with no native MCP projection. |
+| `elicitations` | Not a Prompt field | Optional declaration array | Documents possible user interaction needed to retrieve the Prompt. |
 | `deprecated` | Not a Prompt field | Optional boolean | Adds lifecycle metadata with no native MCP projection. |
 | `security` | Not a Prompt field | Optional Security Requirement Array | Describes statically known retrieval authorization; runtime enforcement remains authoritative. |
 | `clientRequirements` | Not a Prompt field | Optional client-capability requirements | Describes unconditional minimum client capabilities for retrieving the Prompt. |
@@ -83,7 +83,7 @@ Resource Template Objects follow the same design. Their MCP-derived fields are `
 | Constraint | MCP 2026-07-28 | mcpdesc 0.9.1 | Explanation and tradeoffs |
 |------------|----------------|---------------|---------------------------|
 | Unknown declaration fields | Core Tool, Resource, and Prompt schemas are open | Objects are closed except for eligible `x-*` properties | MCP favors runtime forward compatibility. mcpdesc favors deterministic static interpretation and an explicit extension mechanism. |
-| Empty optional collections | Generally structurally accepted | Most optional collections must be non-empty when present | Omission provides a canonical representation, simplifying comparison and merge behavior at the cost of accepting fewer wire-valid shapes. |
+| Empty optional collections | Generally structurally accepted | Selected declaration attributes may be empty; other collections follow field-specific rules | For selected attributes, empty and omitted forms declare no entries, while explicit values are preserved. Root primitive lists and security have distinct semantics. |
 | Protocol applicability | Fixed by the selected MCP schema protocol version | Selected from each declaration's Effective Protocol View | mcpdesc can describe multiple protocol versions but requires semantic validation beyond one structural schema. |
 | Native projection | The value is already an MCP value | Supplemental fields are omitted and component references are resolved | Projection enables protocol interoperability, but it is an explicit transformation rather than identity. |
 

@@ -20,7 +20,7 @@ rules:
       - "#/$defs/jsonValue"
       - "#/$defs/specificationExtensionValue"
     specification:
-      - reference: MCP Description 0.9.1 Draft 1, Sections 3.2 and 3.3
+      - reference: MCP Description 0.9.1 Draft 2, Sections 3.2 and 3.3
         locations:
           - sections/16-conformance.md#req-document-schema
           - sections/03-document-structure.md#req-root-fields
@@ -29,6 +29,7 @@ rules:
           - sections/03-document-structure.md#req-ordinary-collections-non-empty
           - sections/03-document-structure.md#req-ordinary-collections-omitted
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
+          - sections/03-document-structure.md#req-info-icons-stdio-args-empty-equivalent
           - sections/04-versioning.md#req-mcpdesc-required
           - sections/04-versioning.md#req-mcpdesc-version
           - sections/04-versioning.md#req-version-check

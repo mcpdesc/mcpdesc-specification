@@ -21,7 +21,7 @@ The specification uses [Semantic Versioning](https://semver.org/) for its versio
 The root `$schema` property, when present, identifies a JSON Schema resource for structurally validating the document's data model. It does not replace the `mcpdesc` format discriminator.
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
 mcpdesc: 0.9.1
 ```
 
@@ -141,7 +141,7 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
 
 <a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
 

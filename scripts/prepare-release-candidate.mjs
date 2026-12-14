@@ -70,7 +70,7 @@ section = section
 if (section.includes('baseline-snapshot:')) section = section.replace(/^baseline-snapshot: .+$/m, `baseline-snapshot: ${baselineTag}`);
 else section = section.replace(/^baseline: .+$/m, (line) => `${line}\nbaseline-snapshot: ${baselineTag}`);
 
-for (const directory of ['examples', 'fixtures', 'projection-fixtures', 'view-fixtures', 'conversion', 'guides', 'sections']) {
+for (const directory of ['examples', 'fixtures', 'projection-fixtures', 'view-fixtures', 'conversion', 'serialization-fixtures', 'guides', 'sections']) {
   const pending = [path.join(root, 'spec', 'draft', directory)];
   while (pending.length > 0) {
     const current = pending.pop();

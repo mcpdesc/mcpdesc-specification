@@ -124,6 +124,8 @@ An `elicitation` step MAY contain `declaration`, naming an Elicitation Declarati
 
 <a id="req-interaction-sampling-protocol-version"></a>A `sampling` step request uses the native `sampling/createMessage` parameter field names and constraints of every MCP protocol version in the containing Tool's effective protocol scope, excluding JSON-RPC, transport, task, and Multi Round-Trip Request framing. The request includes the required `messages` and `maxTokens`. It MAY include model preferences, system prompt, context inclusion, stop sequences, temperature, metadata, and Tool-related fields where the applicable protocol versions support them. Its response uses the native completed sampling result field names and constraints of every applicable protocol version, excluding JSON-RPC and task framing.
 
+A present sampling request `tools` array, including `[]`, remains subject to the applicable MCP client capability requirements. Its presence is part of the illustrated request and is not equated with omission.
+
 A `roots` step request is an empty object. Its response contains the ordered native `roots` declarations returned by the client for this illustration. Roots are descriptive input only; they do not authorize filesystem access.
 
 The containing Tool's effective protocol scope controls validation. <a id="req-interaction-protocol-version-valid"></a>Every represented semantic field MUST be valid in every applicable protocol version. A Tool that spans materially incompatible interaction shapes MUST be split into disjoint protocol-scoped variants. `interactionExamples` themselves do not carry `protocolVersions`.

@@ -9,13 +9,14 @@
   },
   "draft": {
     "version": "0.9.1",
-    "status": "community-working-draft",
+    "status": "release-candidate",
     "iteration": 1,
-    "snapshotTag": "v0.9.1-draft.1",
-    "snapshotDate": "2026-12-12",
+    "snapshotTag": "v0.9.1-rc.1",
+    "snapshotDate": "2026-12-13",
     "canonicalSource": "https://github.com/mcpdesc/mcpdesc-specification",
-    "branch": "main",
+    "branch": "release/0.9.1-rc.1",
     "path": "spec/draft",
-    "released": false
+    "released": false,
+    "baselineTag": "v0.9.1-draft.1"
   }
 }

@@ -11,6 +11,8 @@
 | `sizes` | array\<string\> | No | Sizes at which the icon can be used (e.g., `"48x48"`, `"96x96"`, `"any"`). |
 | `theme` | string | No | Theme the icon is designed for: `"light"` or `"dark"`. |
 
+When `sizes` is omitted, the MCP Icon definition says clients should assume that the icon can be used at any size. This specification does not equate omission with `sizes: []`.
+
 <a id="req-icon-client-formats"></a>Clients MUST support `image/png` and `image/jpeg`. Clients SHOULD also support `image/svg+xml` and `image/webp`.
 
 ---
@@ -23,7 +25,7 @@ See [examples/full-featured.yaml](../examples/full-featured.yaml) for a complete
 
 ## Appendix C: JSON Schema
 
-The intended schema resource for this unpublished draft is `https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json`. This repository contains the working JSON Schema at [../../../schemas/mcp-description/0.9.1.json](../../../schemas/mcp-description/0.9.1.json).
+The intended schema resource for this unpublished release candidate is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`. This repository contains the working JSON Schema at [../../../schemas/mcp-description/0.9.1.json](../../../schemas/mcp-description/0.9.1.json).
 
 Frozen copies of earlier schemas may also be available from archival URLs, such as the legacy Draft 3 short URI `https://mcpdesc.org/schema/0.8.0.json` and the stable 0.7.0 mirror `https://mcpdesc.org/schema/mcp-description/0.7.0.json`. These URLs are only retrieval locations. They do not change the `$id` values embedded in the frozen schemas they mirror.
 

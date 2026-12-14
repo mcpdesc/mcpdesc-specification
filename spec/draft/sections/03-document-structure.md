@@ -48,14 +48,16 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. An empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
 
+Info `icons` and stdio transport `args` MAY also be empty. Omission and an empty array both declare no icons or command arguments, respectively; no icons declared does not assert runtime absence. <a id="req-info-icons-stdio-args-empty-equivalent"></a>Implementations MUST preserve these empty values when they serialize, convert between JSON and YAML, or project a description that already contains them.
+
 The non-empty collection requirement applies to:
 
-- Root `transports`, `securitySchemes`, `capabilities`, and `tags`, and `info.icons`.
+- Root `transports`, `securitySchemes`, `capabilities`, and `tags`.
 - The outer `components` object and each present component namespace map.
-- Icon collections outside the listed primitive attributes, and extension-capability collections.
+- Extension-capability collections.
 - Protocol scope arrays and required example-content collections as defined in their respective sections.
 
-This requirement does not constrain primitive tag-reference arrays, Elicitation Declaration arrays, Prompt `arguments`, named primitive example maps, Tool `interactionExamples`, or primitive `completionExamples`; these follow the rule above. It also does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections follow their own rules.
+This requirement does not constrain the collections allowed to be empty above. It also does not constrain embedded JSON Schemas, specification-extension values, arbitrary literal example values, or transport invocation values. Protocol-native content and annotation collections, including resource-link `icons` in examples, follow their applicable MCP rules.
 
 An empty collection remains valid when its property definition assigns a distinct meaning to emptiness. <a id="req-security-empties-preserved"></a>Implementations MUST preserve `security: []`, `security: [{}]`, and empty scope arrays in Security Requirement Objects.
 
@@ -143,7 +145,7 @@ A minimal valid MCP Description document:
 
 ```json
 {
-  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json",
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json",
   "mcpdesc": "0.9.1",
   "info": {
     "name": "chess-rating-server",

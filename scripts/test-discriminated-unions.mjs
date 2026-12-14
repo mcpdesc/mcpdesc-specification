@@ -32,6 +32,13 @@ for (const collection of ['tools', 'resources', 'resourceTemplates', 'prompts'])
   assert.equal(schema.properties[collection].minItems, undefined);
   delete baseline.properties[collection].minItems;
 }
+for (const [definition, property] of [['icons'], ['samplingCreateMessageRequest', 'tools'], ['samplingModelPreferences', 'hints']]) {
+  const previous = property ? baseline.$defs[definition].properties[property] : baseline.$defs[definition];
+  const candidateDefinition = property ? schema.$defs[definition].properties[property] : schema.$defs[definition];
+  assert.equal(previous.minItems, 1);
+  assert.equal(candidateDefinition.minItems, undefined);
+  delete previous.minItems;
+}
 for (const [name, selector] of Object.entries(definitions)) {
   const definition = schema.$defs[name];
   assert.equal(definition.type, 'object', `${name}: reject non-objects at the union level`);

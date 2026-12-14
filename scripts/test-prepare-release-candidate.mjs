@@ -53,6 +53,8 @@ try {
   const next = JSON.parse(read('specification-status.json')).draft;
   assert.equal(next.baselineTag, initial.snapshotTag);
   assert.equal(JSON.parse(read('schemas/draft.json')).baselineTag, initial.snapshotTag);
+  assert.ok(read('spec/draft/serialization-fixtures/expected-valid/empty-primitive-attributes.yaml')
+    .includes(`https://mcpdesc.org/schema/mcp-description/${next.snapshotTag.slice(1)}.json`));
   prepare(next.iteration, next.snapshotDate);
   assert.equal(JSON.parse(read('specification-status.json')).draft.baselineTag, initial.snapshotTag);
   assert.throws(() => prepare(next.iteration, '2000-01-01'));

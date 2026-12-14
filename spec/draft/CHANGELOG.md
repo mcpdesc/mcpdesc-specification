@@ -22,13 +22,32 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 <!-- tocstop -->
 
+## Release Candidate 1 — 2026-12-13 (`v0.9.1-rc.1`)
+
+Prepared from `v0.9.1-draft.1` with the following additional review-stage
+changes. This candidate is not a stable release and does not imply acceptance
+of the included proposals.
+
+- Permit empty `info.icons`; omission and an empty array both declare no icons.
+  Treat omitted and empty stdio `args` as equivalent command arguments. Preserve
+  explicit values in serialization and protocol views, and compare them as
+  equivalent in merge without asserting runtime absence.
+- Accept empty resource-link `icons` and sampling `modelPreferences.hints` and
+  `tools` where the applicable MCP type permits them. Preserve these example
+  values and their property presence, including MCP's requirements for a
+  present sampling `tools` field.
+- Preserve the MCP meaning of omitted icon `sizes`. Root capabilities,
+  transports, tag-catalog rules, protocol scopes, and security are unchanged.
+- These are review-stage follow-ups to Proposal 0037, not acceptance of the
+  proposal or publication of this draft.
+
 ## Community Working Draft 1 — 2026-12-12 (`v0.9.1-draft.1`)
 
 Initialized the 0.9.1 draft from the 0.9.0 stable release. The draft aims to
 preserve 0.9.0 document validity after updating version and schema identity,
 while allowing clarified meanings. [PR127](https://github.com/mcpdesc/mcpdesc-specification/pull/127)
 and [PR125](https://github.com/mcpdesc/mcpdesc-specification/pull/125) are
-implemented for review but not accepted. The draft tag is not published.
+implemented for review but not accepted. The draft tag identifies the review baseline.
 See the [0.9.0 to 0.9.1 migration notes](guides/migration-0.9-to-0.9.1.md).
 
 - Allow empty root primitive lists and distinguish omitted, empty, and complete
