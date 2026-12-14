@@ -3,15 +3,16 @@
 - Status: Review
 - Author(s): @ObjectIsAdvantag
 - Created: 2026-12-05
-- Last updated: 2026-12-06
+- Last updated: 2026-12-14
 - Review period for revised scope: 2026-12-06 through 2027-01-05
-- Target version: Next specification version, to be determined
+- Review of 2026-12-14 expansion: pending maintainer review-period decision
+- Target version: 0.9.1 release candidate, not yet accepted or published
 - Related issues: https://github.com/mcpdesc/mcpdesc-specification/issues/124
 - Review PR: https://github.com/mcpdesc/mcpdesc-specification/pull/125
 - Related proposals: 0013, 0025, 0028
 - AI assistance disclosure: GitHub Copilot assisted with historical research,
-  field inventory, analysis, and drafting. The human contributor is responsible
-  for review and decisions.
+  field inventory, protocol analysis, implementation, tests, and drafting.
+  The human contributor is responsible for review and decisions.
 
 ## Summary
 
@@ -21,10 +22,15 @@ attribute declares no entries; neither asserts that corresponding runtime
 behavior is absent. Producers may use either representation. This revises
 Proposal 0013 for the listed attributes without changing meaningful empties.
 
-Root primitive list semantics are considered in a separate proposal. This
-revision narrows the original array-wide proposal while retaining its review
-history and MCP schema findings. No release version has been selected; released
-versions and their schemas remain unchanged.
+Also allow `info.icons: []` and treat it as equivalent to omission for declared
+icons. Define omitted stdio `args` and `args: []` as equivalent command
+arguments. Accept empty resource-link `icons` and sampling `tools` and
+`modelPreferences.hints` in examples where the applicable MCP type permits
+them; preserve their presence and protocol-specific semantics.
+
+Root primitive list semantics remain separate under Proposal 0038. This
+review-stage expansion retains the earlier review history; released versions
+and their schemas remain unchanged.
 
 ## Problem
 
@@ -45,6 +51,9 @@ ordinary arrays.
 
 - Accept empty arrays and maps at the identified primitive attribute fields.
 - Define Prompt arguments omitted or empty as declaring no arguments.
+- Align Info icons and stdio arguments with the selected zero-entry semantics.
+- Accept MCP-valid empty resource-link icons and sampling collections without
+  rewriting protocol-native example values.
 - Preserve existing security and protocol-scope distinctions.
 - Specify validation, projection, merge, serialization, and conversion behavior.
 - Preserve conformance of existing stable documents when migrated to the new
@@ -53,11 +62,11 @@ ordinary arrays.
 ## Non-goals
 
 - Rewrite the immutable 0.9.0 specification, schema, or validator behavior.
-- Change root primitive, transport, capability, or tag-catalog collections.
+- Change root primitive, transport, capability, or tag-catalog collection rules.
 - Allow arbitrary empty maps, empty protocol scopes, or every array in the document.
 - Claim that missing examples or elicitations prove runtime behavior is absent.
 - Change MCP protocol requirements, embedded JSON Schemas, extension values,
-  transport invocation values, or arbitrary example payloads.
+  or arbitrary example payloads.
 - Change `security: []`, `security: [{}]`, or security scope semantics.
 
 ## Background and primary references
@@ -97,12 +106,26 @@ meaning, not property presence in the serialized data model.
 | Each Tool | `interactionExamples` |
 | Each Resource Template or Prompt | `completionExamples` |
 | Each Prompt | `arguments` |
+| Info Object | `icons` |
+| Each stdio Transport | `args` |
 
 Empty arrays use `[]` and empty named-example maps use `{}`. Omitted Prompt
 `arguments` and `arguments: []` both declare no Prompt arguments. Missing
 examples or elicitations do not prove that no runtime interaction occurs.
 Existing item validation, uniqueness, references, protocol-version availability,
 and scope rules continue to apply; an empty field does not bypass availability.
+Omitted or empty Info `icons` declare no icons without asserting that the
+runtime has none. Omitted or empty stdio `args` declare no command arguments.
+
+### MCP values in examples
+
+Resource-link `icons`, sampling request `tools`, and sampling
+`modelPreferences.hints` MAY be empty where the applicable MCP type permits
+them. Implementations MUST preserve those values and their property presence.
+In particular, a present `tools: []` remains subject to MCP's client capability
+requirements and is not equated with omission. MCP defines no explicit
+omission-versus-empty equivalence for resource-link icons or sampling hints;
+this proposal does not introduce one for carried example values.
 
 ### Retained constraints and boundaries
 
@@ -113,26 +136,23 @@ empty array is not interchangeable with omission.
 The required `steps` array of a Tool Interaction Example remains non-empty.
 Resource and Resource Template example `result.contents` remains non-empty as
 required by the example definition. Interaction sampling request `messages`,
-`tools`, and `modelPreferences.hints`, sampling message/result `content` array
-branches, and sampling tool-result `content` array branches retain their current
-constraints pending independent protocol-specific review. These are not optional
-ordinary declaration arrays. The shared `icons` schema also occurs in carried
-`resource_link` content; that occurrence MUST continue to follow its applicable
-MCP type and example rules rather than being relaxed accidentally through a
-shared definition.
+sampling message/result `content` array branches, and sampling tool-result
+`content` array branches retain their existing constraints. Carried MCP values
+follow their applicable protocol types and example rules.
 
-Existing permitted empty arrays, including stdio `args`, icon `sizes`, resource
+Existing permitted empty arrays, including icon `sizes`, resource
 annotation `audience`, completion `values`, roots result `roots`, Prompt result
 `messages`, Tool result `content`, sampling `stopSequences`, and arrays in
-elicitation schemas, remain governed by their existing definitions. Protocol-
-native values, embedded schemas, extensions, and literal example data are not
-normalized by this proposal.
+elicitation schemas, remain governed by their existing definitions. MCP says
+that an omitted icon `sizes` means clients should assume any size; this proposal
+does not equate omission with `sizes: []`. Protocol-native values, embedded
+schemas, extensions, and literal example data are not normalized by this proposal.
 
 Empty ordinary maps outside the listed primitive attributes remain prohibited
 where currently required, including `securitySchemes`, `components` and its
-namespaces, and extension-capability maps. Root collections, `info.icons`, and
-primitive `clientRequirements` retain their existing rules. The separately
-reviewed root primitive list proposal may define different empty semantics.
+namespaces, and extension-capability maps. Root transport, capability, and tag
+collections and primitive `clientRequirements` retain their existing rules.
+Proposal 0038 defines separate root primitive list semantics.
 
 Security retains its distinct meanings: omitted `security` inherits at nested
 levels or makes no root declaration; `security: []` clears inherited
@@ -170,12 +190,11 @@ verify the postcondition for every supported protocol version before adoption.
 ## Schema impact
 
 Remove minimum cardinality constraints from the listed primitive attributes,
-including named example maps. Use an array definition for primitive `icons`
-that permits zero items while retaining the appropriate constraints for other
-uses of the existing shared definition, including `info` and carried values.
-Keep root fields, protocol scopes, interaction steps, result content, and
-unrelated constraints unchanged. Update semantic validation, rule records, and
-diagnostics to match the resulting requirements.
+including named example maps, Info and resource-link icons, and sampling
+request `tools` and `modelPreferences.hints`. Stdio `args` already accepts an
+empty array. Keep root fields, protocol scopes, interaction steps, result
+content, and unrelated constraints unchanged. Update semantic validation,
+rule records, and diagnostics to match the resulting requirements.
 
 ## Examples
 
@@ -199,7 +218,9 @@ clearing operation rather than an omitted declaration.
 
 For a document migrated from 0.9.0 to the target version, this proposal is
 intended to relax acceptance without making previously valid declarations
-invalid. A new version still changes the `mcpdesc` discriminator and canonical
+invalid. Proposal 0038 separately changes the meaning of present root primitive
+lists; a 0.9.0 list may be partial but a 0.9.1 list asserts completeness.
+A new version still changes the `mcpdesc` discriminator and canonical
 schema identity: a 0.9.0 validator may reject the new version and rejects newly
 allowed empty declarations if they are labeled 0.9.0. Compatibility is therefore
 not universal, and patch-version suitability requires an explicit release
@@ -212,14 +233,13 @@ are equivalent. Tooling must not silently relabel a document as 0.9.0.
 
 ## Migration
 
-Producers targeting 0.9.0 must continue omitting these attributes when empty.
-Producers targeting the proposed version may emit either representation.
-An explicit conversion to 0.9.0 may omit empty collections only at the listed
-ordinary declaration paths, update version and schema identity according to
-the conversion rules, and validate the resulting document against 0.9.0. It
-must preserve security, protocol-native values, and all other meaningful empty
-values; conversion must report any remaining incompatibility rather than silently
-discarding it.
+Producers targeting 0.9.0 must continue omitting the newly allowed empty
+primitive attributes and Info icons. Producers targeting 0.9.1 may emit either
+representation. Empty resource-link icons and sampling `tools` or hints are
+also rejected by the 0.9.0 schema; converting examples requires an explicit
+policy that preserves relevant protocol semantics. No 0.9.1-to-0.9.0 conversion
+profile is defined. Review present root primitive lists for completeness as
+described by Proposal 0038.
 
 ## Security and privacy considerations
 
@@ -245,20 +265,17 @@ remain in force.
 
 - Should any listed primitive attribute retain a non-empty restriction for a
   field-specific reason?
-- Do all pinned MCP schemas accept empty native Prompt arguments and icons for
-  every applicable protocol version, and can shared icon definitions be split
-  without changing carried-example conformance?
-- Should a future, separate proposal revisit root collections or native-shaped
-  interaction arrays? What release number is appropriate after compatibility
-  review?
+- Does the expanded scope receive sufficient review before the release-candidate
+  tag, and does it need a revised review period?
+- Should any other protocol-native collection receive a separate review?
 
 ## Implementation and validation plan
 
-On a separate implementation branch, initialize the next draft only when
-development is authorized. Update normative sections and assembled text, the
-new versioned schema, semantic validation and rule catalog, examples, migration
+The 0.9.1 draft and release-candidate preparation implement the proposed
+behavior for review. Synchronize normative sections and assembled text, the
+versioned schema, semantic validation and rule catalog, examples, compatibility
 guidance, changelog, and the exact proposal snapshot and provenance listing.
-Do not modify frozen versions.
+Do not modify frozen versions or interpret implementation as acceptance.
 
 Add positive fixtures for absent, empty, and non-empty forms at every listed
 field, including JSON and YAML. Test root tag references, protocol-version
