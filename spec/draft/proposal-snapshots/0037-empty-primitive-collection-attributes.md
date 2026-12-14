@@ -218,8 +218,10 @@ clearing operation rather than an omitted declaration.
 
 For a document migrated from 0.9.0 to the target version, this proposal is
 intended to relax acceptance without making previously valid declarations
-invalid. Proposal 0038 separately changes the meaning of present root primitive
-lists; a 0.9.0 list may be partial but a 0.9.1 list asserts completeness.
+invalid. Proposal 0038 separately clarifies root primitive-list meaning: a
+present non-empty list is complete for its applicable context. This does not
+assert that the list covers every primitive the server may expose in other
+runtime contexts, and migration preserves the declared entries.
 A new version still changes the `mcpdesc` discriminator and canonical
 schema identity: a 0.9.0 validator may reject the new version and rejects newly
 allowed empty declarations if they are labeled 0.9.0. Compatibility is therefore

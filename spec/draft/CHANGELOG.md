@@ -8,6 +8,7 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 <!-- update with `markdown-toc -i CHANGELOG.md --maxdepth 2 -->
 <!-- toc -->
 
+- [Unreleased](#unreleased)
 - [[0.9.0] — 2026-11-16](#090--2026-11-16)
 - [[0.8.0+editorial.1] — 2026-10-19](#080editorial1--2026-10-19)
 - [[0.8.0] — 2026-09-09](#080--2026-09-09)
@@ -21,6 +22,11 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 - [[0.1.0] — 2025-11-01](#010--2025-11-01)
 
 <!-- tocstop -->
+
+## Unreleased
+
+- Define the non-normative 0.9.0-to-0.9.1 conversion profile. It updates the
+  version and optional schema identity while preserving declared values.
 
 ## Release Candidate 1 — 2026-12-13 (`v0.9.1-rc.1`)
 
@@ -53,8 +59,9 @@ See the [0.9.0 to 0.9.1 migration notes](guides/migration-0.9-to-0.9.1.md).
 - Allow empty root primitive lists and distinguish omitted, empty, and complete
   non-empty lists. Preserve assertions through protocol views and merge; report
   an undeclared list for native list projection rather than treating it as empty.
-- A present 0.9.0 list may be partial, so retargeting it without establishing
-  completeness can change its meaning even when it remains valid.
+- Clarify that present non-empty root lists are complete within their applicable
+  context; this does not assert that the live server exposes no other
+  primitives outside that context.
 - Allow empty `icons`, `tags`, `elicitations`, and `examples` on primitive
   declarations, Tool `interactionExamples`, Prompt and Resource Template
   `completionExamples`, and Prompt `arguments`. Omitted and empty selected

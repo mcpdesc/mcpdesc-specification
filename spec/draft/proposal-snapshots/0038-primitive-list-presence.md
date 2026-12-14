@@ -31,9 +31,11 @@ the next release version. Frozen specification releases remain unchanged.
 
 MCP Description 0.9.0 permits root primitive lists to be omitted but rejects
 empty arrays. Omission makes no declaration rather than proving runtime
-absence, and a non-empty array need not be exhaustive. Consumers cannot
-distinguish an undeclared list from an explicit empty assertion, or rely on a
-non-empty list as complete.
+absence. It does not explicitly define whether a present list is complete for
+the context represented by the document. A described server surface can itself
+be narrower than everything a server implements or exposes at runtime.
+Consumers cannot distinguish an undeclared list from an explicit empty
+assertion, and the completeness scope of a present list is unstated.
 
 Authors can describe a server surface or record discovery in a particular
 authorization context. The same list assertion has different implications in
@@ -273,20 +275,22 @@ account. These are asserted completed listing results, not calls or reads.
 
 ## Compatibility
 
-Allowing empty root arrays is a structural relaxation in the next version, but
-making non-empty lists exhaustive is a semantic tightening. A 0.9.0 list may be
-partial even when its shape remains valid. This is a potentially breaking
-semantic change requiring review and an explicit compatibility decision. A new
-version also changes the `mcpdesc` discriminator and schema identity. Released
-validators continue to apply their own versions' semantics.
+Allowing empty root arrays is a structural relaxation in the next version.
+Clarifying that a present non-empty list is complete for its applicable context
+does not assert that it enumerates everything the server implements or exposes
+in other runtime contexts. The clarification does not require adding or
+removing declarations during migration. A new version also changes the
+`mcpdesc` discriminator and schema identity. Released validators continue to
+apply their own versions' semantics.
 
 ## Migration
 
-Do not silently relabel a partial list as complete or convert an omitted field
-to `[]`. Establish the external interpretation context and completeness first.
-Where they cannot be established, retain the older document version or omit
-the list in the new description. Conversion and projection must not confuse
-unknown and empty or silently lose a completeness assertion.
+Preserve each present list as declared when updating the document version. The
+0.9.1 meaning is completeness within the context represented by the document,
+not an assertion about every primitive the server may expose at runtime. Keep
+omitted fields omitted: converting omission to `[]` would add an assertion.
+Conversion and projection must preserve the distinction between omitted and
+explicitly empty lists.
 
 ## Security and privacy considerations
 
@@ -298,10 +302,11 @@ must not be mistaken for an assertion about the full server surface.
 
 ## Alternatives considered
 
-- Keep 0.9.0 semantics, retaining partial lists but not expressing explicit
-  empty or exhaustive lists through the root fields.
-- Retain partial non-empty lists and add a separate completeness indicator;
-  consumers would interpret both the indicator and the list.
+- Keep the 0.9.0 omission and non-empty constraints, leaving completeness
+  within the represented context unstated and explicit emptiness unavailable.
+- Allow non-empty lists to be partial within the represented context and add a
+  separate completeness indicator; consumers would interpret both the indicator
+  and the list.
 - Define multiple contextual lists in one document now; this adds context
   matching, variant identity, per-context emptiness, and merge complexity that
   should be designed separately.

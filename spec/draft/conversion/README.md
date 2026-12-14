@@ -1,12 +1,17 @@
 # Version Conversion
 
-This directory retains the 0.8.0-to-0.9.0 conversion profile
-([Proposal 0028](../../../proposals/0028-version-conversion.md)). No
-0.9.0-to-0.9.1 conversion profile has been defined yet.
+This directory contains conversion profiles for adjacent MCP Description
+versions. The 0.8.0-to-0.9.0 profile is defined by
+[Proposal 0028](../../../proposals/0028-version-conversion.md); the
+0.9.0-to-0.9.1 profile is defined in
+[`0.9.0-to-0.9.1.json`](0.9.0-to-0.9.1.json).
 Conversion is a **non-normative tooling profile**: document validity,
 validator conformance, and native projection do not depend on it, and a
 converted document is judged only by validating it against its target version.
 `@mcpdesc/core` contains the reference implementation.
+
+The 0.9.0-to-0.9.1 profile rewrites `mcpdesc` and, when present, `$schema`.
+It otherwise preserves source values, including root primitive lists.
 
 ## Guarantees
 
@@ -58,6 +63,7 @@ earlier version, convert it, then project the converted document.
 | Path | Content |
 | --- | --- |
 | [`0.8.0-to-0.9.0.json`](0.8.0-to-0.9.0.json) | Rewrites, conversion rules, and fixes from 0.8.0 |
+| [`0.9.0-to-0.9.1.json`](0.9.0-to-0.9.1.json) | Version and schema-identity rewrites from 0.9.0 |
 | [`schema/conversion-rules.schema.json`](schema/conversion-rules.schema.json) | Format of a conversion rules file |
 | [`schema/conversion-case.schema.json`](schema/conversion-case.schema.json) | Format of a conversion case |
 | `fixtures/*.json` | Conversion cases |
@@ -71,9 +77,9 @@ exact `expectedPatch`; any other case pins the exact set of error
 `expectedDiagnostics` (`code`, `rule`, `path`).
 
 `scripts/test-conversion-fixtures.mjs` recomputes every case, fails on an
-undeclared incompatibility, and requires a case for every released example
-and valid or warning fixture of the source version, every conversion rule,
-fix, and diagnostic code, and a YAML source.
+undeclared incompatibility, and checks every released example and valid or
+warning fixture of the source version. The suite also requires coverage of
+every conversion rule, fix, and diagnostic code, and a YAML source.
 
 ## Diagnostics
 

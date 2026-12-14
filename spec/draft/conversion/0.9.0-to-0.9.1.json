@@ -1,0 +1,21 @@
+{
+  "description": "Conversion from MCP Description 0.9.0 to 0.9.1. Present declarations are preserved while the version and optional schema identity are updated.",
+  "from": "0.9.0",
+  "to": "0.9.1",
+  "sourceSelector": "0.9.0",
+  "rewrites": [
+    {
+      "path": "/mcpdesc",
+      "value": "0.9.1",
+      "summary": "Set the specification version."
+    },
+    {
+      "path": "/$schema",
+      "valueFrom": "target-schema-id",
+      "ifPresent": true,
+      "summary": "Point $schema at the target schema when the source declares one."
+    }
+  ],
+  "rules": [],
+  "fixes": []
+}

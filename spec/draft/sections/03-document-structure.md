@@ -71,7 +71,7 @@ Each root primitive list, `tools`, `resources`, `resourceTemplates`, or `prompts
 | Empty array | The list is empty. |
 | Non-empty array | The listed declarations form the complete list. |
 
-<a id="req-primitive-list-completeness"></a>A producer MUST NOT present a partial list as complete. <a id="req-primitive-absence"></a>Omission MUST NOT be interpreted as an empty list or as proof that no runtime context exposes primitives of that kind. A present list is an author assertion, not proof of current server behavior or authorization.
+<a id="req-primitive-list-completeness"></a>A present non-empty list MUST be complete for the applicable context and protocol versions. <a id="req-primitive-absence"></a>Omission MUST NOT be interpreted as an empty list or as proof that no runtime context exposes primitives of that kind. A present list is an author assertion, not proof of current server behavior or authorization.
 
 External context determines whether an assertion describes the intended server surface or a single observation, including its authorization context and time. No default interpretation or context field is defined. <a id="req-primitive-list-context"></a>A consumer lacking this context MUST NOT assume a server-wide assertion. <a id="req-primitive-list-security"></a>Consumers making security decisions MUST account for uncertainty in context, freshness, and trust. Discovery does not establish that a Tool was called, a Resource read, or a Prompt retrieved, or that those actions are authorized.
 
