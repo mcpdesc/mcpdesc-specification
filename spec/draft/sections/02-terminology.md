@@ -7,7 +7,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ### 2.2 Definitions
 
 **MCP Description Document**
-A document conforming to this specification that describes the complete server surface of an MCP server, or a partial surface corresponding to what's observed through a particular runtime context. The format of an MCP Description document may be JSON or YAML. Also a valid MCP Description document must conform to the JSON-compatible data model defined in Section 3.1.
+A document conforming to this specification that describes the server surface of an MCP server. The described surface may be complete or partial, as when it reflects an observation in a particular runtime context. The format of an MCP Description document may be JSON or YAML. Also a valid MCP Description document must conform to the JSON-compatible data model defined in Section 3.1.
 
 **Server Surface**
 The durable, externally relevant characteristics and behavior of an MCP server that an MCP Description document can represent, including transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
