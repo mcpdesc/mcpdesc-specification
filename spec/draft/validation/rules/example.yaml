@@ -201,7 +201,7 @@ rules:
   - id: mcpdesc.example.members
     title: "Shape named example maps and example objects"
     description: >-
-      Named example maps are non-empty, use names matching ^[A-Za-z0-9._-]+$, and
+      Named example maps may be empty, use names matching ^[A-Za-z0-9._-]+$, and
       hold an example object or a Reference Object. Each example object has its
       required members, such as input and result, and only its defined properties.
     owner: mcpdesc
@@ -253,6 +253,24 @@ rules:
       - path: expected-invalid/component-extension-boundaries.json
         pointer: "/components/toolExamples/x-map-extension"
         outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /tools/0/examples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /resources/0/examples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /resourceTemplates/0/examples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /prompts/0/examples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /resourceTemplates/0/completionExamples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /prompts/0/completionExamples
+        outcome: passes
 
   - id: mcp.example-result.members
     title: "Give example results their MCP result shape"

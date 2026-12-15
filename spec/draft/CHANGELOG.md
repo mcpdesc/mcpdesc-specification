@@ -25,6 +25,13 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Synchronize candidate validation-catalog descriptions and fixture citations
+  with the existing empty-collection requirements, and correct the proposal
+  manifest's description of Proposal 0037's expanded scope. These supporting
+  corrections do not change document acceptance or assign rule revisions.
+- Clarify that an observation can describe a restricted context while each
+  present root primitive list asserts completeness within its applicable context
+  and protocol versions. This restates Section 3.4 without adding requirements.
 - Define the non-normative 0.9.0-to-0.9.1 conversion profile. It updates the
   version and optional schema identity while preserving declared values.
 
