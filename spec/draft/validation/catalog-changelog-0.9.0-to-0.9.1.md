@@ -189,17 +189,54 @@ Rule: [`mcpdesc.example.members`](rules/example.yaml#L201). Proposal 0037.
   their constraints; Reference Objects remain permitted only where defined.
 - Evidence: the property-schema probes cover all six declaration placements of
   these five map definitions. Existing entry-validation fixtures remain active.
+- Entry-shape cross-check, 2026-12-17: the direct JSON Schema definitions for
+  Tool, Resource, Resource Template, Prompt, and completion examples, and for
+  completion arguments and context, are unchanged between the compared schemas.
+  For each of the five map definitions, an invalid name and an entry missing
+  required fields are rejected by both schemas, while the empty map changes from
+  rejected to accepted. These schema-slice probes disable format assertions;
+  unchanged direct definitions do not establish that transitive dependencies or
+  semantic validation are unchanged.
 - Sources: [Tool maps](../sections/09-tools.md#req-tool-examples-map),
   [Resource maps](../sections/10-resources.md#req-resource-examples-map),
   [Template completion maps](../sections/10-resources.md#req-template-completion-examples-map),
   [Prompt maps](../sections/11-prompts.md#req-prompt-examples-map), and
   [Prompt completion maps](../sections/11-prompts.md#req-prompt-completion-examples-map).
+- Unchanged boundaries: declaration-local Tool, Resource, Resource Template, and
+  Prompt example entries may reference their respective component namespaces;
+  completion-example entries cannot be Reference Objects. A present reusable
+  example component namespace remains non-empty even though a declaration-local
+  example map may be empty. See [component maps](../sections/17-components.md#req-component-maps)
+  and [permitted reference use sites](../sections/17-components.md#req-component-contextual-validation).
+  The separately registered [`mcpdesc.components.members`](rules/document.yaml#L481)
+  and [`mcpdesc.components.references`](rules/document.yaml#L273) cover related
+  component shape and reference concerns; keeping the example family together
+  does not absorb or retire those rules.
+- Maintainer discussion, 2026-12-17: defer consideration of allowing empty
+  component namespaces. The current non-empty requirement remains unchanged.
+  This deferral does not decide whether whole example maps should be referenceable.
+- Boundary evidence, 2026-12-17: independent old/new schema-slice probes reject
+  `{}` in each of the four example component namespace maps and reject a
+  Reference Object as a completion-example entry in both versions. These checks
+  disable format assertions and do not execute contextual reference resolution.
+  They are controls, not evidence that every reference edge case was reviewed.
 - Synchronization finding at the pinned candidate: the record says maps are
   non-empty and is identical to 0.9.0 despite the owned schema change. Resolved
   in this working tree by correcting the informative description and citing
   passing empty-map fixtures at all six declaration placements. This metadata
   correction does not introduce the relaxation or assign a new rule identity.
   Frozen catalogs and the pinned comparison remain unchanged.
+- Maintainer direction, 2026-12-17: keep named example maps and their entry
+  shapes together in one rule family for now. Revisit a split if independent
+  applicability, attribution, or evolution makes it useful. This is a family
+  boundary decision, not approval of a revision number, exhaustive coverage,
+  or a change to the published identity policy.
+- Additional working-tree correction: the reader description now distinguishes
+  referenceable named-example entries from inline-only completion entries. The
+  previous description implied that every example map allowed references; this
+  is an informative correction, not a change to the reference model. The
+  citation label now identifies the 0.9.1 sections actually cited; snapshot
+  history remains available in the frozen 0.9.0 catalog.
 
 ### Tool Interaction Maps and Carried Sampling Values
 
@@ -242,7 +279,9 @@ Rule: [`mcpdesc.view.projection`](rules/projection.yaml#L208). Both proposals.
   and [empty-attribute case](../view-fixtures/view-empty-primitive-attributes.json),
   recomputed by the existing [view fixture checker](../../../scripts/test-view-fixtures.mjs).
 - Source: [view projection](../sections/04-versioning.md#req-view-projection).
-  Historical operation comparisons have not been executed in this reconstruction.
+  Historical comparisons now verify all four filtered root-list kinds and an
+  omitted-list control; see the dated comparison record below. This does not
+  establish every selected-attribute or protocol-version preservation case.
 
 ### Merge and Semantic Equivalence
 
@@ -256,10 +295,24 @@ Rule: [`mcpdesc.view.merge`](rules/projection.yaml#L298). Both proposals.
 - Evidence: [empty-attribute merge](../view-fixtures/merge-empty-primitive-attributes.json),
   [root presence conflict](../view-fixtures/merge-primitive-list-presence-conflict.json),
   and existing round-trip checks. The current view checker executes merge;
-  same-input old/new operation comparisons remain pending.
+  historical comparisons now verify mixed root-list presence for all four kinds
+  and empty-versus-omitted stdio args. Other operation dimensions remain under review.
 - Sources: [collection merge](../sections/04-versioning.md#req-merge-collections),
   [root presence](../sections/04-versioning.md#req-merge-primitive-presence), and
   [external context](../sections/04-versioning.md#req-merge-primitive-context).
+- Compatibility consequence: previously successful merges can now fail even
+  when their inputs remain individually valid. Consumers must handle the
+  presence conflict explicitly; filling unknown lists or dropping assertions
+  is not an implicit migration policy. Acceptance compatibility does not imply
+  operation compatibility. Release-level compatibility classification remains
+  a maintainer decision.
+- Maintainer direction, 2026-12-17: keep faithful merge as the specification
+  baseline. Report conflicts or potential conflicts to the requester rather
+  than automatically resolving them as part of faithful merge. Individual tools
+  may propose their own resolution options or defaults for the requester to use;
+  applying such a resolution is distinct from faithfully merging the original
+  inputs and does not change the specification's round-trip guarantee. This
+  direction does not approve the release or decide rule identity.
 
 ### Native MCP Projection
 
@@ -384,7 +437,8 @@ removed in these directory comparisons.
   and missing Icon `src`. The expected boundaries remain in these probes.
 - All property probes use actual schema slices with formats disabled. The four
   root-list probes use complete minimal documents with version retargeting;
-  no old semantic runtime or historical operation was executed.
+  no old semantic runtime or historical operation was executed in that initial
+  probe batch. Subsequent historical comparisons are recorded separately below.
 - Candidate rule-registry checks pass: 85 records and 247 checked fixture
   citations. Native projection fixture checks pass for 76 cases; view/merge
   fixture checks pass for 28 cases; serialization tests pass. Their scope is
@@ -423,10 +477,24 @@ comparison and do not by themselves decide behavioral identity or release approv
 | Finding | Disposition | Check |
 | --- | --- | --- |
 | Example-map description contradicts permitted emptiness | Corrected candidate reader prose; cited all six map placements | Registry verifies each citation against candidate rule evaluation |
+| Example-map description implied completion entries can be references | Corrected the reader description to distinguish inline-only completion entries | Both schemas reject a completion entry containing a Reference Object; registry validation passes |
 | Carried-message metadata does not expose changed empty sampling arrays | Explained the two permitted empty arrays; added requirement and fixture citations | Registry verifies both empty fragments as passing |
 | Manifest describes the copied 0037 scope as earlier than its actual text | Corrected manifest to describe the expanded snapshot and pending review | Compared manifest with copied proposal; proposal text and status unchanged |
 | Empty sampling tools might bypass presence-sensitive checks | No runtime change needed for the inspected branches | Five candidate probes verify version rejection, explicit-requirement warning, omission, and declared sampling-tools behavior |
 | Terminology conflates restricted context with incomplete list assertions | Clarification confirmed by the maintainer on 2026-12-16 and applied to Section 2 | Definitions now restate Section 3.4; no requirement anchors, schema constraints, or rule identities changed |
+| Historical view/merge effects were not directly executed | Compared tagged 0.9.0 and current implementations in isolated processes on 2026-12-16 | Ten scenarios verify all four root-list kinds, omitted-list preservation, and stdio zero-argument merge behavior; native projection remains delegated |
+| Whether merge should automatically resolve unrepresentable assertions | Maintainer chose faithful merge and requester-directed conflict resolution on 2026-12-17 | Existing Section 4.13 requires reporting conflicts rather than guessing; tool-specific resolution options and defaults remain separate |
+| How to identify evolving broad rules and their requirements | Maintainer agreed on 2026-12-17 to develop stable rule families with immutable rule-definition revisions and snapshot-qualified requirement sources | Design direction only: the published new-ID policy remains in effect pending a proposal, compatibility review, and explicit adoption |
+| Whether example-map and example-entry shapes should be split | Maintainer chose on 2026-12-17 to keep them in one family for now | The decision concerns the family boundary; exact identity and evidence review remain open |
+
+For the agreed direction, a rule revision would identify the requirement
+additions, removals, and changed definitions behind it. A snapshot-qualified
+anchor identifies a source location, not necessarily a single atomic
+requirement; the record must describe the precise statement and its old/new
+context. No separate requirement-version registry is required by this decision.
+Editorial wording or fixture changes do not automatically imply a behavioral
+revision. Exact revision assignments, split/merge decisions, and migration for
+diagnostic consumers remain open.
 
 ### Sampling Boundary Probes
 
@@ -447,6 +515,45 @@ The validator uses field presence, not array length, for these checks. This
 supports retention of the inspected applicability/contradiction behavior over
 the expanded input domain; it does not decide the structural rule's identity
 or cover every protocol version, Tool scenario, or `toolChoice` combination.
+
+### Historical View and Merge Comparisons
+
+Executed on 2026-12-16 after checkpoint `bd10274`. The 0.9.0 source was
+extracted from exact tag `v0.9.0` into a temporary directory, including its
+validator, schema, catalog, and status metadata. Its operations and the current
+operations ran in separate child processes with the corresponding working
+directories. No source was patched, and no validation was stubbed or disabled.
+The temporary directory was removed after the comparisons.
+
+Equivalent inputs were retargeted to each specification's version. All scenarios
+use the declared MCP versions `2025-11-25` and/or `2026-07-28`. Assertions were
+checked against returned documents and thrown errors, not inferred from source
+text alone.
+
+| Scenario | 0.9.0 execution | Candidate execution |
+| --- | --- | --- |
+| Filter the last applicable Tool from a present root list | Omit `tools` | Retain `tools: []` |
+| Filter the last applicable Resource | Omit `resources` | Retain `resources: []` |
+| Filter the last applicable Resource Template | Omit `resourceTemplates` | Retain `resourceTemplates: []` |
+| Filter the last applicable Prompt | Omit `prompts` | Retain `prompts: []` |
+| Merge present Tools for one version with unknown Tools for another | Succeeds | Fails with a Tool-list presence conflict |
+| Same mixed-presence merge for Resources | Succeeds | Fails with a Resource-list presence conflict |
+| Same mixed-presence merge for Resource Templates | Succeeds | Fails with a Template-list presence conflict |
+| Same mixed-presence merge for Prompts | Succeeds | Fails with a Prompt-list presence conflict |
+| Project a source omitting all four primitive lists | All four remain omitted | All four remain omitted |
+| Merge same-version stdio declarations differing only by omitted `args` versus `args: []` | Fails with conflicting protocol views | Succeeds with one transport |
+
+Both implementations used the currently installed dependency directory, linked
+into the temporary snapshot rather than reinstalling the historical lockfile.
+This isolates the observed source-level operation difference under a common
+dependency environment; it is not certification of published historical tooling
+packages or all historical dependency combinations.
+
+These are ten manually executed comparison scenarios, not a new regression suite
+or exhaustive proof. They do not execute native MCP projection, establish
+external observation context, cover every protocol version, or prove every
+primitive-attribute and serialization-preservation case. Existing candidate
+fixtures and checks remain complementary evidence.
 
 ### Terminology Clarification Confirmed
 
@@ -477,7 +584,8 @@ to reuse IDs contrary to the current identity policy.
 ## Review Work Remaining
 
 1. Review the primary rule-grouped entries, their proposal attribution, and the
-  secondary impact surfaces; decide identities under the published policy.
+  secondary impact surfaces. Develop the agreed identity direction through a
+  proposal; the published policy remains in effect until changed.
 2. Review the working-tree metadata corrections above. The terminology
   clarification is confirmed and recorded separately; it does not resolve
   outstanding rule identity or evidence-completeness decisions.
@@ -487,8 +595,9 @@ to reuse IDs contrary to the current identity policy.
   mappings instead of treating stable anchor strings as complete requirements.
 4. Review the full fixture inventory and evidence adequacy, especially protocol
   availability, sampling capability requirements, references, negative entry
-  controls, and historical operation comparisons. The checks above are evidence,
-  not a claim that every required dimension has been exercised.
+  controls, and operation comparisons beyond the ten executed scenarios. Native
+  projection execution remains a downstream evidence gap. The checks above are
+  evidence, not a claim that every required dimension has been exercised.
 5. Review conversion cases and independent schema/catalog publication metadata;
   do not confuse a document-conversion rule with a validation-catalog rule.
 6. Correct the existing assembled-draft synchronization failure separately from

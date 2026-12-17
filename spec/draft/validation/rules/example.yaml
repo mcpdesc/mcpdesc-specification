@@ -201,9 +201,10 @@ rules:
   - id: mcpdesc.example.members
     title: "Shape named example maps and example objects"
     description: >-
-      Named example maps may be empty, use names matching ^[A-Za-z0-9._-]+$, and
-      hold an example object or a Reference Object. Each example object has its
-      required members, such as input and result, and only its defined properties.
+      Named example maps may be empty and use names matching ^[A-Za-z0-9._-]+$.
+      Tool, Resource, Resource Template, and Prompt example entries may be
+      inline or references; completion example entries are inline only. Each
+      example object has its required members and only its defined properties.
     owner: mcpdesc
     summary: >-
       Example maps and Tool, Resource, Resource Template, Prompt, and completion
@@ -228,7 +229,7 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.0, Sections 9.3, 10.4, and 11.3
+      - reference: MCP Description 0.9.1, Sections 9.3, 10.4, 10.4.6, 11.3, and 11.4
         locations:
           - sections/09-tools.md#req-tool-example-fields
           - sections/10-resources.md#req-resource-example-fields

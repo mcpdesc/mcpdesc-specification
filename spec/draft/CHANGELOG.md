@@ -29,6 +29,8 @@ This project uses specification versioning aligned with its `mcpdesc` field.
   with the existing empty-collection requirements, and correct the proposal
   manifest's description of Proposal 0037's expanded scope. These supporting
   corrections do not change document acceptance or assign rule revisions.
+- Clarify in the example-rule description that completion-example entries are
+  inline only; the existing reference model and document acceptance are unchanged.
 - Clarify that an observation can describe a restricted context while each
   present root primitive list asserts completeness within its applicable context
   and protocol versions. This restates Section 3.4 without adding requirements.

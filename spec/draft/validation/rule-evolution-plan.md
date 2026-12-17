@@ -127,7 +127,7 @@ should reference them, not invent a competing governance process.
 | --- | --- | --- |
 | 1. Agree on process | Amend contributor, proposal, and review checklists | Impact is recorded during implementation; no-impact and unresolved decisions are explicit |
 | 2. Exercise manually | Work through one structural and one processing change | Reviewers can trace intent, all affected surfaces, anchors, rules, evidence, and adopter explanation |
-| 3. Decide identity policy | Review the rule-revision and lineage contract | Stable family/revision versus new-ID semantics, historical lookup, retirement, and consumer compatibility are explicit |
+| 3. Develop identity policy | Propose the agreed family/revision direction | Exact identity, historical lookup, retirement, and consumer compatibility are reviewed through the normal proposal process |
 | 4. Choose minimum artifacts | Specify authored impact records and catalog changelog views | No duplicate facts; canonical ownership and export boundaries are clear |
 | 5. Add automation | Independent difference inventory and coverage checks | Deliberate omission of a sibling surface, prose change, applicability effect, or required operation evidence is detected |
 | 6. Decide 0.9.1 reporting | Evaluate the retrospective pilot below | Its completeness limits and release treatment are explicitly accepted |
@@ -141,10 +141,26 @@ change. Publication and validation automation belongs in the workflow documented
 by [scripts/README.md](../../../scripts/README.md).
 
 The current [catalog policy](README.md#rule-records) gives materially changed
-requirements new IDs. Earlier interest in family/revision pairs is a design
-direction to evaluate, not permission to silently amend that published contract.
-An informative changelog can describe snapshot-specific changes without first
-retrofitting a new diagnostic or record format.
+requirements new IDs. On 2026-12-17, the maintainer agreed to develop a different
+direction: stable rule-family IDs with immutable rule-definition revisions, plus
+snapshot-qualified requirement sources and explicit requirement-level change
+records. A revision should identify which obligations were added, removed, or
+changed; one requirement may affect several rules, and one rule may cover
+several requirements. Snapshot plus anchor locates published text but does not
+necessarily identify one atomic requirement or an immutable meaning across
+snapshots; record the precise affected statement and its before/after context.
+
+Do not create a standalone requirement-version registry until a concrete need
+justifies it. Editorial, citation, or fixture-only changes do not automatically
+create behavioral revisions. Reserve an unrelated concern for a new family, and
+handle splits, merges, and retirement explicitly rather than reusing a family ID.
+
+This is a preferred design direction, not an amendment to the published policy.
+It requires a public proposal and review, including historical snapshot binding,
+diagnostic and suppression compatibility, immutable definition boundaries, and
+the lifecycle of published and draft revisions. Existing catalogs and tags stay
+unchanged. An informative changelog can describe snapshot-specific changes without
+first retrofitting a new diagnostic or record format.
 
 ## 0.9.1 Decision
 
@@ -184,8 +200,10 @@ a qualified report or an explicit deferral, not an open-ended release dependency
 3. Use the [tentative catalog changelog](catalog-changelog-0.9.0-to-0.9.1.md)
    as the working artifact. Preserve unresolved evidence, mapping, anchor, and
    identity decisions instead of inventing final revision numbers.
-4. Review the manual result before selecting structured artifacts, adding
-   automation, changing identity policy, or deciding publication with 0.9.1.
+4. Develop the agreed identity direction as a proposal; do not assign final
+   revision numbers or alter the published policy before its normal review.
+5. Review the manual result before selecting structured artifacts, adding
+   automation, or deciding publication with 0.9.1.
 
 No new schema, diagnostic format, rule numbering convention, release gate, or
 workflow skill is introduced by this planning branch.
