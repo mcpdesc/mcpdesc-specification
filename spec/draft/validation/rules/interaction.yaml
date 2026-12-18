@@ -205,7 +205,10 @@ rules:
     description: >-
       Interaction steps carry MCP values: elicitation requests and results,
       sampling requests, messages, and results, and roots lists. Each has the
-      members its MCP type requires and defines.
+      members its MCP type requires and defines. Sampling tools and
+      modelPreferences.hints may be empty where supported. A present tools
+      field is not treated as omitted; protocol and client-requirement checks
+      remain separate.
     owner: mcp
     summary: >-
       Elicitation, sampling, and roots requests and responses in interaction
@@ -237,10 +240,11 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.0, Sections 3.6 and 9.4
+      - reference: MCP Description 0.9.1, Sections 3.6 and 9.4
         locations:
           - sections/03-document-structure.md#req-carried-defined-fields
           - sections/09-tools.md#req-interaction-protocol-version-valid
+          - sections/09-tools.md#req-interaction-sampling-protocol-version
     sources:
       - tier: 1
         reference: "MCP 2025-11-25 and 2026-07-28 schema.ts, CreateMessageRequestParams, SamplingMessage, CreateMessageResult, ElicitRequestFormParams, ElicitResult, ListRootsResult, and Root"
@@ -271,3 +275,9 @@ rules:
       - path: expected-invalid/discriminated-union-members.json
         pointer: /tools/0/interactionExamples/invalid/steps/0
         outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /tools/1/interactionExamples/sampling/steps/0/request/tools
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /tools/1/interactionExamples/sampling/steps/0/request/modelPreferences/hints
+        outcome: passes

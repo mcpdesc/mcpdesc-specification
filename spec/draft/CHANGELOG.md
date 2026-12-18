@@ -25,6 +25,10 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Review [validation catalog changes for 0037 and 0038](validation/catalog-changes-0.9.1.md).
+  Correct example and sampling rule descriptions and evidence, clarify list
+  completeness in terminology and align the proposal manifest with its snapshot.
+
 - Define the non-normative 0.9.0-to-0.9.1 conversion profile. It updates the
   version and optional schema identity while preserving declared values.
 

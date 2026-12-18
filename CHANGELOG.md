@@ -2,6 +2,10 @@
 
 This changelog records repository governance, release-process, and project-tooling changes. Changes to the MCP Description format are recorded in the versioned specification changelog, currently [0.9.0](spec/0.9.0/CHANGELOG.md).
 
+## Unreleased
+
+- Add an optional differential validation audit for proposals 0037 and 0038.
+
 ## 2026-12-06 — 0.9.1 draft
 
 - Initialized the [0.9.1 working draft](spec/draft/CHANGELOG.md) from the frozen 0.9.0 release and added a released-corpus compatibility check. The 0.9.0 schema remains the stable pointer.

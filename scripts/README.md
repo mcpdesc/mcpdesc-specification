@@ -196,3 +196,12 @@ npm run schema:diff -- old-schema.json new-schema.json
 ```
 
 The comparison reports root `$id` and `description` changes as release metadata. All other added, removed, or changed JSON Pointers are reported under validation changes. The command exits with status 0 when there are no validation changes, status 1 when validation changes exist, and status 2 for usage or input errors.
+
+## 0.9.1 validation audit
+
+From the repository root with its dependencies installed and 0.9.0 history
+available, run `node scripts/audit-0.9.1-validation.mjs /path/to/standalone.js`.
+Use the validator package from Core commit 71356ad (0.15.0-rc.2) with its
+locked dependencies installed. The script accepts an explicit path, checks
+the package version and compares both selectors. This optional historical
+check is separate from CI. See the [catalog review](../spec/draft/validation/catalog-changes-0.9.1.md).
