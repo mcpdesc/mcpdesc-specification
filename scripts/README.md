@@ -205,4 +205,4 @@ available, run `node scripts/audit-0.9.1-validation.mjs /path/to/standalone.js`.
 Use the validator package from Core commit 71356ad (0.15.0-rc.2) with its
 locked dependencies installed. The script accepts an explicit path, checks
 the package version and compares both selectors. This optional historical
-check is separate from CI. See the [catalog review](../spec/draft/validation/catalog-changes-0.9.1.md).
+check is separate from CI. See the [audit report](../audits/validation-0.9.1.md).

@@ -1,11 +1,18 @@
 # Validation catalog changes from 0.9.0 to 0.9.1
 
-Review draft for [0037](../proposal-snapshots/0037-empty-primitive-collection-attributes.md)
-and [0038](../proposal-snapshots/0038-primitive-list-presence.md). Inclusion does
-not imply approval. This comparison concerns the content of the catalog.
-The [rule format](CHANGELOG.md) is unchanged.
+Draft comparison for [0037](../proposal-snapshots/0037-empty-primitive-collection-attributes.md)
+and [0038](../proposal-snapshots/0038-primitive-list-presence.md).
+The [rule format](CHANGELOG.md) is unchanged. See the [specification changelog](../CHANGELOG.md)
+for release status and changes outside this scope.
 
-## Migration notes for catalog consumers
+## Consumer summary
+
+| If you maintain | What to check |
+|---|---|
+| Diagnostic filters | [Replace one example rule ID with two](#example-rule-ids). |
+| Validators | Accept [empty attributes](#declaration-attributes-and-carried-values-0037) and [empty root lists](#root-primitive-lists-0038) at the listed schema locations. |
+| View and merge tools | [Preserve root list presence](#protocol-views-and-merge-0037-and-0038). Only designated attributes allow omission and emptiness to compare equal. |
+| Catalog readers | [Eight more anchors](#requirement-coverage) appear in `uncheckedRequirements`. |
 
 ### Example rule IDs
 
@@ -22,11 +29,11 @@ historical reports. The split changes rule attribution and individual rule
 results. Document validity and the diagnostic code `schema-validation`
 remain unchanged by the split.
 
-## 0037 — Empty collections
+## Declaration attributes and carried values (0037)
 
-For the optional declarations below, omission and an empty collection
+For the declaration attributes in Section 3.3, omission and an empty collection
 declare no entries. Preserve explicit emptiness when serializing or taking
-a view. An empty example collection says nothing about runtime support.
+a view. This equivalence excludes fields inside carried MCP values.
 See [declaration semantics](../sections/03-document-structure.md#req-primitive-attributes-empty-equivalent)
 and [Info and stdio](../sections/03-document-structure.md#req-info-icons-stdio-args-empty-equivalent).
 
@@ -71,7 +78,7 @@ MCP result checks keep their separate rules.
 **Evidence** — [Two empty maps](../fixtures/expected-valid/empty-primitive-attributes.json) ·
 [Invalid completion entry](../fixtures/expected-invalid/malformed-completion-examples.json)
 
-[Diagnostic isolation tests](../../../scripts/test-union-aware-diagnostics.mjs)
+The [diagnostic isolation tests](../../../scripts/test-union-aware-diagnostics.mjs)
 cover all six placements.
 
 ### `mcp.icon.members`
@@ -81,7 +88,7 @@ cover all six placements.
 Empty `icons` arrays are accepted on Info, Tool, Resource, Resource Template,
 Prompt and carried Resource Links where supported.
 
-| JSON Schema location | 0.9.0 | 0.9.1 draft |
+| JSON Schema location | 0.9.0 | 0.9.1 |
 |---|---|---|
 | `#/$defs/icons` | `minItems: 1` | Removed |
 | `#/$defs/icon` | Icon entry constraints | Unchanged |
@@ -94,9 +101,6 @@ primitive declarations, omission and `[]` declare no icons. Preserve the presenc
 of carried Resource Link icons. The [Icon definition](../sections/99-appendices.md#req-icon-fields)
 does not equate omitted `sizes` with `sizes: []`.
 
-**Schema consumers** — Replace draft references to `#/$defs/primitiveIcons`
-with `#/$defs/icons`. Both previously had the same array constraints.
-
 **Evidence** — [Six empty arrays](../fixtures/expected-valid/empty-primitive-attributes.json) ·
 [Missing src](../fixtures/expected-invalid/empty-ordinary-nested-collections.json) ·
 [Entry checks](../../../scripts/test-union-aware-diagnostics.mjs)
@@ -107,11 +111,11 @@ with `#/$defs/icons`. Both previously had the same array constraints.
 
 Tool `tags` arrays may now be empty.
 
-| JSON Schema location | 0.9.0 | 0.9.1 draft |
+| JSON Schema location | 0.9.0 | 0.9.1 |
 |---|---|---|
 | `#/$defs/tool/properties/tags` | `minItems: 1` | Removed |
 
-**Diagnostic impact** — Empty arrays at these locations no longer trigger
+**Diagnostic impact** — Empty Tool `tags` no longer trigger
 `schema-validation`.
 
 **Compatibility impact** — [Tag names](../sections/13-tags.md#req-entity-tags-shape) must remain unique strings.
@@ -126,7 +130,7 @@ Tool `tags` arrays may now be empty.
 
 Resource and Resource Template `tags` arrays may now be empty.
 
-| JSON Schema location | 0.9.0 | 0.9.1 draft |
+| JSON Schema location | 0.9.0 | 0.9.1 |
 |---|---|---|
 | `#/$defs/resource/properties/tags` | `minItems: 1` | Removed |
 | `#/$defs/resourceTemplate/properties/tags` | `minItems: 1` | Removed |
@@ -146,7 +150,7 @@ Resource and Resource Template `tags` arrays may now be empty.
 
 Prompt `tags` and `arguments` arrays may now be empty.
 
-| JSON Schema location | 0.9.0 | 0.9.1 draft |
+| JSON Schema location | 0.9.0 | 0.9.1 |
 |---|---|---|
 | `#/$defs/prompt/properties/tags` | `minItems: 1` | Removed |
 | `#/$defs/prompt/properties/arguments` | `minItems: 1` | Removed |
@@ -167,7 +171,7 @@ Omitted and empty `arguments` both declare no arguments. Each [argument](../sect
 
 The Tool [interaction examples map](../sections/09-tools.md#req-interaction-examples-map) may now be empty.
 
-| JSON Schema location | 0.9.0 | 0.9.1 draft |
+| JSON Schema location | 0.9.0 | 0.9.1 |
 |---|---|---|
 | `#/$defs/toolInteractionExamples` | `minProperties: 1` | Removed |
 
@@ -185,7 +189,7 @@ Each [scenario](../sections/09-tools.md#req-interaction-example-fields) still re
 
 Sampling requests may now contain empty `tools` and `modelPreferences.hints` arrays.
 
-| JSON Schema location | 0.9.0 | 0.9.1 draft |
+| JSON Schema location | 0.9.0 | 0.9.1 |
 |---|---|---|
 | `#/$defs/samplingCreateMessageRequest/properties/tools` | `minItems: 1` | Removed |
 | `#/$defs/samplingModelPreferences/properties/hints` | `minItems: 1` | Removed |
@@ -200,69 +204,7 @@ and client capability checks still apply.
 **Evidence** — [Empty sampling arrays](../fixtures/expected-valid/empty-primitive-attributes.json) ·
 [Entry and version checks](../../../scripts/test-union-aware-diagnostics.mjs)
 
-### `mcpdesc.view.projection`
-
-**Change type** — Processing behavior change
-
-A [single-version view](../sections/04-versioning.md#req-view-projection) preserves
-an already empty declaration attribute, including Info `icons` and stdio `args`.
-It leaves omitted attributes absent.
-
-**Diagnostic impact** — No new diagnostic. A view that drops an explicit
-empty collection can still pass structural validation.
-
-**Evidence** — [Attribute presence checks](../../../scripts/test-views.mjs)
-
-### `mcpdesc.view.merge`
-
-**Change type** — Processing behavior change
-
-For [declaration attributes](../sections/04-versioning.md#req-merge-collections),
-omission and an empty collection both contribute zero entries. Merge may
-emit either form. This includes Info `icons` and stdio `args`. Stdio `args: []`
-was already valid in 0.9.0.
-
-**Diagnostic impact** — This difference alone no longer causes a merge conflict.
-
-**Compatibility impact** — The equivalence excludes root primitive lists,
-security, protocol scopes and carried MCP values. For the same protocol
-version, omitting sampling `tools`, `modelPreferences.hints` or Resource Link
-`icons` still conflicts with an explicit empty array in the same example.
-
-**Evidence** — [Merge, round-trip and conflict checks](../../../scripts/test-views.mjs)
-
-### `mcpdesc.projection.native-schema`
-
-**Change type** — Extended input coverage
-
-[Native projection](../sections/04-versioning.md#req-native-projection-fields)
-copies empty Prompt `arguments` and primitive `icons` when the selected MCP
-type defines them. It [never adds](../sections/04-versioning.md#req-native-projection-no-synthesis)
-an omitted field.
-
-**Diagnostic impact** — No new diagnostic. The projected value must still
-conform to the selected MCP schema.
-
-**Evidence** — [Prompt arguments](../projection-fixtures/empty-prompt-arguments-2024-11-05.json) ·
-[Tool icons](../projection-fixtures/empty-primitive-icons-tool-2025-11-25.json) ·
-[Native schema checks](../../../scripts/test-projection-fixtures.mjs)
-
-### JSON and YAML conversion
-
-[Conversion](../sections/15-serialization.md#req-serialization-conversion)
-preserves field presence and values, including `[]` and `{}`. Merge equivalence
-does not permit a converter to drop empty fields.
-
-**Diagnostic impact** — `mcpdesc.serialization.conforming` checks one document.
-Detecting a lost field requires comparing the decoded input and output.
-
-**Evidence** — [JSON and YAML round trip](../../../scripts/test-serializations.mjs)
-
-## 0038 — Primitive List Presence
-
-[Proposal 0038](../proposal-snapshots/0038-primitive-list-presence.md) ·
-[§3.4 Primitive List Assertions](../sections/03-document-structure.md#req-primitive-list-completeness) ·
-[§4 Versioning](../sections/04-versioning.md)
+## Root primitive lists (0038)
 
 ### `mcpdesc.document.schema`
 
@@ -286,21 +228,51 @@ now accept `[]`. Each list remains optional.
 **Evidence** — [Four empty lists](../fixtures/expected-valid/empty-primitive-lists.json) ·
 [Per-list diagnostic checks](../../../scripts/audit-0.9.1-validation.mjs)
 
+**Compatibility impact** — A [present list](../sections/03-document-structure.md#req-primitive-list-completeness)
+asserts completeness for its context. Omission makes no assertion.
+[Native list projection](../sections/04-versioning.md#req-native-projection-list-empty)
+returns `[]` for both forms when there are no applicable declarations.
+Inspect the source or its view if the distinction matters.
+
+## Protocol views and merge (0037 and 0038)
+
 ### `mcpdesc.view.projection`
 
 **Change type** — Processing behavior change
 
-When filtering removes the last entry, the [protocol view](../sections/04-versioning.md#req-view-projection)
-now keeps the list as `[]`. [0.9.0](../../0.9.0/sections/04-versioning.md#req-view-projection)
-omitted it.
+When filtering removes the last entry, [0.9.0](../../0.9.0/sections/04-versioning.md#req-view-projection)
+required omission. The [draft](../sections/04-versioning.md#req-view-projection)
+distinguishes the following cases.
 
-**Evidence** — [All four lists filtered to empty](../view-fixtures/view-primitive-lists-filtered-empty.json)
+| Collection | Already empty | Last entry filtered out |
+|---|---|---|
+| Primitive attribute listed in Section 3.3 | Preserve the empty value | Omit or keep empty |
+| Root primitive list | Keep `[]` | Keep `[]` |
+
+Keep omitted fields absent. Preserve explicit empty Info `icons` and stdio `args`.
+
+**Diagnostic impact** — No new diagnostic. Structural validation alone
+cannot detect a dropped field.
+
+**Evidence** — [Attribute presence checks](../../../scripts/test-views.mjs) ·
+[All four lists filtered to empty](../view-fixtures/view-primitive-lists-filtered-empty.json)
 
 ### `mcpdesc.view.merge`
 
 **Change type** — Processing behavior change
 
-**Across protocol versions**, [merge](../sections/04-versioning.md#req-merge-primitive-presence)
+**Declaration attributes (0037)** — [0.9.0](../../0.9.0/sections/04-versioning.md#req-merge-collections)
+required omission for ordinary collections with zero entries.
+[Merge](../sections/04-versioning.md#req-merge-collections) now treats omission and
+emptiness as equivalent for the designated primitive attributes, Info `icons`
+and stdio `args`. Either output form is allowed. This difference alone
+does not cause a conflict.
+
+The equivalence excludes security, protocol scopes and carried MCP values.
+For the same version, missing sampling `tools` and `tools: []` in otherwise
+identical examples still conflict.
+
+**Root lists (0038)** — Across protocol versions, [merge](../sections/04-versioning.md#req-merge-primitive-presence)
 must preserve whether each root primitive list is present or omitted.
 
 | One version | Another version | Result for this list |
@@ -318,91 +290,20 @@ still applies. An empty list and a populated list conflict in that version.
 for mixed presence across versions and `conflicting-protocol-view` for
 non-equivalent views of the same version.
 
-**Evidence** — [Omitted vs. empty](../view-fixtures/merge-primitive-list-presence-conflict.json) ·
+**Evidence** — [Attribute checks](../../../scripts/test-views.mjs) · [Omitted vs. empty](../view-fixtures/merge-primitive-list-presence-conflict.json) ·
 [Omitted vs. populated](../view-fixtures/merge-tools-omitted-populated.json) ·
 Empty vs. populated [across versions](../view-fixtures/merge-tools-empty-populated.json)
 and [within one version](../view-fixtures/merge-tools-same-version-empty-populated.json) ·
 [128-case matrix](../../../scripts/primitive-list-merge-cases.mjs)
 
-### `mcpdesc.projection.native-schema`
+## Requirement coverage
 
-**Change type** — New valid input and post-RC1 correction
+[`uncheckedRequirements`](unchecked-requirements.yaml) records obligations
+outside the checks performed by catalog rules. No diagnostic is added.
 
-[Native list projection](../sections/04-versioning.md#req-native-projection-list-empty)
-returns the applicable declarations in document order.
-
-| Root list | 0.9.0 | 0.9.1 RC1 | Current draft |
-|---|---|---|---|
-| Omitted | `[]` | `projection-list-undeclared` | `[]` |
-| Explicitly empty | Invalid document | `[]` | `[]` |
-| All entries out of scope | `[]` | `[]` | `[]` |
-
-**Diagnostic impact** — The draft removes `projection-list-undeclared`.
-The requirement `req-native-projection-list-empty` replaces RC1's
-`req-native-projection-list-unknown`. Individual selection still fails
-with `projection-declaration-not-applicable` when no declaration matches.
-
-**Compatibility impact** — This restores the 0.9.0 result for omitted lists.
-Consumers that need to distinguish omission from emptiness must inspect
-the document or its Effective Protocol View.
-
-**Evidence** — [Omitted](../projection-fixtures/tools-list-undeclared.json) ·
-[Empty](../projection-fixtures/tools-list-empty.json) ·
-[Filtered](../projection-fixtures/tools-list-scoped-empty.json) ·
-[Individual selection](../projection-fixtures/tools-selection-omitted.json)
-
-## Reconciliation and review limits
-
-The baseline is v0.9.0 (15d7fe8). The review input is e63f24a. Across
-85 IDs, 14 records differed before this pilot. Of these, five changed
-only their specification field: `mcp.cacheable-result.ttl-ms`,
-`mcp.resource.size`, `mcp.tool.schema.native-shape`,
-`mcpdesc.legacy-protocol.validation-scope` and `mcpdesc.tags.references`.
-A changed citation alone does not establish a behavior change.
-Conversely, the example and sampling records did not change at all.
-This pilot corrects those two descriptions and adds eight fixture pointers.
-The subsequent §4.14 revision updates the references for
-`mcpdesc.projection.source-valid` and `mcpdesc.projection.declaration-applicable`
-without changing their behavior. The list result change belongs to
-`mcpdesc.projection.native-schema`. These edits do not rewrite RC1.
-
-The 0.9.0 to current draft schema comparison accounts for 22 removed
-minima and mechanical version metadata. The intermediate `primitiveIcons`
-definition from the review input has been consolidated into `icons`. Shared definitions affect multiple locations. Stdio arguments
-and list completeness illustrate why schema differences alone cannot
-account for every processing change.
-
-Run [the optional differential audit](../../../scripts/README.md#091-validation-audit)
-and the repository test suite separately. The audit compares the frozen
-0.9.0 and 0.9.1-rc.1 selectors, using the
-[collection fixture](../fixtures/expected-valid/empty-primitive-attributes.json)
-at protocol 2026-07-28. It checks 28 relaxations, 13 controls and 140
-historical verdicts after adjusting the format and removing the schema URI.
-Of the 28 cases, 20 are covered under 0037 and four under 0038.
-The other four concern `elicitations` and are tracked separately in
-[draft proposal 0039](https://github.com/mcpdesc/mcpdesc-specification/pull/131).
-These historical results do not imply adoption of its proposed semantics.
-The audit compares diagnostics for accepted historical inputs only. The repository
-suite covers the draft, including operation fixtures such as
-[empty Tool listing](../projection-fixtures/tools-list-empty.json).
-
-Before release, review the extended 0037 scope, decide how the
-[current ID policy](README.md) applies to changed cardinalities and verify
-the final snapshot against the approved changes. No rule IDs are assigned
-or retired by this pilot. Multi-protocol consumer round trips and an audit
-of all inherited requirements are outside these results.
-
-## Checks outside the validator
-
-The [unchecked requirements](unchecked-requirements.yaml) explicitly assign
-limits to document validation. For 0038, review these boundaries separately:
-
-- Producers must track observation consistency, pagination and completeness.
-  Exercise an interrupted listing and verify that the producer omits the list.
-- Consumers must distinguish absence from asserted emptiness and account for
-  missing context before making security decisions. Test both representations
-  through a read and write cycle.
-- Merge callers must establish compatible observation contexts externally.
-  A structural merge cannot verify that two captures describe the same context.
-
-These are follow-up integration checks, not results from the document fixtures.
+| Change | Reason | Requirements |
+|---|---|---|
+| Reclassified from `mcpdesc.view.projection` | `processing` | [Serialization preserves field presence](../sections/15-serialization.md#req-serialization-empty-values-preserved) |
+| Added | `processing` | [Compatible observation contexts for merge](../sections/04-versioning.md#req-merge-primitive-context) |
+| Added | `guidance` | [Completeness](../sections/03-document-structure.md#req-primitive-list-completeness), [observation](../sections/03-document-structure.md#req-primitive-list-observation), [incomplete observations](../sections/03-document-structure.md#req-primitive-list-incomplete-observation) |
+| Added | `runtime` | [Context](../sections/03-document-structure.md#req-primitive-list-context), [security](../sections/03-document-structure.md#req-primitive-list-security), [pagination](../sections/03-document-structure.md#req-primitive-list-pagination) |

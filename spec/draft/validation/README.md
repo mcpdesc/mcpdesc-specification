@@ -228,7 +228,7 @@ of `scripts/mcpdesc-views.mjs`.
 | [`rule.schema.json`](rule.schema.json) | Rule-format `1.3.0`: registry files, aggregate catalog, unchecked requirements, manifest, and discovery index schemas | RC1 target; versioned publication is verified separately |
 | [`result.schema.json`](result.schema.json) | Validation result format `1.3.0`: validity, diagnostics, and rule results (Proposal 0031) | RC1 target; published with the catalog, verified separately |
 | [`result-format-changelog.md`](result-format-changelog.md) | Validation result format versions and consumer migration | `1.3.0` for RC1; `1.0.0` published for Draft 4 |
-| [`CHANGELOG.md`](CHANGELOG.md) | Rule-format versions, publication-contract compatibility, and consumer migration | `1.3.0` for RC1, `1.2.0` published for Draft 4, `1.1.0` published for Draft 3, `1.0.0` superseded before use; catalog content history stays in the specification changelog |
+| [`CHANGELOG.md`](CHANGELOG.md) | Rule-format versions, publication-contract compatibility, and consumer migration | `1.3.0` for RC1, `1.2.0` published for Draft 4, `1.1.0` published for Draft 3, `1.0.0` superseded before use; see the [catalog comparison](catalog-changes-0.9.1.md) for rule changes |
 | [`rules/`](rules/) | Validation rule records in YAML, one file per surface | Pilot: the records cite fixtures with checked outcomes; `scripts/test-validation-rules.mjs` checks them and reports the counts |
 | [`unchecked-requirements.yaml`](unchecked-requirements.yaml) | Requirement anchors that no rule checks, each with a reason (`runtime`, `processing`, or `guidance`) and a note | Pilot: published in the catalog as `uncheckedRequirements` |
 | `mcp-schemas/` | Byte-identical copies of the official MCP schemas, one folder per supported protocol version (`<protocol-version>/schema.ts`, `<protocol-version>/schema.json`), the upstream `LICENSE`, and `manifest.json` recording repository, commit, source paths, and SHA-256 digests | Pinned at upstream commit `dae694f61a31f7a3ec2af3aff709e11f70f61e48`; digests checked by `scripts/test-validation-rules.mjs` |
@@ -608,7 +608,7 @@ The rule-format version describes the data structure; the catalog snapshot
 identifies the specification requirements and documentation published together.
 The [rule-format changelog](CHANGELOG.md) records format and publication-contract
 changes; the [specification changelog](../CHANGELOG.md) records rule-content
-changes by draft.
+changes by draft and links to the [0.9.1 catalog comparison](catalog-changes-0.9.1.md).
 Format `1.1.0` is the Draft 3 catalog format; `1.2.0` is the Draft 4 format.
 Format `1.0.0` was published first but is used by no rule catalog. These
 versioned schemas remain unchanged. Format `1.2.0` added `documentSchema` and
