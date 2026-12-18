@@ -101,14 +101,72 @@ with `#/$defs/icons`. Both previously had the same array constraints.
 [Missing src](../fixtures/expected-invalid/empty-ordinary-nested-collections.json) ·
 [Entry checks](../../../scripts/test-union-aware-diagnostics.mjs)
 
+### `mcpdesc.tool.members`
+
+**Change type** — Constraint relaxation
+
+Tool `tags` arrays may now be empty.
+
+| JSON Schema location | 0.9.0 | 0.9.1 draft |
+|---|---|---|
+| `#/$defs/tool/properties/tags` | `minItems: 1` | Removed |
+
+**Diagnostic impact** — Empty arrays at these locations no longer trigger
+`schema-validation`.
+
+**Compatibility impact** — [Tag names](../sections/13-tags.md#req-entity-tags-shape) must remain unique strings.
+[References](../sections/13-tags.md#req-tags-references) must resolve when a root tag catalog is present.
+
+**Evidence** — [Empty attributes](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Entry and reference checks](../../../scripts/test-union-aware-diagnostics.mjs)
+
+### `mcpdesc.resource.members`
+
+**Change type** — Constraint relaxation
+
+Resource and Resource Template `tags` arrays may now be empty.
+
+| JSON Schema location | 0.9.0 | 0.9.1 draft |
+|---|---|---|
+| `#/$defs/resource/properties/tags` | `minItems: 1` | Removed |
+| `#/$defs/resourceTemplate/properties/tags` | `minItems: 1` | Removed |
+
+**Diagnostic impact** — Empty arrays at these locations no longer trigger
+`schema-validation`.
+
+**Compatibility impact** — [Tag names](../sections/13-tags.md#req-entity-tags-shape) must remain unique strings.
+[References](../sections/13-tags.md#req-tags-references) must resolve when a root tag catalog is present.
+
+**Evidence** — [Empty attributes](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Entry and reference checks](../../../scripts/test-union-aware-diagnostics.mjs)
+
+### `mcpdesc.prompt.members`
+
+**Change type** — Constraint relaxation
+
+Prompt `tags` and `arguments` arrays may now be empty.
+
+| JSON Schema location | 0.9.0 | 0.9.1 draft |
+|---|---|---|
+| `#/$defs/prompt/properties/tags` | `minItems: 1` | Removed |
+| `#/$defs/prompt/properties/arguments` | `minItems: 1` | Removed |
+
+**Diagnostic impact** — Empty arrays at these locations no longer trigger
+`schema-validation`.
+
+**Compatibility impact** — [Tag names](../sections/13-tags.md#req-entity-tags-shape) must remain unique strings.
+[References](../sections/13-tags.md#req-tags-references) must resolve when a root tag catalog is present.
+Omitted and empty `arguments` both declare no arguments. Each [argument](../sections/11-prompts.md#req-prompt-argument-fields) still requires a name.
+
+**Evidence** — [Empty attributes](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Entry and reference checks](../../../scripts/test-union-aware-diagnostics.mjs)
+
 ### Other collection changes
 
 Counts below refer to isolated cases that lost a 0.9.0 `schema-validation` error.
 
 | Affected location | Former diagnostic rule | New acceptance and boundary | Cases |
 |---|---|---|---:|
-| Tool, Resource, Resource Template and Prompt `tags` and `elicitations` | `mcpdesc.tool.members`, `mcpdesc.resource.members`, `mcpdesc.prompt.members` | Accept `[]`. Root tag catalog and reference constraints remain. | 8 |
-| Prompt `arguments` | `mcpdesc.prompt.members` | Accept `[]` as no arguments. | 1 |
 | Tool `interactionExamples` | `mcpdesc.tool.interaction.members` | Accept `{}` while retaining entry constraints. | 1 |
 | Sampling request `tools` and `modelPreferences.hints` | `mcp.interaction-message.members` | Accept `[]` where supported. Preserve field presence and applicable client requirements. | 2 |
 
@@ -238,7 +296,11 @@ and the repository test suite separately. The audit compares the frozen
 [collection fixture](../fixtures/expected-valid/empty-primitive-attributes.json)
 at protocol 2026-07-28. It checks 28 relaxations, 13 controls and 140
 historical verdicts after adjusting the format and removing the schema URI.
-It compares diagnostics for accepted historical inputs only. The repository
+Of the 28 cases, 20 are covered under 0037 and four under 0038.
+The other four concern `elicitations` and are tracked separately in
+[draft proposal 0039](https://github.com/mcpdesc/mcpdesc-specification/pull/131).
+These historical results do not imply adoption of its proposed semantics.
+The audit compares diagnostics for accepted historical inputs only. The repository
 suite covers the draft, including operation fixtures such as
 [empty Tool listing](../projection-fixtures/tools-list-empty.json).
 

@@ -25,6 +25,10 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Trace empty primitive `tags` and Prompt `arguments` to their individual
+  schema locations and fixture pointers. Tag reference checks still depend
+  on the presence of the root tag catalog.
+
 - Clarify the presentation role of icons in Appendix A. Use the same
   `icons` array definition for Info, primitive declarations and Resource
   Links. The Icon item constraints and merge behavior are unchanged.

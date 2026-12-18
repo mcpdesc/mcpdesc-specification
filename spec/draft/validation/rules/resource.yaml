@@ -287,6 +287,7 @@ rules:
       A Resource has a uri and a name; a Resource Template has a uriTemplate and
       a name. Both accept only the properties of their Section 10 tables, each
       with its defined type.
+      The tags array may be empty. Tag names must be unique strings.
     owner: mcpdesc
     summary: >-
       Resource and Resource Template Objects have their required fields,
@@ -300,7 +301,7 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3, 10.1.1, and 10.2.1
+      - reference: MCP Description 0.9.1, Sections 3.3, 10.1.1, 10.2.1 and 13
         locations:
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/10-resources.md#req-resource-fields
@@ -314,8 +315,8 @@ rules:
         pointer: "/resources/0"
         outcome: error
       - path: expected-valid/empty-primitive-attributes.json
-        pointer: "/resources/0"
+        pointer: "/resources/0/tags"
         outcome: passes
       - path: expected-valid/empty-primitive-attributes.json
-        pointer: "/resourceTemplates/0"
+        pointer: "/resourceTemplates/0/tags"
         outcome: passes

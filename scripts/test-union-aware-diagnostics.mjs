@@ -290,8 +290,38 @@ assert.ok(componentExampleReport.results.some((result) =>
 assert.ok(componentExampleReport.results.some((result) =>
   result.rule === 'mcpdesc.primitive-example.members' && result.status === 'failed'));
 
+// Proposal 0037: empty local tag arrays and Prompt arguments are allowed.
+// A root catalog constrains tag references only when present.
+const collectionFixture = JSON.parse(fs.readFileSync(path.join(fixtureRoot, 'empty-primitive-attributes.json'), 'utf8'));
+function checkCollection(list, field, value, expected, withCatalog = true) {
+  const doc = structuredClone(collectionFixture);
+  if (!withCatalog) delete doc.tags;
+  if (value === undefined) delete doc[list][0][field];
+  else doc[list][0][field] = value;
+  const { diagnostics } = evaluateDocument(doc);
+  assert.deepEqual(diagnostics.map(d => [d.rule, d.code]), expected,
+    `${list}.${field} = ${JSON.stringify(value)}, root catalog: ${withCatalog}`);
+}
+for (const [list, type] of Object.entries({
+  tools: 'tool', resources: 'resource', resourceTemplates: 'resource', prompts: 'prompt'
+})) {
+  const malformed = [[`mcpdesc.${type}.members`, 'schema-validation']];
+  const tag = collectionFixture.tags[0].name;
+  for (const value of [undefined, [], [tag]]) checkCollection(list, 'tags', value, []);
+  checkCollection(list, 'tags', [null], malformed);
+  checkCollection(list, 'tags', [tag, tag], malformed);
+  checkCollection(list, 'tags', ['missing'], [['mcpdesc.tags.references', 'unknown-tag-reference']]);
+  checkCollection(list, 'tags', ['missing'], [], false);
+}
+for (const value of [undefined, [], [{ name: 'topic' }]]) {
+  checkCollection('prompts', 'arguments', value, []);
+}
+for (const value of [null, {}, { name: 'topic', required: 'yes' }]) {
+  checkCollection('prompts', 'arguments', [value], [['mcpdesc.prompt.members', 'schema-validation']]);
+}
+
 // Proposal 0037: malforming one family must leave the other family intact.
-const emptyMaps = JSON.parse(fs.readFileSync(path.join(fixtureRoot, 'empty-primitive-attributes.json'), 'utf8'));
+const emptyMaps = collectionFixture;
 // Proposal 0037: relaxing the array minimum must not relax Icon entries.
 const iconSource = { src: 'https://example.org/icon.png' };
 const iconLocations = [

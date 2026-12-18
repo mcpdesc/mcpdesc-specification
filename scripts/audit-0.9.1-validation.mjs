@@ -65,7 +65,7 @@ for (const name of lists) {
   check(doc, [true, true], 'omit ' + name);
   paths.set('/' + name, 'mcpdesc.document.schema');
 }
-const rules = ['example', 'interaction', 'annotations'].flatMap(name =>
+const rules = ['example', 'interaction', 'annotations', 'tool', 'resource', 'prompt'].flatMap(name =>
   parse(read(root + 'validation/rules/' + name + '.yaml')).rules);
 for (const [path, rule] of paths) {
   const doc = structuredClone(base);
@@ -74,7 +74,7 @@ for (const [path, rule] of paths) {
   assert.deepEqual(before.diagnostics.map(d => [d.rule, d.code, '/' + d.path.join('/')]),
     [[rule, 'schema-validation', path]], path);
   assert.deepEqual(after.diagnostics, [], path);
-  if ([examples, message, 'mcp.icon.members'].includes(rule)) {
+  if ([examples, message, 'mcp.icon.members'].includes(rule) || path.endsWith('/tags') || path === '/prompts/0/arguments') {
     // Frozen validators use the combined ID. Resolve evidence in the draft catalog.
     const currentRule = rule !== examples ? rule : path.endsWith('/completionExamples')
       ? 'mcpdesc.completion-example.members' : 'mcpdesc.primitive-example.members';

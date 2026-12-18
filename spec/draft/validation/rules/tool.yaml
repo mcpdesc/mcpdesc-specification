@@ -719,6 +719,7 @@ rules:
       A Tool has a non-empty name and an inputSchema, and accepts only the
       properties of the Section 9.1 table, each with its defined type. The
       execution object accepts only taskSupport.
+      The tags array may be empty. Tag names must be unique strings.
     owner: mcpdesc
     summary: >-
       A Tool Object has its required fields, defined property types, and no
@@ -732,7 +733,7 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3, 9.1, and 9.7
+      - reference: MCP Description 0.9.1, Sections 3.3, 9.1, 9.7, 12 and 13
         locations:
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/09-tools.md#req-tool-fields
@@ -748,5 +749,5 @@ rules:
         pointer: "/tools/0"
         outcome: error
       - path: expected-valid/empty-primitive-attributes.json
-        pointer: "/tools/0"
+        pointer: "/tools/0/tags"
         outcome: passes
