@@ -274,7 +274,7 @@ rules:
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.12, and the view requirements of Sections 3 to 17
+      - reference: MCP Description 0.9.1, Section 4.12, and the view requirements of Sections 3 to 17
         locations:
           - sections/04-versioning.md#req-view-projection
           - sections/04-versioning.md#req-view-projection-transports
@@ -282,7 +282,6 @@ rules:
           - sections/03-document-structure.md#req-security-empties-preserved
           - sections/07-security.md#req-security-empty-distinction
           - sections/07-security.md#req-security-projection
-          - sections/15-serialization.md#req-serialization-empty-values-preserved
           - sections/09-tools.md#req-tool-example-views-preserved
           - sections/09-tools.md#req-interaction-views-preserved
           - sections/08-capabilities.md#req-client-requirements-views

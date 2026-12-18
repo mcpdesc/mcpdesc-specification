@@ -281,9 +281,15 @@ uncheckedRequirements:
   - location: sections/15-serialization.md#req-serialization-explicit-reuse
     reason: guidance
     note: "An authoring recommendation."
+  - location: sections/15-serialization.md#req-serialization-empty-values-preserved
+    reason: processing
+    note: >-
+      Serializers and JSON/YAML converters must preserve property presence and
+      values. Compare the input model with the decoded output to detect an
+      omitted property becoming an empty collection or the reverse.
   - location: sections/15-serialization.md#req-serialization-conversion
     reason: processing
-    note: "Checked for one document pair by scripts/test-serializations.mjs; concerns conversion tools."
+    note: "scripts/test-serializations.mjs compares a JSON and YAML pair and checks an empty-collection round trip. A single document cannot establish conversion fidelity."
   - location: sections/15-serialization.md#req-serialization-normalized-yaml-explicit
     reason: processing
     note: "Constrains producers that claim or are asked to use the output profile."

@@ -92,6 +92,29 @@ for (const [label, document] of [
 ]) {
   assertStructurallyConforming(document);
   assert.equal(semanticValidateDocument(document).some((diagnostic) => diagnostic.severity === 'error'), false, `${label} must be permitted to be empty`);
+
+  // 0037 applies to declaration attributes. Elicitations have a separate proposal.
+  const [kind, field] = label.split('.');
+  if (field === 'elicitations') continue;
+  const collection = kind + 's';
+  const omitted = structuredClone(document);
+  delete omitted[collection][0][field];
+  const version = document.protocolVersions[0];
+  const view = projectProtocolView(document, version);
+  assert.deepEqual(view[collection][0][field], document[collection][0][field], label);
+  assert.equal(Object.hasOwn(projectProtocolView(omitted, version)[collection][0], field), false, label);
+  assert.ok(semanticallyEquivalent(document, omitted), label);
+  for (const inputs of [[document, omitted], [omitted, document]]) {
+    const merged = mergeProtocolDescriptions(inputs);
+    assert.equal(merged[collection].length, 1, label);
+    assert.ok(semanticallyEquivalent(projectProtocolView(merged, version), view), label);
+  }
+  const earlier = { ...omitted, protocolVersions: ['2025-11-25'] };
+  const combined = mergeProtocolDescriptions([earlier, document]);
+  for (const input of [earlier, document]) {
+    const recovered = projectProtocolView(combined, input.protocolVersions[0]);
+    assert.ok(semanticallyEquivalent(recovered, input), label);
+  }
 }
 for (const [label, document] of [
   ['capabilities.extensions', { ...partial, capabilities: [{ extensions: {} }] }],
@@ -222,9 +245,20 @@ for (const version of ['2025-11-25', '2026-07-28']) {
 const projectedNativeCollections = projectProtocolView(emptyNativeCollections, '2026-07-28');
 assert.deepEqual(projectedNativeCollections.tools[1].interactionExamples.sampling.steps[0].request, samplingRequest);
 assert.deepEqual(projectedNativeCollections.tools[1].examples['resource-link'].result.content[0].icons, []);
-const withoutSamplingTools = structuredClone(emptyNativeCollections);
-delete withoutSamplingTools.tools[1].interactionExamples.sampling.steps[0].request.tools;
-assert.equal(semanticallyEquivalent(emptyNativeCollections, withoutSamplingTools), false);
+// Empty collections inside carried MCP values retain their own field presence.
+for (const path of [
+  ['interactionExamples', 'sampling', 'steps', 0, 'request', 'tools'],
+  ['interactionExamples', 'sampling', 'steps', 0, 'request', 'modelPreferences', 'hints'],
+  ['examples', 'resource-link', 'result', 'content', 0, 'icons']
+]) {
+  const omitted = structuredClone(projectedNativeCollections);
+  const parent = path.slice(0, -1).reduce((value, key) => value[key], omitted.tools[1]);
+  delete parent[path.at(-1)];
+  assert.deepEqual(errorCodes(omitted), [], path.join('.'));
+  assert.equal(semanticallyEquivalent(projectedNativeCollections, omitted), false, path.join('.'));
+  assert.throws(() => mergeProtocolDescriptions([projectedNativeCollections, omitted]),
+    /Conflicting Effective Protocol Views/, path.join('.'));
+}
 const invalidSamplingCollections = structuredClone(emptyNativeCollections);
 invalidSamplingCollections.tools[1].interactionExamples.sampling.steps[0].request.modelPreferences.hints = [5];
 assert.ok(errorCodes(invalidSamplingCollections).length > 0);

@@ -200,13 +200,63 @@ and client capability checks still apply.
 **Evidence** — [Empty sampling arrays](../fixtures/expected-valid/empty-primitive-attributes.json) ·
 [Entry and version checks](../../../scripts/test-union-aware-diagnostics.mjs)
 
-### Collection comparison
+### `mcpdesc.view.projection`
 
-Stdio `args: []` was valid in both versions. Its equivalence to omitted
-arguments affects comparison. Carried MCP values retain their own protocol
-semantics. Do not normalize every empty collection to absence.
-See [view](../view-fixtures/view-empty-primitive-attributes.json) and
-[merge](../view-fixtures/merge-empty-primitive-attributes.json).
+**Change type** — Processing behavior change
+
+A [single-version view](../sections/04-versioning.md#req-view-projection) preserves
+an already empty declaration attribute, including Info `icons` and stdio `args`.
+It leaves omitted attributes absent.
+
+**Diagnostic impact** — No new diagnostic. A view that drops an explicit
+empty collection can still pass structural validation.
+
+**Evidence** — [Attribute presence checks](../../../scripts/test-views.mjs)
+
+### `mcpdesc.view.merge`
+
+**Change type** — Processing behavior change
+
+For [declaration attributes](../sections/04-versioning.md#req-merge-collections),
+omission and an empty collection both contribute zero entries. Merge may
+emit either form. This includes Info `icons` and stdio `args`. Stdio `args: []`
+was already valid in 0.9.0.
+
+**Diagnostic impact** — This difference alone no longer causes a merge conflict.
+
+**Compatibility impact** — The equivalence excludes root primitive lists,
+security, protocol scopes and carried MCP values. For the same protocol
+version, omitting sampling `tools`, `modelPreferences.hints` or Resource Link
+`icons` still conflicts with an explicit empty array in the same example.
+
+**Evidence** — [Merge, round-trip and conflict checks](../../../scripts/test-views.mjs)
+
+### `mcpdesc.projection.native-schema`
+
+**Change type** — Extended input coverage
+
+[Native projection](../sections/04-versioning.md#req-native-projection-fields)
+copies empty Prompt `arguments` and primitive `icons` when the selected MCP
+type defines them. It [never adds](../sections/04-versioning.md#req-native-projection-no-synthesis)
+an omitted field.
+
+**Diagnostic impact** — No new diagnostic. The projected value must still
+conform to the selected MCP schema.
+
+**Evidence** — [Prompt arguments](../projection-fixtures/empty-prompt-arguments-2024-11-05.json) ·
+[Tool icons](../projection-fixtures/empty-primitive-icons-tool-2025-11-25.json) ·
+[Native schema checks](../../../scripts/test-projection-fixtures.mjs)
+
+### JSON and YAML conversion
+
+[Conversion](../sections/15-serialization.md#req-serialization-conversion)
+preserves field presence and values, including `[]` and `{}`. Merge equivalence
+does not permit a converter to drop empty fields.
+
+**Diagnostic impact** — `mcpdesc.serialization.conforming` checks one document.
+Detecting a lost field requires comparing the decoded input and output.
+
+**Evidence** — [JSON and YAML round trip](../../../scripts/test-serializations.mjs)
 
 ## 0038 — Primitive List Presence
 

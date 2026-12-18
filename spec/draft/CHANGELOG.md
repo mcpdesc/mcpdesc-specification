@@ -25,6 +25,14 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Move the Section 15 requirement to preserve empty values from
+  `mcpdesc.view.projection` to `uncheckedRequirements`. Checking preservation
+  requires both the input model and the decoded output.
+
+- Document how projection, merge and JSON/YAML conversion handle empty
+  collections. Test field presence, merge equivalence and conflicts for
+  values carried in MCP examples.
+
 - Trace empty Tool interaction maps and sampling arrays to their schema
   changes. Cover the protocol version check for an explicit empty `tools` array.
 
