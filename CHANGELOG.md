@@ -4,6 +4,8 @@ This changelog records repository governance, release-process, and project-tooli
 
 ## Unreleased
 
+- Exercise 128 primitive-list merge combinations in the protocol view tests.
+
 - Add an optional differential validation audit for proposals 0037 and 0038.
 
 ## 2026-12-06 — 0.9.1 draft

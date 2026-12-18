@@ -93,8 +93,10 @@ for mixed presence across versions and `conflicting-protocol-view` for
 non-equivalent views of the same version.
 
 **Evidence** — [Omitted vs. empty](../view-fixtures/merge-primitive-list-presence-conflict.json) ·
-[Scoped entries and empty views](../../../scripts/test-views.mjs) ·
-[Shared-version conflict](../view-fixtures/merge-same-protocol-version-conflict.json)
+[Omitted vs. populated](../view-fixtures/merge-tools-omitted-populated.json) ·
+Empty vs. populated [across versions](../view-fixtures/merge-tools-empty-populated.json)
+and [within one version](../view-fixtures/merge-tools-same-version-empty-populated.json) ·
+[128-case matrix](../../../scripts/primitive-list-merge-cases.mjs)
 
 ### `mcpdesc.projection.native-schema`
 

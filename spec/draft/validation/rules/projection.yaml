@@ -357,6 +357,24 @@ rules:
       - path: view-fixtures/merge-tag-catalog-conflict.json
         pointer: /expectedFailure
         outcome: error
+      - path: view-fixtures/merge-tools-both-omitted.json
+        pointer: /expected
+        outcome: passes
+      - path: view-fixtures/merge-tools-both-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: view-fixtures/merge-tools-omitted-populated.json
+        pointer: /expectedFailure
+        outcome: error
+      - path: view-fixtures/merge-tools-empty-populated.json
+        pointer: /expected
+        outcome: passes
+      - path: view-fixtures/merge-tools-same-version-empty-populated.json
+        pointer: /expectedFailure
+        outcome: error
+      - path: view-fixtures/merge-tools-same-version-variants.json
+        pointer: /expectedFailure
+        outcome: error
       - path: view-fixtures/merge-unscoped-conflict.json
         pointer: /expectedFailure
         outcome: error

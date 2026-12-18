@@ -7,6 +7,7 @@
 // Effective Protocol View test half of `npm test`.
 
 import assert from 'node:assert/strict';
+import { primitiveListMergeCases } from './primitive-list-merge-cases.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -166,6 +167,28 @@ for (const [collection, declaration] of Object.entries(scopedPrimitiveEntries)) 
   assert.ok(semanticallyEquivalent(projectProtocolView(mergedViews, '2025-11-25'), earlier));
   assert.ok(semanticallyEquivalent(projectProtocolView(mergedViews, '2026-07-28'), later));
 }
+
+// Section 4.13: reject the intended conflict, or recover both original views.
+const mergeFailures = {
+  'req-merge-primitive-presence': /Conflicting .* list presence/,
+  'req-merge-equivalence': /Conflicting Effective Protocol Views/
+};
+const mergeCounts = { success: 0, 'req-merge-primitive-presence': 0, 'req-merge-equivalence': 0 };
+for (const { label, expected, inputs } of primitiveListMergeCases()) {
+  const merge = () => mergeProtocolDescriptions(structuredClone(inputs));
+  if (expected === 'success') {
+    const result = merge();
+    for (const input of inputs) {
+      const view = projectProtocolView(result, input.protocolVersions[0]);
+      assert.ok(semanticallyEquivalent(view, input), label + ' round trip for ' + input.protocolVersions[0]);
+    }
+  } else {
+    assert.throws(merge, mergeFailures[expected], label);
+  }
+  mergeCounts[expected]++;
+}
+assert.deepEqual(mergeCounts, { success: 56, 'req-merge-primitive-presence': 24, 'req-merge-equivalence': 48 });
+console.log('Primitive list merge: 128 cases passed (56 round trips, 24 presence conflicts, 48 view conflicts).');
 
 function toolSchemaDocument(protocolVersions, inputSchema) {
   return {

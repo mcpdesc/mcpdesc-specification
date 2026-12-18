@@ -1,0 +1,9 @@
+{
+  "description": "The same version cannot assert both no tools and a search tool.",
+  "operation": "merge",
+  "inputs": [
+    "inputs/tools-empty-2026.json",
+    "inputs/tools-populated-2026.json"
+  ],
+  "expectedFailure": "req-merge-equivalence"
+}

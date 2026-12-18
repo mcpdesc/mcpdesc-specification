@@ -1,0 +1,9 @@
+{
+  "description": "Two descriptions of search disagree for the same protocol version.",
+  "operation": "merge",
+  "inputs": [
+    "inputs/tools-populated-2026.json",
+    "inputs/tools-variant-2026.json"
+  ],
+  "expectedFailure": "req-merge-equivalence"
+}

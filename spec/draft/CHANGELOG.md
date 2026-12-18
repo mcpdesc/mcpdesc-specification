@@ -25,6 +25,9 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Add six merge fixtures for omitted, empty and populated Tool lists under
+  proposal 0038, with evidence for `mcpdesc.view.merge`.
+
 - Review [validation catalog changes for 0037 and 0038](validation/catalog-changes-0.9.1.md).
   Correct example and sampling rule descriptions and evidence, clarify list
   completeness in terminology and align the proposal manifest with its snapshot.

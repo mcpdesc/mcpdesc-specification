@@ -1,0 +1,9 @@
+{
+  "description": "Two explicitly empty lists remain empty.",
+  "operation": "merge",
+  "inputs": [
+    "inputs/tools-empty-2025.json",
+    "inputs/tools-empty-2026.json"
+  ],
+  "expected": "expected/tools-empty.json"
+}
