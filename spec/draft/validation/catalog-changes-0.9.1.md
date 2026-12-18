@@ -161,14 +161,46 @@ Omitted and empty `arguments` both declare no arguments. Each [argument](../sect
 **Evidence** — [Empty attributes](../fixtures/expected-valid/empty-primitive-attributes.json) ·
 [Entry and reference checks](../../../scripts/test-union-aware-diagnostics.mjs)
 
-### Other collection changes
+### `mcpdesc.tool.interaction.members`
 
-Counts below refer to isolated cases that lost a 0.9.0 `schema-validation` error.
+**Change type** — Constraint relaxation
 
-| Affected location | Former diagnostic rule | New acceptance and boundary | Cases |
-|---|---|---|---:|
-| Tool `interactionExamples` | `mcpdesc.tool.interaction.members` | Accept `{}` while retaining entry constraints. | 1 |
-| Sampling request `tools` and `modelPreferences.hints` | `mcp.interaction-message.members` | Accept `[]` where supported. Preserve field presence and applicable client requirements. | 2 |
+The Tool [interaction examples map](../sections/09-tools.md#req-interaction-examples-map) may now be empty.
+
+| JSON Schema location | 0.9.0 | 0.9.1 draft |
+|---|---|---|
+| `#/$defs/toolInteractionExamples` | `minProperties: 1` | Removed |
+
+**Diagnostic impact** — `interactionExamples: {}` no longer triggers `schema-validation`.
+
+**Compatibility impact** — An omitted or empty map declares no scenarios.
+Each [scenario](../sections/09-tools.md#req-interaction-example-fields) still requires at least one step.
+
+**Evidence** — [Empty map](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Scenario checks](../../../scripts/test-union-aware-diagnostics.mjs)
+
+### `mcp.interaction-message.members`
+
+**Change type** — Constraint relaxation
+
+Sampling requests may now contain empty `tools` and `modelPreferences.hints` arrays.
+
+| JSON Schema location | 0.9.0 | 0.9.1 draft |
+|---|---|---|
+| `#/$defs/samplingCreateMessageRequest/properties/tools` | `minItems: 1` | Removed |
+| `#/$defs/samplingModelPreferences/properties/hints` | `minItems: 1` | Removed |
+
+**Diagnostic impact** — Empty arrays at these locations no longer trigger
+`schema-validation`. The `messages` array still requires at least one message.
+
+**Compatibility impact** — `tools: []` counts as a present field.
+[Protocol version](../sections/09-tools.md#req-interaction-sampling-protocol-version)
+and client capability checks still apply.
+
+**Evidence** — [Empty sampling arrays](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Entry and version checks](../../../scripts/test-union-aware-diagnostics.mjs)
+
+### Collection comparison
 
 Stdio `args: []` was valid in both versions. Its equivalence to omitted
 arguments affects comparison. Carried MCP values retain their own protocol

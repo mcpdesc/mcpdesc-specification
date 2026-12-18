@@ -293,6 +293,37 @@ assert.ok(componentExampleReport.results.some((result) =>
 // Proposal 0037: empty local tag arrays and Prompt arguments are allowed.
 // A root catalog constrains tag references only when present.
 const collectionFixture = JSON.parse(fs.readFileSync(path.join(fixtureRoot, 'empty-primitive-attributes.json'), 'utf8'));
+
+// Proposal 0037: distinguish an empty scenario map from an empty step list.
+function checkInteraction(change, expected, version = '2025-11-25') {
+  const { interactionExamples } = structuredClone(collectionFixture.tools[1]);
+  const tool = { name: 'sample', inputSchema: { type: 'object' }, interactionExamples };
+  const scenario = interactionExamples.sampling;
+  delete scenario.result.resultType;
+  change(tool, scenario, scenario.steps[0].request);
+  const { diagnostics } = evaluateDocument({
+    mcpdesc: '0.9.1', info: { name: 'example', version: '1.0.0' },
+    protocolVersions: [version], tools: [tool],
+  });
+  const errors = diagnostics.filter(d => d.severity === 'error');
+  assert.deepEqual(errors.map(d => [d.rule, d.code]), expected, String(change));
+}
+checkInteraction(tool => { delete tool.interactionExamples; }, []);
+checkInteraction(tool => { tool.interactionExamples = {}; }, []);
+checkInteraction((tool, scenario) => { scenario.steps = []; },
+  [['mcpdesc.tool.interaction.members', 'schema-validation']]);
+
+// Both empty arrays are present in the fixture. Their entries remain constrained.
+checkInteraction(() => {}, []);
+const invalidSamplingMember = [['mcp.interaction-message.members', 'schema-validation']];
+checkInteraction((tool, scenario, request) => { request.messages = []; }, invalidSamplingMember);
+checkInteraction((tool, scenario, request) => { request.tools = [1]; }, invalidSamplingMember);
+checkInteraction((tool, scenario, request) => { request.modelPreferences.hints = [1]; }, invalidSamplingMember);
+checkInteraction(() => {}, [
+  ['mcp.sampling.tools.protocol-version', 'interaction-example-version-mismatch'],
+], '2025-06-18');
+checkInteraction((tool, scenario, request) => { delete request.tools; }, [], '2025-06-18');
+
 function checkCollection(list, field, value, expected, withCatalog = true) {
   const doc = structuredClone(collectionFixture);
   if (!withCatalog) delete doc.tags;

@@ -25,6 +25,9 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Trace empty Tool interaction maps and sampling arrays to their schema
+  changes. Cover the protocol version check for an explicit empty `tools` array.
+
 - Trace empty primitive `tags` and Prompt `arguments` to their individual
   schema locations and fixture pointers. Tag reference checks still depend
   on the presence of the root tag catalog.

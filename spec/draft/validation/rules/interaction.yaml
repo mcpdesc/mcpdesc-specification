@@ -160,7 +160,8 @@ rules:
   - id: mcpdesc.tool.interaction.members
     title: "Shape Tool interaction examples and steps"
     description: >-
-      A Tool interaction example has input, ordered steps, and a result. Each
+      The interactionExamples map may be empty. Each scenario requires
+      input, at least one ordered step, and a result. Each
       step is an elicitation, sampling, or roots step with its request and
       response, and accepts only its defined properties.
     owner: mcpdesc
@@ -180,7 +181,7 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3 and 9.4
+      - reference: MCP Description 0.9.1, Sections 3.3 and 9.4
         locations:
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/09-tools.md#req-interaction-example-fields
