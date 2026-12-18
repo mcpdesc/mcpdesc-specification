@@ -4,6 +4,9 @@ This changelog records repository governance, release-process, and project-tooli
 
 ## Unreleased
 
+- Test diagnostic attribution for all six example map placements and check
+  applicability only on active catalog records.
+
 - Check native projection fixtures for omitted, empty, filtered and populated
   lists of each primitive type and for individual selection from omitted lists.
 

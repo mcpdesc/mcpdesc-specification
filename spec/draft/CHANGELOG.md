@@ -25,6 +25,14 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Clarify the presentation role of icons in Appendix A. Use the same
+  `icons` array definition for Info, primitive declarations and Resource
+  Links. The Icon item constraints and merge behavior are unchanged.
+
+- Retire `mcpdesc.example.members` in the draft and split structural diagnostics
+  between `mcpdesc.primitive-example.members` and `mcpdesc.completion-example.members`.
+  See the [catalog migration notes](validation/catalog-changes-0.9.1.md).
+
 - Revise [native MCP projection](sections/04-versioning.md#req-native-projection-list-empty)
   under proposal 0038. An omitted root list projects to `[]` as in 0.9.0.
   This replaces RC1's `projection-list-undeclared` failure. Individual

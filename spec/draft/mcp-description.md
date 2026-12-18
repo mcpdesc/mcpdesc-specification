@@ -2553,7 +2553,9 @@ inline values, or convert between relative and absolute references.
 
 ## Appendix A: Icon Object
 
-<a id="req-icon-fields"></a>The Icon object describes an icon for UI display. Several objects in this specification use it.
+<a id="req-icon-fields"></a>Icons are optional presentation metadata for human-facing user interfaces. They do not define the functional behavior of a server or primitive.
+
+The Info Object can provide icons for the server. Tools, Resources, Resource Templates, and Prompts can each provide their own icons. An MCP Resource Link in an example can also carry icons when the applicable MCP type supports them.
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|

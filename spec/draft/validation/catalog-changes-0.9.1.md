@@ -5,6 +5,23 @@ and [0038](../proposal-snapshots/0038-primitive-list-presence.md). Inclusion doe
 not imply approval. This comparison concerns the content of the catalog.
 The [rule format](CHANGELOG.md) is unchanged.
 
+## Migration notes for catalog consumers
+
+### Example rule IDs
+
+If you filter diagnostics by `rule`, use the catalog for the resolved snapshot.
+The draft retires `mcpdesc.example.members` and splits its checks by field.
+
+| Field | Earlier catalogs | Current draft |
+|---|---|---|
+| `examples` | `mcpdesc.example.members` | `mcpdesc.primitive-example.members` |
+| `completionExamples` | `mcpdesc.example.members` | `mcpdesc.completion-example.members` |
+
+Match both new IDs to keep a combined filter. Keep the original ID for
+historical reports. The split changes rule attribution and individual rule
+results. Document validity and the diagnostic code `schema-validation`
+remain unchanged by the split.
+
 ## 0037 — Empty collections
 
 For the optional declarations below, omission and an empty collection
@@ -13,14 +30,83 @@ a view. An empty example collection says nothing about runtime support.
 See [declaration semantics](../sections/03-document-structure.md#req-primitive-attributes-empty-equivalent)
 and [Info and stdio](../sections/03-document-structure.md#req-info-icons-stdio-args-empty-equivalent).
 
-Each numbered group counts isolated cases that lost a 0.9.0
-`schema-validation` error. The rule column identifies the former diagnostic.
-Counts describe probes, not new rule IDs.
+### `mcpdesc.primitive-example.members`
+
+**Change type** — Constraint relaxation and rule split
+
+Local `examples` maps may be empty on Tools, Resources, Resource Templates
+and Prompts. Entries can be inline or reference reusable examples.
+Reusable component namespaces retain their non-empty constraint.
+
+| JSON Schema location | 0.9.0 | 0.9.1 |
+|---|---|---|
+| `#/$defs/toolExamples` | `minProperties: 1` | Removed |
+| `#/$defs/resourceExamples` | `minProperties: 1` | Removed |
+| `#/$defs/resourceTemplateExamples` | `minProperties: 1` | Removed |
+| `#/$defs/promptExamples` | `minProperties: 1` | Removed |
+
+**Diagnostic impact** — The four empty maps no longer trigger
+`schema-validation`. Structural failures in these maps and example objects
+now identify `mcpdesc.primitive-example.members`.
+
+**Evidence** — [Four empty maps](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Component boundaries](../fixtures/expected-invalid/component-extension-boundaries.json)
+
+### `mcpdesc.completion-example.members`
+
+**Change type** — Constraint relaxation and rule split
+
+Local `completionExamples` maps may be empty on Resource Templates and
+Prompts. Entries remain inline only.
+
+| JSON Schema location | 0.9.0 | 0.9.1 |
+|---|---|---|
+| `#/$defs/completionExamples` | `minProperties: 1` | Removed |
+
+**Diagnostic impact** — Neither empty map triggers `schema-validation`.
+Structural failures in completion maps, entries, arguments and contexts now
+identify `mcpdesc.completion-example.members`. Semantic target checks and
+MCP result checks keep their separate rules.
+
+**Evidence** — [Two empty maps](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Invalid completion entry](../fixtures/expected-invalid/malformed-completion-examples.json)
+
+[Diagnostic isolation tests](../../../scripts/test-union-aware-diagnostics.mjs)
+cover all six placements.
+
+### `mcp.icon.members`
+
+**Change type** — Constraint relaxation
+
+Empty `icons` arrays are accepted on Info, Tool, Resource, Resource Template,
+Prompt and carried Resource Links where supported.
+
+| JSON Schema location | 0.9.0 | 0.9.1 draft |
+|---|---|---|
+| `#/$defs/icons` | `minItems: 1` | Removed |
+| `#/$defs/icon` | Icon entry constraints | Unchanged |
+
+**Diagnostic impact** — An empty array no longer triggers `schema-validation`
+at these six locations. Each entry still requires `src`.
+
+**Compatibility impact** — Existing valid arrays remain valid. For Info and
+primitive declarations, omission and `[]` declare no icons. Preserve the presence
+of carried Resource Link icons. The [Icon definition](../sections/99-appendices.md#req-icon-fields)
+does not equate omitted `sizes` with `sizes: []`.
+
+**Schema consumers** — Replace draft references to `#/$defs/primitiveIcons`
+with `#/$defs/icons`. Both previously had the same array constraints.
+
+**Evidence** — [Six empty arrays](../fixtures/expected-valid/empty-primitive-attributes.json) ·
+[Missing src](../fixtures/expected-invalid/empty-ordinary-nested-collections.json) ·
+[Entry checks](../../../scripts/test-union-aware-diagnostics.mjs)
+
+### Other collection changes
+
+Counts below refer to isolated cases that lost a 0.9.0 `schema-validation` error.
 
 | Affected location | Former diagnostic rule | New acceptance and boundary | Cases |
 |---|---|---|---:|
-| Tool, Resource, Resource Template and Prompt `examples`, plus Resource Template and Prompt `completionExamples` | `mcpdesc.example.members` | Accept `{}`. Names and entries remain constrained. Completion examples remain inline. | 6 |
-| Tool, Resource, Resource Template and Prompt `icons`, Info icons and carried resource-link icons | `mcp.icon.members` | Accept `[]`. Icon members remain constrained. Preserve the MCP meaning of omitted sizes. | 6 |
 | Tool, Resource, Resource Template and Prompt `tags` and `elicitations` | `mcpdesc.tool.members`, `mcpdesc.resource.members`, `mcpdesc.prompt.members` | Accept `[]`. Root tag catalog and reference constraints remain. | 8 |
 | Prompt `arguments` | `mcpdesc.prompt.members` | Accept `[]` as no arguments. | 1 |
 | Tool `interactionExamples` | `mcpdesc.tool.interaction.members` | Accept `{}` while retaining entry constraints. | 1 |
@@ -140,9 +226,9 @@ The subsequent §4.14 revision updates the references for
 without changing their behavior. The list result change belongs to
 `mcpdesc.projection.native-schema`. These edits do not rewrite RC1.
 
-The schema comparison accounts for 22 removed minima, four primitive icon
-reference changes, a new icon array definition and mechanical version
-metadata. Shared definitions affect multiple locations. Stdio arguments
+The 0.9.0 to current draft schema comparison accounts for 22 removed
+minima and mechanical version metadata. The intermediate `primitiveIcons`
+definition from the review input has been consolidated into `icons`. Shared definitions affect multiple locations. Stdio arguments
 and list completeness illustrate why schema differences alone cannot
 account for every processing change.
 

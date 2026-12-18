@@ -189,6 +189,11 @@ verify the postcondition for every supported protocol version before adoption.
 
 ## Schema impact
 
+Use a single `icons` array definition for Info, the four primitive types and
+carried Resource Links. They share the same item shape and allow zero entries.
+The declaration equivalence rules in Section 3.3 do not extend to carried
+MCP values. Keep the existing Icon item schema and protocol restrictions.
+
 Remove minimum cardinality constraints from the listed primitive attributes,
 including named example maps, Info and resource-link icons, and sampling
 request `tools` and `modelPreferences.hints`. Stdio `args` already accepts an

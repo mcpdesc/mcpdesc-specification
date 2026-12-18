@@ -284,11 +284,58 @@ delete componentExample.components.toolExamples.basic.input;
 const componentExampleReport = evaluateDocument(componentExample);
 assertSourceLocations(componentExample, componentExampleReport.diagnostics, 'inline component example');
 assert.ok(componentExampleReport.diagnostics.some((diagnostic) =>
-  diagnostic.rule === 'mcpdesc.example.members' && diagnostic.detail.kind === 'missing-member'));
+  diagnostic.rule === 'mcpdesc.primitive-example.members' && diagnostic.detail.kind === 'missing-member'));
 assert.ok(componentExampleReport.results.some((result) =>
   result.rule === 'mcpdesc.components.members' && result.status === 'passed'));
 assert.ok(componentExampleReport.results.some((result) =>
-  result.rule === 'mcpdesc.example.members' && result.status === 'failed'));
+  result.rule === 'mcpdesc.primitive-example.members' && result.status === 'failed'));
+
+// Proposal 0037: malforming one family must leave the other family intact.
+const emptyMaps = JSON.parse(fs.readFileSync(path.join(fixtureRoot, 'empty-primitive-attributes.json'), 'utf8'));
+// Proposal 0037: relaxing the array minimum must not relax Icon entries.
+const iconSource = { src: 'https://example.org/icon.png' };
+const iconLocations = [
+  doc => doc.info,
+  doc => doc.tools[0],
+  doc => doc.resources[0],
+  doc => doc.resourceTemplates[0],
+  doc => doc.prompts[0],
+  doc => doc.tools[1].examples['resource-link'].result.content[0]
+];
+for (const locate of iconLocations) {
+  assert.deepEqual(locate(emptyMaps).icons, []);
+  for (const [icons, valid] of [
+    [undefined, true], [[], true], [[iconSource], true],
+    [[{ ...iconSource, sizes: [] }], true], [[{}], false],
+    [[{ ...iconSource, theme: 'green' }], false]
+  ]) {
+    const doc = structuredClone(emptyMaps);
+    if (icons === undefined) delete locate(doc).icons;
+    else locate(doc).icons = structuredClone(icons);
+    const { diagnostics } = evaluateDocument(doc);
+    assert.deepEqual(diagnostics.map(d => [d.rule, d.code]),
+      valid ? [] : [['mcp.icon.members', 'schema-validation']], String(locate) + JSON.stringify(icons));
+  }
+}
+
+const primitiveRule = 'mcpdesc.primitive-example.members';
+const completionRule = 'mcpdesc.completion-example.members';
+for (const list of ['tools', 'resources', 'resourceTemplates', 'prompts']) {
+  for (const field of ['examples', 'completionExamples']) {
+    if (field === 'completionExamples' && ['tools', 'resources'].includes(list)) continue;
+    assert.deepEqual(emptyMaps[list][0][field], {});
+    const doc = structuredClone(emptyMaps);
+    doc[list][0][field] = { broken: {} };
+    const { diagnostics, results } = evaluateDocument(doc);
+    const failed = field === 'examples' ? primitiveRule : completionRule;
+    const label = list + '.' + field;
+    assert.ok(diagnostics.length && diagnostics.every(d => d.rule === failed), label);
+    for (const rule of [primitiveRule, completionRule]) {
+      assert.equal(results.find(r => r.rule === rule)?.status, rule === failed ? 'failed' : 'passed', label);
+    }
+    assert.ok(!results.some(r => r.rule === 'mcpdesc.example.members'), label);
+  }
+}
 
 const resourceDocument = validDocuments.find(({ relative }) => relative.endsWith('/named-resource-examples.json')).document;
 let resourceContent;

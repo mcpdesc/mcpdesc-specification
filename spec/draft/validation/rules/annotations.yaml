@@ -148,24 +148,25 @@ rules:
   - id: mcp.icon.members
     title: "Use MCP Icon objects for icons"
     description: >-
-      Info, primitive declaration, and carried resource-link icon arrays may be
-      empty. Every Icon has a src and only the MCP Icon properties mimeType,
-      sizes, and theme, with theme light or dark.
+      Icons are optional presentation metadata. Info, primitive declarations
+      and carried Resource Links may use empty icon arrays where supported.
+      Each Icon requires a src URI. Optional MCP fields are mimeType, sizes
+      and theme. A supplied theme must be light or dark. Section 14.2
+      governs where specification extensions are allowed.
     owner: mcp
     summary: >-
-      Icon arrays use MCP Icon objects with a src and only the properties MCP
-      defines; Info, primitive declaration, and resource-link icons may be empty.
+      Icon arrays may be empty. Each entry must satisfy the Icon object
+      constraints, including the required src URI.
     surface: Icon
     kind: structural
     documentSchema:
       - "#/$defs/icons"
-      - "#/$defs/primitiveIcons"
       - "#/$defs/icon"
     requirement: must
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.1 Draft 2, Section 3.3 and Appendix A
+      - reference: MCP Description 0.9.1, Sections 3.3, 14.2, 15 and Appendix A
         locations:
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/03-document-structure.md#req-info-icons-stdio-args-empty-equivalent
@@ -188,4 +189,16 @@ rules:
         outcome: passes
       - path: expected-valid/empty-primitive-attributes.json
         pointer: "/tools/0/icons"
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/resources/0/icons"
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/resourceTemplates/0/icons"
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/prompts/0/icons"
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/tools/1/examples/resource-link/result/content/0/icons"
         outcome: passes

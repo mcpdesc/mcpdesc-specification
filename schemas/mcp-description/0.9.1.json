@@ -1555,12 +1555,6 @@
       },
       "type": "object"
     },
-    "primitiveIcons": {
-      "items": {
-        "$ref": "#/$defs/icon"
-      },
-      "type": "array"
-    },
     "prompt": {
       "additionalProperties": false,
       "patternProperties": {
@@ -1600,7 +1594,7 @@
           "$ref": "#/$defs/promptExamples"
         },
         "icons": {
-          "$ref": "#/$defs/primitiveIcons"
+          "$ref": "#/$defs/icons"
         },
         "name": {
           "type": "string"
@@ -1774,7 +1768,7 @@
           "$ref": "#/$defs/resourceExamples"
         },
         "icons": {
-          "$ref": "#/$defs/primitiveIcons"
+          "$ref": "#/$defs/icons"
         },
         "mimeType": {
           "type": "string"
@@ -1988,7 +1982,7 @@
           "$ref": "#/$defs/resourceTemplateExamples"
         },
         "icons": {
-          "$ref": "#/$defs/primitiveIcons"
+          "$ref": "#/$defs/icons"
         },
         "mimeType": {
           "type": "string"
@@ -2813,7 +2807,7 @@
           "$ref": "#/$defs/execution"
         },
         "icons": {
-          "$ref": "#/$defs/primitiveIcons"
+          "$ref": "#/$defs/icons"
         },
         "inputSchema": {
           "$ref": "#/$defs/schemaComponentValue"
