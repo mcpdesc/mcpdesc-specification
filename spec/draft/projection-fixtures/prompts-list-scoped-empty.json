@@ -1,0 +1,7 @@
+{
+  "description": "A present Prompt list whose declarations are out of scope projects to an empty list.",
+  "document": "../fixtures/expected-valid/primitive-list-scopes.json",
+  "protocolVersion": "2026-07-28",
+  "kind": "prompt",
+  "expected": []
+}

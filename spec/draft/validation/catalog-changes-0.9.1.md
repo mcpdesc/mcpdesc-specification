@@ -100,16 +100,30 @@ and [within one version](../view-fixtures/merge-tools-same-version-empty-populat
 
 ### `mcpdesc.projection.native-schema`
 
-**Change type** — Processing behavior change
+**Change type** — New valid input and post-RC1 correction
 
-[Native list projection](../sections/04-versioning.md#req-native-projection-lists)
-returns `[]` for an explicitly empty list.
+[Native list projection](../sections/04-versioning.md#req-native-projection-list-empty)
+returns the applicable declarations in document order.
 
-**Diagnostic impact** — Projecting an [omitted list](../sections/04-versioning.md#req-native-projection-list-unknown)
-now fails with `projection-list-undeclared`.
+| Root list | 0.9.0 | 0.9.1 RC1 | Current draft |
+|---|---|---|---|
+| Omitted | `[]` | `projection-list-undeclared` | `[]` |
+| Explicitly empty | Invalid document | `[]` | `[]` |
+| All entries out of scope | `[]` | `[]` | `[]` |
 
-**Evidence** — [Empty list](../projection-fixtures/tools-list-empty.json) ·
-[Omitted list](../projection-fixtures/tools-list-undeclared.json)
+**Diagnostic impact** — The draft removes `projection-list-undeclared`.
+The requirement `req-native-projection-list-empty` replaces RC1's
+`req-native-projection-list-unknown`. Individual selection still fails
+with `projection-declaration-not-applicable` when no declaration matches.
+
+**Compatibility impact** — This restores the 0.9.0 result for omitted lists.
+Consumers that need to distinguish omission from emptiness must inspect
+the document or its Effective Protocol View.
+
+**Evidence** — [Omitted](../projection-fixtures/tools-list-undeclared.json) ·
+[Empty](../projection-fixtures/tools-list-empty.json) ·
+[Filtered](../projection-fixtures/tools-list-scoped-empty.json) ·
+[Individual selection](../projection-fixtures/tools-selection-omitted.json)
 
 ## Reconciliation and review limits
 
@@ -121,8 +135,10 @@ only their specification field: `mcp.cacheable-result.ttl-ms`,
 A changed citation alone does not establish a behavior change.
 Conversely, the example and sampling records did not change at all.
 This pilot corrects those two descriptions and adds eight fixture pointers.
-It also aligns terminology and the proposal manifest. These edits are
-subsequent to RC1 and do not rewrite that snapshot.
+The subsequent §4.14 revision updates the references for
+`mcpdesc.projection.source-valid` and `mcpdesc.projection.declaration-applicable`
+without changing their behavior. The list result change belongs to
+`mcpdesc.projection.native-schema`. These edits do not rewrite RC1.
 
 The schema comparison accounts for 22 removed minima, four primitive icon
 reference changes, a new icon array definition and mechanical version

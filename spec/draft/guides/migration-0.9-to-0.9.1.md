@@ -38,6 +38,14 @@ For an existing 0.9.0 document, preserve each present list as declared. In
 context. The conversion profile preserves these lists and does not add empty
 arrays.
 
+## Native list projection
+
+The current draft restores the 0.9.0 result for an omitted list: `[]`.
+RC1 instead reports `projection-list-undeclared`. If you rely on that
+diagnostic, check list presence in the source or Effective Protocol View
+before native projection. An empty native result alone cannot distinguish
+omission, asserted emptiness or filtering by protocol version.
+
 ## Empty primitive attributes
 
 This draft permits empty `icons`, `tags`, `elicitations`, and `examples` on

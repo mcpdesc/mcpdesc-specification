@@ -4,6 +4,9 @@ This changelog records repository governance, release-process, and project-tooli
 
 ## Unreleased
 
+- Check native projection fixtures for omitted, empty, filtered and populated
+  lists of each primitive type and for individual selection from omitted lists.
+
 - Exercise 128 primitive-list merge combinations in the protocol view tests.
 
 - Add an optional differential validation audit for proposals 0037 and 0038.

@@ -147,23 +147,87 @@ Omission contributes no entries to an ordinary declaration collection during mer
 
 ### 4.14 Native MCP Projection
 
-Native projection produces the MCP values that a server returns from `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` for one MCP protocol version. Unlike the Effective Protocol View (Section 4.12), its result is not an MCP Description document.
+Native MCP projection transforms the primitive declarations available in an MCP Description document into native MCP values for a selected MCP protocol version.
 
-Native projection `N_V(D, k, i)` takes a document `D`, an MCP protocol version `V`, a primitive kind `k` (Tool, Resource, Resource Template, or Prompt), and an identifier `i`. The identifier is the Tool `name`, Resource `uri`, Resource Template `uriTemplate`, or Prompt `name`, and is unique within `P_V(D)` (Sections 9.5, 10.5, and 11.5). <a id="req-native-projection-steps"></a>A conforming native projection implementation MUST:
+It supports four primitive types: Tool, Resource, Resource Template, and Prompt.
 
-1. <a id="req-native-projection-source-valid"></a>validate `D` and fail with `projection-source-invalid` when validation reports an error;
-2. <a id="req-native-projection-protocol-version-declared"></a>require `V` to occur in root `protocolVersions`, otherwise fail with `projection-protocol-version-not-declared`;
-3. <a id="req-native-projection-declaration-applicable"></a>select the declaration of kind `k` with identifier `i` in `P_V(D)`, otherwise fail with `projection-declaration-not-applicable`;
-4. <a id="req-native-projection-references-resolved"></a>resolve every Reference Object in Tool `inputSchema` and `outputSchema` (Section 17);
-5. <a id="req-native-projection-fields"></a>build the value from the declaration fields that the MCP type of `k` defines in `V`, copying each value unchanged, where Prompt `arguments` entries and `icons` entries keep only the fields that MCP `PromptArgument` and `Icon` define in `V`; and
-6. <a id="req-native-projection-postcondition"></a>validate the value against the definition of that MCP type in the pinned MCP `schema.json` of `V`, and fail with `projection-postcondition-failed`, without returning the value, when it does not validate.
+The result is a single native MCP value or an ordered list of native MCP values. These values correspond to the entries in the results of `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list`.
 
-Because validation already rejects fields that `V` does not define, step 5 removes only MCP Description metadata: `protocolVersions`, `examples`, `interactionExamples`, `completionExamples`, `tags`, `elicitations`, `deprecated`, `security`, `clientRequirements`, and the `x-*` specification extensions of the declaration, its Prompt arguments, and its icons. Embedded JSON Schema keywords in `inputSchema` and `outputSchema`, including `x-*` keywords and `x-mcp-header`, and `_meta` entries are copied unchanged.
+Native MCP projection does not perform server discovery or establish the completeness of the server surface. Unlike an Effective Protocol View (Section 4.12), its result is not an MCP Description document.
 
-<a id="req-native-projection-no-synthesis"></a>Native projection MUST NOT add a field that the declaration does not contain, materialize a protocol default, copy a value into another field, or rewrite a value. An absent annotation hint stays absent, `execution.taskSupport` is not set to `"forbidden"`, no `$schema` is inserted into an embedded schema, and a Prompt argument without `required` stays without it. `deprecated` has no MCP counterpart and is omitted rather than moved into `_meta` or `description`.
+#### 4.14.1 Projection Preconditions
 
-<a id="req-native-projection-lists"></a>When the root list for kind `k` is present, its list projection for `V` is the sequence of `N_V(D, k, i)` for every declaration of kind `k` in `P_V(D)`, in document order; an asserted empty list produces `[]`. A failure for any declaration fails the whole list. <a id="req-native-projection-list-unknown"></a>When that root list is omitted, a list projection MUST fail with `projection-list-undeclared` rather than return an empty list.
+<a id="req-native-projection-steps"></a>A conforming implementation MUST perform these checks in order for both individual and list projections:
 
-<a id="req-native-projection-no-repair"></a>A `projection-postcondition-failed` failure indicates a defect in this specification, its validator, or the implementation. The exception is a Tool and protocol version for which validation reports the warning of [Section 9.2](#req-tool-schema-native-shape). There, the failure reflects a restriction of the MCP `Tool` type that this specification reports but does not enforce. In either case, implementations MUST NOT repair the value.
+1. <a id="req-native-projection-source-valid"></a>Validate the source document. If validation reports an error, fail with `projection-source-invalid`.
+2. <a id="req-native-projection-protocol-version-declared"></a>Verify that the selected MCP protocol version appears in the root `protocolVersions` array. Otherwise, fail with `projection-protocol-version-not-declared`.
 
-The `projection-fixtures/` folder of this specification gives, for each kind and supported protocol version, the exact expected MCP value or failure, in the case format of `projection-fixtures/schema/projection-case.schema.json`. Values are compared as canonical JSON.
+Both operations use the Effective Protocol View for the selected protocol version (Section 4.12).
+
+#### 4.14.2 Native Primitive Projection
+
+Native primitive projection selects a single declaration and produces its corresponding native MCP value.
+
+| Primitive type | Root list | Selection attribute |
+|---|---|---|
+| Tool | `tools` | `name` |
+| Resource | `resources` | `uri` |
+| Resource Template | `resourceTemplates` | `uriTemplate` |
+| Prompt | `prompts` | `name` |
+
+The value of the selection attribute uniquely identifies a declaration of the selected type within the Effective Protocol View (Sections 9.5, 10.5, and 11.5).
+
+<a id="req-native-projection-declaration-applicable"></a>The implementation MUST select the declaration whose selection attribute matches the requested value and project it according to Section 4.14.4. If no declaration matches, the implementation MUST fail with `projection-declaration-not-applicable`.
+
+#### 4.14.3 Native List Projection
+
+<a id="req-native-projection-lists"></a>The implementation MUST project all applicable declarations of the selected primitive type according to Section 4.14.4 and return the resulting values in document order. If any declaration fails to project, the entire list projection MUST fail without returning a partial result.
+
+<a id="req-native-projection-list-empty"></a>After the checks in Section 4.14.1 succeed, the implementation MUST return an empty array if the corresponding root list:
+
+- is omitted,
+- is explicitly empty, or
+- contains no applicable declaration for the selected MCP protocol version.
+
+An empty projection result does not, by itself, establish that the server exposes no primitives of the selected type.
+
+#### 4.14.4 Native Value Construction
+
+For each selected declaration, the following requirements apply:
+
+1. <a id="req-native-projection-references-resolved"></a>The implementation MUST resolve every Reference Object in Tool `inputSchema` and `outputSchema` (Section 17).
+2. <a id="req-native-projection-fields"></a>The implementation MUST retain only the fields defined by the corresponding native MCP type for the selected protocol version. For Prompt arguments and icons, it MUST retain only the fields defined by MCP `PromptArgument` and `Icon`, respectively. It MUST preserve the retained values after reference resolution and field selection.
+3. <a id="req-native-projection-postcondition"></a>The implementation MUST validate the resulting value against the corresponding type in the pinned MCP `schema.json` for the selected protocol version. If validation fails, the projection MUST fail with `projection-postcondition-failed` and return no value.
+
+**MCP Description metadata**
+
+Native projection excludes the following MCP Description metadata:
+
+- `protocolVersions`, `examples`, `interactionExamples`, and `completionExamples`
+- `tags`, `elicitations`, `deprecated`, `security`, and `clientRequirements`
+- `x-*` specification extensions on declarations, Prompt arguments, and icons
+
+**Embedded schemas and metadata**
+
+Embedded JSON Schema keywords in `inputSchema` and `outputSchema`, including `x-*` keywords and `x-mcp-header`, are preserved unchanged after reference resolution. Entries in `_meta` are also preserved unchanged.
+
+**Value preservation**
+
+<a id="req-native-projection-no-synthesis"></a>Native projection MUST NOT add a field that the declaration does not contain, materialize a protocol default, copy a value into another field, or rewrite a value.
+
+For example, an absent annotation hint stays absent. An omitted `execution.taskSupport` is never set to `"forbidden"`. No `$schema` is inserted into an embedded schema. A Prompt argument without `required` stays without it.
+
+The `deprecated` attribute has no native MCP counterpart. It is omitted and is not transferred to `_meta` or `description`.
+
+#### 4.14.5 Projection Failures
+
+| Diagnostic code | Condition |
+|---|---|
+| `projection-source-invalid` | The source document fails validation. |
+| `projection-protocol-version-not-declared` | The selected protocol version is not declared. |
+| `projection-declaration-not-applicable` | No declaration matches an individual projection request. |
+| `projection-postcondition-failed` | A projected value fails native MCP schema validation. |
+
+<a id="req-native-projection-no-repair"></a>A postcondition failure indicates a defect in this specification, its validator, or the projection implementation. An exception applies when validation reports the [Section 9.2 warning](#req-tool-schema-native-shape) for the Tool schema and selected protocol version. In that case, the failure reflects a restriction of the native MCP `Tool` type that MCP Description reports but does not enforce. In either case, implementations MUST NOT repair the value.
+
+The `projection-fixtures/` directory provides expected native MCP values and failures for each primitive type and supported protocol version. Cases conform to `projection-fixtures/schema/projection-case.schema.json`. Values are compared as canonical JSON.

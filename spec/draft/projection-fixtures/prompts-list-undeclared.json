@@ -1,7 +1,7 @@
 {
-  "description": "An omitted Prompt list is unknown, not empty.",
+  "description": "An omitted Prompt list projects to an empty array.",
   "document": "../fixtures/expected-valid/minimal-zero-primitives.json",
   "protocolVersion": "2026-07-28",
   "kind": "prompt",
-  "expectedError": "projection-list-undeclared"
+  "expected": []
 }

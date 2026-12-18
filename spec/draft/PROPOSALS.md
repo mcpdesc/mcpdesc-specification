@@ -12,6 +12,9 @@ empty icon and sampling arrays. The current copied 0037 snapshot records this
 expanded scope, including its pending review-period decision. Its linked proposal
 PR remains the review venue; inclusion here does not imply acceptance.
 
+Under 0038, native list projection returns `[]` for an omitted list.
+The Effective Protocol View preserves the omission.
+
 Proposals inherited from the baseline are recorded in
 [`../0.9.0/PROPOSALS.md`](../0.9.0/PROPOSALS.md); durable proposal records are in
 [`../../proposals/`](../../proposals/README.md).

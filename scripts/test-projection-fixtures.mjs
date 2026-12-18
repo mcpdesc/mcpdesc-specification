@@ -44,7 +44,7 @@ const collection = { tool: 'tools', resource: 'resources', resourceTemplate: 're
 const identifierField = { tool: 'name', resource: 'uri', resourceTemplate: 'uriTemplate', prompt: 'name' };
 // Section 4.14: declaration fields that never reach an MCP value.
 const descriptionOnlyFields = new Set(['protocolVersions', 'examples', 'interactionExamples', 'completionExamples', 'tags', 'elicitations', 'deprecated', 'security', 'clientRequirements']);
-const projectionErrors = ['projection-source-invalid', 'projection-protocol-version-not-declared', 'projection-declaration-not-applicable', 'projection-list-undeclared'];
+const projectionErrors = ['projection-source-invalid', 'projection-protocol-version-not-declared', 'projection-declaration-not-applicable'];
 const postconditionError = 'projection-postcondition-failed';
 
 const mcpValidators = new Map();
@@ -112,7 +112,7 @@ function loadDocument(caseFile, document) {
   return decodeDocumentSource(fs.readFileSync(full, 'utf8'), documentFormatForPath(full), document);
 }
 
-const coverage = new Map(Object.keys(mcpType).map((kind) => [kind, { protocolVersions: new Set(), codes: new Set(), list: false }]));
+const coverage = new Map(Object.keys(mcpType).map((kind) => [kind, { protocolVersions: new Set(), codes: new Set(), listStates: new Set(), missingSelection: false }]));
 const referencedDocuments = new Set();
 let postconditionCases = 0;
 const caseFiles = fs.readdirSync(fixtureDirectory).filter((name) => name.endsWith('.json')).sort();
@@ -136,8 +136,7 @@ for (const name of caseFiles) {
   }
   const kindCoverage = coverage.get(kind);
   if (expectedError) kindCoverage.codes.add(expectedError);
-  else if (identifier === undefined) kindCoverage.list = true;
-  else kindCoverage.protocolVersions.add(protocolVersion);
+  else if (identifier !== undefined) kindCoverage.protocolVersions.add(protocolVersion);
 
   const source = loadDocument(caseFile, document);
   const sourceErrors = validateDocument(source).filter((diagnostic) => diagnostic.severity === 'error');
@@ -164,17 +163,23 @@ for (const name of caseFiles) {
   }
 
   const view = resolveComponentReferences(projectProtocolView(source, protocolVersion)).document;
-  if (expectedError === 'projection-list-undeclared') {
-    if (identifier !== undefined || Object.hasOwn(view, collection[kind])) fail(`${where}: list must be omitted for ${expectedError}`);
+  const original = source[collection[kind]];
+  const projected = view[collection[kind]];
+  if ((original === undefined) !== (projected === undefined)) {
+    fail(`${where}: the Effective Protocol View must preserve list presence`);
     continue;
   }
-  if (identifier === undefined && !Object.hasOwn(view, collection[kind])) {
-    fail(`${where}: an omitted list must report projection-list-undeclared`);
-    continue;
+  // Native list projection collects declarations. Only the view preserves omission.
+  const declarations = projected ?? [];
+  if (identifier === undefined && !expectedError) {
+    if (original === undefined) kindCoverage.listStates.add('omitted');
+    else if (!original.length) kindCoverage.listStates.add('empty');
+    else if (!declarations.length) kindCoverage.listStates.add('filtered');
+    else kindCoverage.listStates.add('populated');
   }
-  const declarations = view[collection[kind]] ?? [];
   const select = (id) => declarations.find((declaration) => declaration[identifierField[kind]] === id);
   if (expectedError === 'projection-declaration-not-applicable') {
+    if (original === undefined) kindCoverage.missingSelection = true;
     if (select(identifier)) fail(`${where}: expects projection-declaration-not-applicable, but ${identifier} is in the MCP ${protocolVersion} view`);
     continue;
   }
@@ -208,14 +213,17 @@ for (const name of fs.existsSync(documentsDirectory) ? fs.readdirSync(documentsD
   if (!referencedDocuments.has(path.join('documents', name))) fail(`${fixtureRel}/documents/${name} is not used by any case`);
 }
 
-for (const [kind, { protocolVersions, codes, list }] of coverage) {
+for (const [kind, { protocolVersions, codes, listStates, missingSelection }] of coverage) {
   for (const protocolVersion of supportedProtocolVersions) {
     if (!protocolVersions.has(protocolVersion)) fail(`${fixtureRel}: no ${kind} case projects a declaration for MCP ${protocolVersion}`);
   }
   for (const code of projectionErrors) {
     if (!codes.has(code)) fail(`${fixtureRel}: no ${kind} case expects ${code}`);
   }
-  if (!list) fail(`${fixtureRel}: no ${kind} list case`);
+  for (const state of ['omitted', 'empty', 'filtered', 'populated']) {
+    if (!listStates.has(state)) fail(`${fixtureRel}: no ${kind} list case for state ${state}`);
+  }
+  if (!missingSelection) fail(`${fixtureRel}: no individual ${kind} selection from an omitted list`);
 }
 if (!postconditionCases) fail(`${fixtureRel}: no case expects ${postconditionError}`);
 
@@ -225,4 +233,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Projection fixtures passed: ${caseFiles.length} case(s) cover ${Object.keys(mcpType).length} kinds, every supported protocol version, every projection error, a list per kind, and ${postconditionCases} postcondition failure case(s).`);
+console.log(`Projection fixtures passed: ${caseFiles.length} case(s) cover ${Object.keys(mcpType).length} kinds, every supported protocol version, every projection error, four list states and individual selection from omitted lists per kind, and ${postconditionCases} postcondition failure case(s).`);

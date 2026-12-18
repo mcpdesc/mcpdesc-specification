@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MCP Description native projection fixture case",
-  "description": "Structure of each JSON file directly under projection-fixtures/. See Section 4.14 and Proposal 0025.",
+  "description": "Structure of each JSON file directly under projection-fixtures/. See Section 4.14 and Proposals 0025 and 0038.",
   "type": "object",
   "required": [
     "description",
@@ -43,7 +43,6 @@
         "projection-source-invalid",
         "projection-protocol-version-not-declared",
         "projection-declaration-not-applicable",
-        "projection-list-undeclared",
         "projection-postcondition-failed"
       ]
     },
@@ -77,18 +76,6 @@
         "properties": {
           "expected": {
             "type": "object"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": ["identifier"]
-      },
-      "then": {
-        "properties": {
-          "expectedError": {
-            "not": { "const": "projection-list-undeclared" }
           }
         }
       }

@@ -25,6 +25,11 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Revise [native MCP projection](sections/04-versioning.md#req-native-projection-list-empty)
+  under proposal 0038. An omitted root list projects to `[]` as in 0.9.0.
+  This replaces RC1's `projection-list-undeclared` failure. Individual
+  selection and Effective Protocol View presence rules are unchanged.
+
 - Add six merge fixtures for omitted, empty and populated Tool lists under
   proposal 0038, with evidence for `mcpdesc.view.merge`.
 

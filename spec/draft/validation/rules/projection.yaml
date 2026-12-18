@@ -21,13 +21,19 @@ rules:
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.14, steps 1 and 2
+      - reference: MCP Description 0.9.1, Section 4.14.1
         locations:
           - sections/04-versioning.md#req-native-projection-source-valid
           - sections/04-versioning.md#req-native-projection-protocol-version-declared
     enforcement: external
     status: delegated
     fixtures:
+      - path: projection-fixtures/resources-list-invalid-source.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/tools-list-version-not-declared.json
+        pointer: /expectedError
+        outcome: error
       - path: projection-fixtures/tool-source-invalid.json
         pointer: /expectedError
         outcome: error
@@ -44,10 +50,9 @@ rules:
   - id: mcpdesc.projection.declaration-applicable
     title: "Select an applicable declaration for projection"
     description: >-
-      Native projection selects a Tool, Resource, Resource Template, or Prompt
-      by its identifier in one protocol view. A declaration outside that view
-      cannot be projected for that version. Check the identifier and the
-      declaration's inherited or explicit scope.
+      Individual projection selects a Tool or Prompt by name, a Resource
+      by uri or a Resource Template by uriTemplate. If the list is omitted
+      or no declaration matches in the selected view, selection fails.
     applicability:
       protocolVersions:
         "2024-11-05": applies
@@ -57,18 +62,30 @@ rules:
         "2026-07-28": applies
     owner: mcpdesc
     summary: >-
-      Native projection selects one declaration of the requested kind and
-      identifier in the Effective Protocol View for the protocol version.
+      Individual projection requires a matching declaration of the requested
+      type in the Effective Protocol View.
     surface: Native projection
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.14, step 3
+      - reference: MCP Description 0.9.1, Section 4.14.2
         locations:
           - sections/04-versioning.md#req-native-projection-declaration-applicable
     enforcement: external
     status: delegated
     fixtures:
+      - path: projection-fixtures/tools-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/resources-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/resource-templates-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/prompts-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
       - path: projection-fixtures/tool-not-applicable-2024-11-05.json
         pointer: /expectedError
         outcome: error
@@ -88,7 +105,9 @@ rules:
       failure returns no projected value. It is an implementation or
       specification defect, unless validation warned about the Tool schema
       under mcp.tool.schema.native-shape for that protocol version. A list
-      projection reports an undeclared list instead of treating it as empty.
+      projection returns [] for an omitted list, an empty list or a list
+      with no applicable entries. This result alone cannot establish
+      whether the server exposes primitives of that type.
     applicability:
       protocolVersions:
         "2024-11-05": applies
@@ -101,18 +120,20 @@ rules:
       A native projection keeps exactly the declaration fields that the MCP
       type defines in the protocol version, unchanged after reference resolution, and
       the value validates against the pinned MCP schema for that protocol version.
+      A list with no applicable declarations projects to an empty array.
+      If any entry fails, the whole list fails.
     surface: Tool, Resource, ResourceTemplate, Prompt
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.14, steps 4 to 6, no synthesis, and lists
+      - reference: MCP Description 0.9.1, Sections 4.14.3 to 4.14.5
         locations:
           - sections/04-versioning.md#req-native-projection-references-resolved
           - sections/04-versioning.md#req-native-projection-fields
           - sections/04-versioning.md#req-native-projection-postcondition
           - sections/04-versioning.md#req-native-projection-no-synthesis
           - sections/04-versioning.md#req-native-projection-lists
-          - sections/04-versioning.md#req-native-projection-list-unknown
+          - sections/04-versioning.md#req-native-projection-list-empty
           - sections/09-tools.md#req-tool-example-projection-omitted
           - sections/09-tools.md#req-interaction-projection-omitted
           - sections/04-versioning.md#req-native-projection-steps
@@ -176,9 +197,39 @@ rules:
         pointer: /expected
         outcome: passes
       - path: projection-fixtures/tools-list-undeclared.json
-        pointer: /expectedError
-        outcome: error
+        pointer: /expected
+        outcome: passes
       - path: projection-fixtures/tools-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/tools-list-scoped-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resources-list-undeclared.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resources-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resources-list-scoped-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resource-templates-list-undeclared.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resource-templates-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resource-templates-list-scoped-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/prompts-list-undeclared.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/prompts-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/prompts-list-scoped-empty.json
         pointer: /expected
         outcome: passes
       - path: projection-fixtures/tool-boolean-property-schema-2026-07-28.json

@@ -9,7 +9,8 @@
 - Review PR: https://github.com/mcpdesc/mcpdesc-specification/pull/127
 - Related proposals: 0013; [Proposal 0037](https://github.com/mcpdesc/mcpdesc-specification/pull/125)
 - AI assistance disclosure: GitHub Copilot assisted with protocol research,
-  proposal analysis, drafting, and review preparation. The human contributor
+  proposal analysis, drafting, and review preparation. OpenAI Codex assisted with the draft
+  revision to native list projection and its tests. The human contributor
   remains responsible for review and decisions.
 
 ## Summary
@@ -48,7 +49,7 @@ comparing a description with runtime behavior.
   lists for all four primitive kinds.
 - Explain both server-surface and observation interpretations without conflating
   discovery with invocation, retrieval, reading, or authorization.
-- Preserve list assertions through protocol projection and avoid silently
+- Preserve list assertions in Effective Protocol Views and avoid silently
   changing them in merge, serialization, or version conversion.
 - Keep empty attributes inside primitive declarations separate from root lists.
 
@@ -155,13 +156,32 @@ entry applies has an asserted empty list. A document cannot express unknown for
 one version and complete for another using that root field alone; use separate
 documents or a separately designed representation.
 
-Projection to a protocol version MUST preserve the three states. If a present
+An Effective Protocol View MUST preserve the three states. If a present
 non-empty list has no entry in the projected version, the projected list MUST
 be `[]`, not omitted. Merge MUST preserve each input's per-version assertions
 and MUST report a conflict when it cannot represent them faithfully. Merging
 observations from different authorization contexts or times MUST NOT silently
 promote them to a complete server surface. Detailed comparison and merge of
 separate observations are deferred to a separate proposal.
+
+### Native MCP projection
+
+Native list projection transforms the applicable declarations in the document.
+It does not reconstruct the server's discovery response. After source and
+protocol checks succeed, an omitted list, an explicit empty list and a list
+with no applicable entries all project to `[]`. A failure to project any
+applicable entry fails the entire list.
+
+Native primitive projection selects a single declaration by its selection
+attribute. If no declaration matches in the Effective Protocol View, the
+operation fails with `projection-declaration-not-applicable`.
+
+For example, if the document omits `tools`, projecting the Tool list returns
+`[]`. Projecting the Tool named `search` fails because there is no matching
+declaration to project.
+
+Consumers that need to distinguish omission from explicit emptiness must
+inspect the document or its Effective Protocol View before native projection.
 
 ## Schema impact
 
@@ -289,7 +309,7 @@ Preserve each present list as declared when updating the document version. The
 0.9.1 meaning is completeness within the context represented by the document,
 not an assertion about every primitive the server may expose at runtime. Keep
 omitted fields omitted: converting omission to `[]` would add an assertion.
-Conversion and projection must preserve the distinction between omitted and
+Conversion and Effective Protocol Views must preserve the distinction between omitted and
 explicitly empty lists.
 
 ## Security and privacy considerations
@@ -316,7 +336,7 @@ must not be mistaken for an assertion about the full server surface.
 Representation of per-version unknown versus empty lists and same-name
 context-dependent variants is deferred to a future contextual proposal. Detailed
 comparison and merge of separately observed documents are deferred to a
-separate proposal. This proposal still requires existing projection and merge
+separate proposal. This proposal still requires Effective Protocol View and merge
 implementations to preserve, or report conflicts for, assertions they process.
 
 ## Implementation and validation plan
@@ -329,7 +349,9 @@ implementations to preserve, or report conflicts for, assertions they process.
 3. Test omitted, empty, and complete non-empty lists for all four kinds and
    both interpretations, including protocol projection, empty projected views,
    failed and inconsistent observations, merge, and version conversion.
-4. Verify frozen releases and meaningful security empties remain unchanged;
+4. Check native list projection for omitted, empty, filtered and populated lists
+   of each type, and individual selection when a list is omitted.
+5. Verify frozen releases and meaningful security empties remain unchanged;
    run `npm test`.
 
 ## Decision record
