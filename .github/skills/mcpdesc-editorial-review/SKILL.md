@@ -8,6 +8,21 @@ argument-hint: 'Section path or section number'
 
 Review specification prose for clarity without changing its technical meaning or conformance semantics. The user may treat protocol and specification content as technically settled for an editorial pass. If a wording change could affect meaning, actor responsibility, or conformance, explain the ambiguity and ask before editing.
 
+## Scope and rule history
+
+Read the root `AGENTS.md` before starting. For review-only requests, report
+findings and proposed wording without editing. During a prose-only pass,
+flag indirect rule effects for review. A wording edit confined to the
+specification with no rule impact needs no rule event.
+
+If the requested work also changes rule wording, citations, fixtures cited
+by a rule or behavior, follow **Validation rule maintenance** in `AGENTS.md`
+for the implementation portion. Check affected anchors against both the
+registry and unchecked requirements. Update the contribution and source
+manifest as needed in the same PR. Run the implementation checks in addition
+to the focused editorial checks below. If implementation is outside scope,
+report the affected IDs and outstanding follow-up.
+
 ## Workflow
 
 1. Read the complete target section and enough adjacent material to understand its terms, cross-references, and normative context.

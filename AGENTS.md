@@ -6,6 +6,24 @@ Guidance for AI coding assistants and human contributors.
 
 Maintain a precise, portable, machine-readable description format for MCP servers while keeping normative text, JSON Schemas, examples, and release notes synchronized.
 
+## Work by phase
+
+Follow the phase the user requests. The same assistant can handle the entire
+workflow. No particular tool, model or handoff is required.
+
+- **Audit or review** — Compare the requested revisions, trace requirements
+  to evidence and report gaps. Keep review-only work read-only unless the
+  user requests edits or an audit artifact. Distinguish findings from changes.
+- **Proposal** — Describe expected rule impact and open questions. Record
+  history when implementing the change. A proposal alone creates no event.
+- **Implementation** — Apply the specification and rule maintenance steps
+  below as work progresses. Recheck them when review changes the design.
+- **Editorial review** — Follow `.github/skills/mcpdesc-editorial-review/SKILL.md`
+  for section-by-section wording work.
+- **Release** — Follow `.github/skills/mcpdesc-release/SKILL.md` and the
+  approval requirements in `GOVERNANCE.md`. A readiness check alone does
+  not authorize tagging or publication.
+
 ## Locked constraints
 
 - v0.9.0 is the current stable release in this repository, frozen in `spec/0.9.0/`; its schema is `schemas/mcp-description/0.9.0.json`.
@@ -26,7 +44,8 @@ When an active development version has been initialized, update all affected art
 4. examples and fixtures;
 5. `spec/draft/CHANGELOG.md`;
 6. migration or compatibility notes;
-7. proposal snapshot list in `spec/draft/PROPOSALS.md`, when applicable.
+7. proposal snapshot list in `spec/draft/PROPOSALS.md`, when applicable;
+8. affected rule records, unchecked requirements and incremental rule history.
 
 Do not silently make the schema more or less permissive than the normative text.
 
@@ -49,6 +68,43 @@ Use RFC 2119/8174 key words only for genuine normative requirements and keep cap
 - Keep changes focused; separate research/proposals from normative implementation when practical.
 - Prefer primary MCP specification sources for protocol claims.
 - Distinguish runtime MCP behavior from static description concerns.
+
+## Validation rule maintenance
+
+For every implementation, including maintenance edits, use the active
+draft's `spec/draft/validation/` directory and follow `GOVERNANCE.md`
+and the [rule history guide](scripts/README.md#rule-history).
+
+1. Trace changed requirements to affected IDs. Check shared schemas, protocol
+   scope, projection, merge and conversion even if no registry file changed.
+2. Update `rules/` and fixture evidence. Each requirement anchor must be cited
+   by a rule or listed once in `unchecked-requirements.yaml` with a reason
+   and note. Check that the cited rule actually covers the obligation.
+3. For each affected rule, add or revise one event in
+   `rule-changes/NNNN.yaml` for this proposal, or `rule-changes/maintenance-<slug>.yaml`
+   for independent work. Include editorial, reference and evidence changes
+   to rule records. Preserve other origins' events for the same ID.
+4. Register the contribution in `rule-changes/manifest.yaml` in the same PR.
+   Keep the title, summary and snapshot link current. Preserve `introducedOn`
+   and chronological order. Remove withdrawn contributions and their entries.
+5. Check `rule-changes.schema.json` and run `npm run rules:changes` against the
+   stable baseline. On the merged tree also run `npm run rules:changes -- <base-commit-sha>`
+   against the PR target. Review attribution manually. Explain any schema or
+   requirement change with no rule impact in the PR.
+
+## Maintaining project instructions
+
+Whenever a change affects a workflow, contribution requirement, repository
+convention, validation procedure or release process, review the instructions
+that describe it. Update affected guidance in the same PR, including
+`GOVERNANCE.md`, `CONTRIBUTING.md`, `AGENTS.md`, any tool-specific instructions
+already present, relevant skills, issue and PR templates, the proposal
+template, scripts documentation and CI checks.
+
+Keep shared instructions here and link to specialized procedures. Verify
+that a contributor starting from the repository alone can locate the inputs,
+perform the work and run the checks. Remove obsolete steps and report any
+remaining gaps. Apply this review when changing the instructions themselves.
 
 ## Validation
 
