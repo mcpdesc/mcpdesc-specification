@@ -72,10 +72,48 @@ preparation. Document validators MUST remain independent of change records.
 ### Event identity and meaning
 
 A file MUST name one origin and contain a non-empty list of events. Each
-event is unique by target release, origin and rule ID. File order and proposal
-numbers do not establish chronology. Use first integration into the draft
-from Git history for ordering when available. Group simultaneous changes
-without implying a sequence.
+event is unique by target release, origin and rule ID. The source manifest defines
+the order of contributions. Proposal numbers alone do not establish chronology.
+
+### Source manifest
+
+Each draft MUST maintain `validation/rule-changes/manifest.yaml`. It names
+the baseline and lists every contribution exactly once, oldest first.
+Each implementation PR MUST register new files, keep the metadata current
+as scope evolves and remove entries for withdrawn files.
+
+```yaml
+baseline:
+  snapshot: "0.9.0"
+origins:
+  - type: maintenance
+    id: draft-initialization
+    title: Initialize the 0.9.1 draft
+    introducedOn: "2026-12-06"
+    file: maintenance-draft-initialization.yaml
+    summary: Point inherited rule references to permanent proposal records.
+  - type: proposal
+    id: "0038"
+    title: Primitive List Presence
+    introducedOn: "2026-12-07"
+    file: 0038.yaml
+    source: ../../proposal-snapshots/0038-primitive-list-presence.md
+    summary: Preserve root list presence during projection and merge.
+```
+
+Every entry MUST provide a type, ID, title, introduction date, local
+filename and summary of the catalog impact. Proposal entries MUST also
+link to the corresponding proposal snapshot relative to the manifest.
+Maintenance entries explain why the work was necessary without a proposal.
+Type and ID MUST match the contribution. The validator rejects missing,
+duplicate and unlisted files.
+
+`introducedOn` records the first implementation date in the working draft
+as YYYY-MM-DD. Later edits retain that date. List order breaks same-day
+ties. Readers can reverse the list for newest-first presentation. The
+manifest is a source file in the tag. It has no publication or integrity role.
+
+### Contribution fields
 
 | Field | Meaning |
 |---|---|
@@ -98,8 +136,7 @@ replacement links.
 ### Release and consumption
 
 Use the previous stable catalog as the baseline for the release series.
-Record the baseline snapshot once in `validation/rule-changes/baseline.yaml`
-using a `snapshot` field. An editorial revision compares against the snapshot
+Record it in `manifest.yaml` under `baseline.snapshot`. An editorial revision compares against the snapshot
 it revises. On initializing a new draft, start a fresh set of contributions.
 
 The release review MUST reconcile the accumulated events with both catalogs
@@ -117,7 +154,7 @@ them to an individual proposal only when supported by evidence.
 ## Schema impact
 
 Validate contributor YAML locally against a dedicated JSON Schema for
-change files. No changes to the MCP Description document schema, validation
+contributions and the source manifest. No changes to the MCP Description document schema, validation
 rule format, result format, public catalog manifest or discovery index.
 
 ## Examples
@@ -174,7 +211,7 @@ Keep private reports, credentials and user documents out of history.
 
 - Reconstructing the history at release loses attribution and delays review.
 - A single shared YAML file increases merge conflicts across concurrent PRs.
-- A separate JSON export and history manifest would duplicate distribution,
+- A separate JSON export and public history manifest would duplicate distribution,
   versioning and verification work. The identified documentation consumer
   already imports the tagged source. No independent consumer currently
   requires a separately downloadable or verifiable history. Revisit this
