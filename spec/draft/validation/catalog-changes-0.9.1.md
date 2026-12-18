@@ -74,13 +74,27 @@ omitted it.
 
 **Change type** — Processing behavior change
 
-A [merge](../sections/04-versioning.md#req-merge-primitive-presence) must preserve
-which lists each protocol version declares.
+**Across protocol versions**, [merge](../sections/04-versioning.md#req-merge-primitive-presence)
+must preserve whether each root primitive list is present or omitted.
 
-**Diagnostic impact** — Merge reports a conflict if the result cannot
-preserve both omission in one version and an explicit empty list in another.
+| One version | Another version | Result for this list |
+|---|---|---|
+| Omitted | Omitted | Keep the list omitted. |
+| Omitted | Empty or populated | Report a presence conflict. |
+| Empty | Empty | Keep `[]`. |
+| Empty | Populated | Scope the entries to the populated version. |
+| Populated | Populated | Preserve the entries for each version using protocol scopes. |
 
-**Evidence** — [Conflicting list presence](../view-fixtures/merge-primitive-list-presence-conflict.json)
+**Within a shared protocol version**, the existing [view equivalence requirement](../sections/04-versioning.md#req-merge-equivalence)
+still applies. An empty list and a populated list conflict in that version.
+
+**Diagnostic impact** — Core reports `conflicting-primitive-list-presence`
+for mixed presence across versions and `conflicting-protocol-view` for
+non-equivalent views of the same version.
+
+**Evidence** — [Omitted vs. empty](../view-fixtures/merge-primitive-list-presence-conflict.json) ·
+[Scoped entries and empty views](../../../scripts/test-views.mjs) ·
+[Shared-version conflict](../view-fixtures/merge-same-protocol-version-conflict.json)
 
 ### `mcpdesc.projection.native-schema`
 
