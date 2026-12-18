@@ -25,6 +25,9 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Track the baseline and ordered origins in the [source manifest](validation/rule-changes/manifest.yaml).
+- Record validation rule changes by proposal and check contributions against the PR base and the stable catalog ([0040](proposal-snapshots/0040-validation-rule-change-history.md)).
+
 - Move the Section 15 requirement to preserve empty values from
   `mcpdesc.view.projection` to `uncheckedRequirements`. Checking preservation
   requires both the input model and the decoded output.

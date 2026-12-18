@@ -5,7 +5,18 @@ import { isDeepStrictEqual as same } from 'node:util';
 import { parse } from 'yaml';
 
 const read = p => readFileSync(p, 'utf8');
-const data = parse(read(new URL('changes.yaml', import.meta.url)));
+import { candidateSpecification } from '../../scripts/candidate-specification.mjs';
+import { checkManifest } from '../../scripts/rule-changes.mjs';
+import { posix } from 'node:path';
+const candidate = candidateSpecification();
+const folder = candidate.specificationRoot + '/validation/rule-changes/';
+const files = new Map(readdirSync(folder).map(f => [f, parse(read(folder + f))]));
+const manifest = checkManifest(files, readdirSync(candidate.specificationRoot + '/proposal-snapshots'));
+const data = {
+  baseline: manifest.baseline.snapshot,
+  target: candidate.version, stage: candidate.isDraft ? 'draft' : 'stable',
+  groups: manifest.origins.map(o => files.get(o.file))
+};
 const json = version => JSON.parse(read(`schemas/mcp-description/${version}.json`));
 function catalog(version) {
   const dir = `spec/${version}/validation/rules/`;
@@ -14,15 +25,15 @@ function catalog(version) {
   assert.equal(map.size, records.length);
   return map;
 }
-const old = catalog(data.baseline), now = catalog('draft');
+const old = catalog(data.baseline), now = catalog(candidate.directory);
 const before = json(data.baseline), after = json(data.target);
-const sections = 'spec/draft/sections/';
+const sections = candidate.specificationRoot + '/sections/';
 const text = readdirSync(sections).filter(f => f.endsWith('.md')).map(f => read(sections + f)).join('\n');
 const events = [], history = new Map(), predecessor = new Map(), pointers = new Set();
 for (const group of data.groups) {
   assert.ok(Boolean(group.proposal) !== Boolean(group.maintenance));
   const origin = group.proposal ?? group.maintenance;
-  if (group.proposal) assert.ok(readdirSync('spec/draft/proposal-snapshots').some(f => f.startsWith(origin + '-')));
+  if (group.proposal) assert.ok(readdirSync(candidate.specificationRoot + '/proposal-snapshots').some(f => f.startsWith(origin + '-')));
   for (const e of group.events) {
     const id = e.rule;
     assert.ok(now.has(id), id);
@@ -82,12 +93,10 @@ const ids = [...history.keys()].sort();
 const newest = id => [...history.get(id)].reverse();
 const types = e => e.changes.map(t => t[0].toUpperCase() + t.slice(1)).join(' · ');
 const link = id => '[' + code(id) + '](#' + id.replaceAll('.', '') + ')';
-const proposals = 'spec/draft/proposal-snapshots/';
 function origin(e, full = false) {
-  const file = readdirSync(proposals).find(f => f.startsWith(e.origin + '-'));
-  if (!file) return 'Draft initialization';
-  const title = read(proposals + file).split('\n')[0].replace(/^# Proposal \d+: /, '');
-  return '[' + e.origin + (full ? ' — ' + title : '') + '](../../' + proposals + file + ')';
+  const item = manifest.origins.find(o => o.id === e.origin);
+  const title = item.type === 'maintenance' ? item.title : item.id + (full ? ' — ' + item.title : '');
+  return '[' + title + '](../../' + posix.join(folder, item.source ?? item.file) + ')';
 }
 function requirement(anchor) {
   const file = readdirSync(sections).find(f => f.endsWith('.md') && read(sections + f).includes('id="' + anchor + '"'));
@@ -96,7 +105,12 @@ function requirement(anchor) {
 }
 const lines = ['# Validation rule changelog', '', '## ' + version, '',
   `Compared with ${data.baseline} · ${history.size} rules · ${events.length} events`, '',
-  '[Model](README.md) · [Source events](changes.yaml) · Draft at ' + code(data.revision) + '. Elicitations excluded.', ''];
+  '[Model](README.md) · [Source events](../../' + folder + 'manifest.yaml) · Elicitations excluded.', '',
+  '### Origins', '', '| Introduced | Origin | Impact | Events |', '|---|---|---|---|'];
+for (const item of [...manifest.origins].reverse()) {
+  lines.push(`| ${item.introducedOn} | ${origin({origin:item.id}, true)} | ${item.summary} | ${files.get(item.file).events.length} |`);
+}
+lines.push('');
 for (const [state, label] of Object.entries(labels)) {
   const rows = ids.flatMap(newest).filter(e => e.lifecycle === state);
   const count = new Set(rows.map(e => e.rule)).size;
@@ -147,7 +161,7 @@ if (process.argv.includes('--check')) {
     const [path, anchor] = href.split('#');
     if (!path) assert.ok(anchors.has(anchor), href);
     else {
-      const file = read(new URL(path, preview));
+      const file = path.endsWith('/') ? readdirSync(new URL(path, preview)).join() : read(new URL(path, preview));
       if (anchor) assert.ok(file.includes(`id="${anchor}"`), href);
     }
   }

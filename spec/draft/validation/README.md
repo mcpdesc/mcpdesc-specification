@@ -149,6 +149,15 @@ reports this error (its own diagnostic `code` is omitted here):
    support merely to silence an error. Validate again; the guide's complete
    two-variant document produces no diagnostics.
 
+## Rule change history
+
+The [change records](rule-changes/) describe this draft relative to the
+stable catalog in [the source manifest](rule-changes/manifest.yaml). Each proposal
+or maintenance file follows the [contribution schema](rule-changes.schema.json).
+Read these files from the same tag as the catalog. See the
+[contributor guide](../../../scripts/README.md#rule-history) for checks.
+Older snapshots may have no history. Document validation does not depend on it.
+
 ## Status and scope
 
 The normative requirements are those of the specification sections. The rule

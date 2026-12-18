@@ -20,6 +20,12 @@
 
 ## Schema impact
 
+## Validation rule impact
+
+<!-- Identify affected IDs, requirements, expected diagnostics and evidence,
+including indirect processing changes. Explain if no rule is affected.
+Record events during implementation, not on acceptance alone. -->
+
 ## Examples
 
 ## Compatibility

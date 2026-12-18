@@ -1,7 +1,7 @@
 # Rule history model
 
 Start with the [0.9.1 preview](preview.md). Select a rule in New, Retired or Updated to
-see its history. [Source events](changes.yaml) record intent. The
+see its history. [Source events](../../spec/draft/validation/rule-changes/) record intent. The
 [local review script](review.mjs) compares the actual records. This is a
 local model for the [audit](../validation-0.9.1.md), independent of the
 publication format and website.
@@ -12,8 +12,7 @@ Use the stable version as the baseline. A group supplies either a proposal
 ID or a named maintenance action. Each rule occurs at most once in a group.
 The identity is the target release, rule ID and origin together. Keep the
 group order of first implementation. In this draft 0038 landed before 0037.
-Later edits for the same proposal refine its event. The commit list records
-review evidence for the group, not a separate user-visible event per edit.
+Later edits for the same proposal refine its event. Git records the individual edits.
 A proposal mentioned in a corrected link is not necessarily the origin.
 
 The stable timeline starts in 0.9.0. Infer the first stable publication
@@ -74,8 +73,7 @@ The preview derives changed top-level fields and fixture citation counts
 per rule across the two endpoints. A changed citation counts as one removal
 and one addition. The script checks IDs, event uniqueness, lifecycle, split
 links, anchor existence, changed record coverage, selected labels and the
-18 schema minima in scope. It reads the working draft. The revision is a
-review reference, not a pin enforced by the script.
+18 schema minima in scope. It reads the working draft. The source manifest supplies origin details and ordering.
 
 Check the summary and proposal attribution against the commits and normative
 text. An unchanged record can still have a behavior change. Human review

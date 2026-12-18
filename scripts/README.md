@@ -206,3 +206,26 @@ Use the validator package from Core commit 71356ad (0.15.0-rc.2) with its
 locked dependencies installed. The script accepts an explicit path, checks
 the package version and compares both selectors. This optional historical
 check is separate from CI. See the [audit report](../audits/validation-0.9.1.md).
+
+## Rule history
+
+Update `spec/draft/validation/rule-changes/manifest.yaml` with each contribution.
+List origins oldest first by first implementation date. Keep the date when
+revising a summary. For ties, use implementation order. Link proposals to
+their snapshots and explain maintenance in the summary. Set `baseline.snapshot`
+once when initializing the draft.
+
+For the active draft, add `spec/draft/validation/rule-changes/NNNN.yaml`
+with a quoted `proposal` number and an `events` list. Use
+`maintenance-<slug>.yaml` and `maintenance: <slug>` for independent edits.
+Copy the structure of [0038](../spec/draft/validation/rule-changes/0038.yaml).
+Revise an existing event for the same origin and ID. Never reuse another
+proposal's event. The [schema](../spec/draft/validation/rule-changes.schema.json)
+lists allowed labels. Keep diagnostic impact separate from compatibility.
+
+Run `npm run rules:changes` to check all contributions against the stable
+catalog. Run `npm run rules:changes -- <base-commit-sha>` against the PR
+target on the merged tree. CI checks the merge commit against its base.
+The PR check catches a changed record with no new or revised event.
+Reviewers verify attribution, reversions and indirect behavior manually.
+Use `npm test` before release. Older tags need no generated history.

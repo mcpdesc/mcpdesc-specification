@@ -41,6 +41,14 @@ A schema change without corresponding specification text and examples is incompl
 
 Every proposal corresponds to a public issue. Its normative changes are implemented first in the active development version under `spec/draft/`, with a copy of the proposal placed under `spec/draft/proposal-snapshots/` and listed in `spec/draft/PROPOSALS.md`. Inclusion means the proposal is implemented for that specification version; Git history records when the copy was added or changed. Once accepted, the proposal becomes a durable decision record under the root `proposals/` directory. See the proposal workflow in [`GOVERNANCE.md`](GOVERNANCE.md).
 
+### Record rule changes as you implement them
+
+Use [the history guide](scripts/README.md#rule-history) to add or update
+one event per rule and origin in the same PR as the change. Include wording,
+reference and fixture edits. Check shared schemas and operation semantics
+even when no YAML rule changed. Explain any conclusion of no rule impact.
+Update the source manifest alongside its contribution. Review the event again after changes requested during review.
+
 ## Compatibility classification
 
 Every normative pull request must classify itself as:

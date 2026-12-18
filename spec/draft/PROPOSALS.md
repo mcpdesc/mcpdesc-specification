@@ -5,6 +5,7 @@ does not imply acceptance:
 
 - [0037 — Empty primitive collection attributes](proposal-snapshots/0037-empty-primitive-collection-attributes.md)
 - [0038 — Primitive list presence](proposal-snapshots/0038-primitive-list-presence.md)
+- [0040 — Validation rule change history](proposal-snapshots/0040-validation-rule-change-history.md)
 
 Release Candidate 1 includes review-stage follow-up changes to the collection
 handling in 0037: Info icons, stdio arguments, and the acceptance of MCP-native

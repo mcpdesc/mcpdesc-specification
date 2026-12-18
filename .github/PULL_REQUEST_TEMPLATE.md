@@ -31,6 +31,12 @@ Please read CONTRIBUTING.md and GOVERNANCE.md before opening this pull request.
 - [ ] Migration or compatibility notes
 - [ ] Proposal status
 
+## Validation rule impact
+
+<!-- Implementation PRs: check the manifest entry, link the proposal or maintenance YAML and list
+affected IDs. Check indirect schema and processing effects. Explain any
+missing or removed events, or why this PR has no rule impact. -->
+
 ## Checklist
 
 - [ ] `schemas/latest.json` is unchanged unless this pull request is an explicit release.

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../rule-changes.schema.json
+maintenance: draft-initialization
+events:
+  - rule: mcpdesc.legacy-protocol.validation-scope
+    lifecycle: modified
+    changes:
+      - reference
+    summary: Link to the permanent record of proposal 0024.
+  - rule: mcp.resource.size
+    lifecycle: modified
+    changes:
+      - reference
+    summary: Link to the permanent record of proposal 0029.
+  - rule: mcp.cacheable-result.ttl-ms
+    lifecycle: modified
+    changes:
+      - reference
+    summary: Link to the permanent record of proposal 0029.
+  - rule: mcp.tool.schema.native-shape
+    lifecycle: modified
+    changes:
+      - reference
+    summary: Link to the permanent record of proposal 0032.

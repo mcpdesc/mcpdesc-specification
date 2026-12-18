@@ -103,6 +103,24 @@ Proposal snapshots are copies of design records, not independently editable prop
 
 If an included proposal is later rejected or withdrawn, its normative implementation MUST be removed from the active draft. The proposal decision and rationale MUST be recorded in its issue and pull request. Published tags remain immutable historical records of their specification trees.
 
+### Incremental rule history
+
+For drafts using [0040](spec/draft/proposal-snapshots/0040-validation-rule-change-history.md),
+record rule impacts in each implementation PR. Refine the same event as
+work proceeds. Another proposal affecting the same ID needs its own event.
+Review schema and processing changes even if the registry is unchanged.
+When withdrawing an implementation, remove its contribution and reassess
+other events on the same IDs.
+
+Before tagging, reconcile accumulated events against the previous stable
+catalog and the implemented proposal snapshots. Keep the records in the tag.
+Register each contribution in `rule-changes/manifest.yaml` in the same PR.
+Keep its title and impact summary current. Preserve the first implementation
+date and chronological order. Remove the entry when withdrawing its file.
+Start each new draft with a fresh baseline and no inherited events.
+Candidate comparisons are provisional. No additional public manifest or
+JSON export is required.
+
 ## Branch and release model
 
 - `main` is the integration branch and the default view of the project. Community-released specification versions live in `spec/<version>/`, historical releases may use pointers to their canonical source, and, when development is active, the in-progress specification lives in `spec/draft/`.

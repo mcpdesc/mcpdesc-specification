@@ -4,7 +4,15 @@
 
 Compared with 0.9.0 · 20 rules · 24 events
 
-[Model](README.md) · [Source events](changes.yaml) · Draft at `1036dd8`. Elicitations excluded.
+[Model](README.md) · [Source events](../../spec/draft/validation/rule-changes/manifest.yaml) · Elicitations excluded.
+
+### Origins
+
+| Introduced | Origin | Impact | Events |
+|---|---|---|---|
+| 2026-12-07 | [0037 — Empty Primitive Collection Attributes](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Allow empty optional collections and clarify which attributes compare equal to omission. | 14 |
+| 2026-12-07 | [0038 — Primitive List Presence](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Distinguish omitted root lists from empty lists during validation, projection and merge. | 6 |
+| 2026-12-06 | [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml) | Update four rule references to point to permanent proposal records after starting the draft from 0.9.0. | 4 |
 
 ### New (2)
 
@@ -23,14 +31,14 @@ Compared with 0.9.0 · 20 rules · 24 events
 
 | Rule | Change | Origin | Type of changes |
 |---|---|---|---|
-| [`mcp.cacheable-result.ttl-ms`](#mcpcacheable-resultttl-ms) | Updated | Draft initialization | Reference |
+| [`mcp.cacheable-result.ttl-ms`](#mcpcacheable-resultttl-ms) | Updated | [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml) | Reference |
 | [`mcp.icon.members`](#mcpiconmembers) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Relaxation · Editorial · Reference · Evidence |
 | [`mcp.interaction-message.members`](#mcpinteraction-messagemembers) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Relaxation · Editorial · Reference · Evidence |
-| [`mcp.resource.size`](#mcpresourcesize) | Updated | Draft initialization | Reference |
-| [`mcp.tool.schema.native-shape`](#mcptoolschemanative-shape) | Updated | Draft initialization | Reference |
+| [`mcp.resource.size`](#mcpresourcesize) | Updated | [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml) | Reference |
+| [`mcp.tool.schema.native-shape`](#mcptoolschemanative-shape) | Updated | [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml) | Reference |
 | [`mcpdesc.document.schema`](#mcpdescdocumentschema) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Editorial · Reference · Evidence |
 | [`mcpdesc.document.schema`](#mcpdescdocumentschema) | Updated | [0038](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Relaxation |
-| [`mcpdesc.legacy-protocol.validation-scope`](#mcpdesclegacy-protocolvalidation-scope) | Updated | Draft initialization | Reference |
+| [`mcpdesc.legacy-protocol.validation-scope`](#mcpdesclegacy-protocolvalidation-scope) | Updated | [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml) | Reference |
 | [`mcpdesc.projection.declaration-applicable`](#mcpdescprojectiondeclaration-applicable) | Updated | [0038](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Editorial · Reference · Evidence |
 | [`mcpdesc.projection.native-schema`](#mcpdescprojectionnative-schema) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Evidence |
 | [`mcpdesc.projection.native-schema`](#mcpdescprojectionnative-schema) | Updated | [0038](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Editorial · Reference · Evidence |
@@ -53,7 +61,7 @@ Compared with 0.9.0 · 20 rules · 24 events
 
 #### 0.9.1 draft
 
-> **Updated** · Draft initialization
+> **Updated** · [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml)
 >
 > **Link to the permanent record of proposal 0029.**
 >
@@ -136,7 +144,7 @@ Fixture citations · +2 / −0
 
 #### 0.9.1 draft
 
-> **Updated** · Draft initialization
+> **Updated** · [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml)
 >
 > **Link to the permanent record of proposal 0029.**
 >
@@ -158,7 +166,7 @@ Fixture citations · +2 / −0
 
 #### 0.9.1 draft
 
-> **Updated** · Draft initialization
+> **Updated** · [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml)
 >
 > **Link to the permanent record of proposal 0032.**
 >
@@ -275,7 +283,7 @@ Fixture citations · +1 / −0
 
 #### 0.9.1 draft
 
-> **Updated** · Draft initialization
+> **Updated** · [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml)
 >
 > **Link to the permanent record of proposal 0024.**
 >
