@@ -16,15 +16,15 @@ rules:
         "2026-07-28": applies
     owner: mcpdesc
     summary: >-
-      An empty declaration list does not conflict with an interaction step;
-      named steps resolve to a matching declaration, and accepted form
-      responses validate against their request schema.
+      An elicitation step conflicts with an explicitly empty elicitations
+      array. A named step must match an applicable declaration. Accepted
+      form responses must validate against the requested schema.
     surface: Tool interaction example
     path: steps
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 9.4
+      - reference: MCP Description 0.9.1, Section 9.4
         locations:
           - sections/09-tools.md#req-interaction-elicitation-declaration
           - sections/09-tools.md#req-interaction-elicitation-response

@@ -79,14 +79,15 @@ A JSON document and a YAML document that decode to the same JSON-compatible data
 
 MCP Description-defined properties do not accept `null`; a property without a value is omitted. A `null` inside a JSON-compatible value, such as an example value, an extension value, or `_meta`, is data and is preserved.
 
-<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
+<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty. Except for `elicitations`, their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
 
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
+- `elicitations: []` asserts that no applicable fulfillment path uses MCP elicitation. Omission makes no assertion (see [Section 12.1](12-elicitation.md#121-purpose-and-placement)).
 - An empty root primitive list asserts emptiness, while omission makes no list assertion.
 
-For the listed attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
+Even when omission and an empty collection have the same meaning, their serialized data differ. Do not assume their hashes or signatures are identical.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 

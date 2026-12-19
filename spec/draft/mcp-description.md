@@ -446,7 +446,7 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3 other than `elicitations`, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3 other than `elicitations`, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. If an ordinary declaration collection requires at least one entry when present, a merge result MUST omit it when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
 
 <a id="req-merge-elicitations"></a>An empty `elicitations` array and an omitted `elicitations` field are not equivalent. A merge MUST preserve this distinction across disjoint protocol scopes, using separate scoped primitive variants when needed. When same-version views differ in this state, merge MUST report a conflict under the Effective Protocol View equivalence requirement.
 
@@ -1989,14 +1989,15 @@ A JSON document and a YAML document that decode to the same JSON-compatible data
 
 MCP Description-defined properties do not accept `null`; a property without a value is omitted. A `null` inside a JSON-compatible value, such as an example value, an extension value, or `_meta`, is data and is preserved.
 
-<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
+<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty. Except for `elicitations`, their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
 
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
+- `elicitations: []` asserts that no applicable fulfillment path uses MCP elicitation. Omission makes no assertion (see [Section 12.1](12-elicitation.md#121-purpose-and-placement)).
 - An empty root primitive list asserts emptiness, while omission makes no list assertion.
 
-For the listed attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
+Even when omission and an empty collection have the same meaning, their serialized data differ. Do not assume their hashes or signatures are identical.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 

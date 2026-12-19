@@ -4,19 +4,27 @@ events:
   - rule: mcpdesc.tool.interaction.elicitation-consistency
     lifecycle: modified
     changes:
+      - restriction
       - behavior
+      - diagnostic
+      - editorial
       - reference
       - evidence
     summary: Reject an elicitation interaction step when the Tool asserts that no elicitation occurs, including unnamed steps.
     requirements:
       - req-interaction-empty-elicitation
       - req-interaction-empty-elicitation-diagnostic
-    diagnostic: interaction-example-elicitation-empty-conflict is an error located at the contradictory step.
-    compatibility: Candidate documents with an empty Tool elicitations array and an elicitation interaction example are no longer valid.
+    diagnostic: >-
+      Report interaction-example-elicitation-empty-conflict at the step.
+      A named step also triggers unknown-elicitation-declaration at its declaration field.
+    compatibility: >-
+      This restricts the earlier 0.9.1 draft. Version 0.9.0 rejected the empty array
+      structurally. The current draft rejects the contradictory step instead.
 
   - rule: mcpdesc.view.projection
     lifecycle: modified
     changes:
+      - editorial
       - reference
       - evidence
     summary: Preserve explicit empty elicitation assertions and omit populated lists when protocol filtering removes every declaration.
@@ -27,9 +35,44 @@ events:
     lifecycle: modified
     changes:
       - behavior
+      - editorial
       - reference
       - evidence
     summary: Keep omitted, empty, and populated elicitation states distinct; conflict on incompatible same-version views and preserve disjoint variants.
     requirements:
       - req-merge-elicitations
-    compatibility: Previously equivalent same-version views that differ only by omitted versus empty elicitations now conflict.
+    compatibility: Unlike the earlier 0.9.1 draft, merge rejects same-version views that differ only in omitted versus empty elicitations.
+
+  - rule: mcpdesc.tool.members
+    lifecycle: modified
+    changes: [relaxation]
+    summary: Allow Tools to declare an empty elicitations array as an explicit absence assertion.
+    requirements: [req-elicitations-empty-assertion]
+    schema:
+      - "#/$defs/tool/properties/elicitations"
+    compatibility: >-
+      Version 0.9.0 required at least one entry. Proposal 0037 introduced the
+      empty array shape in the draft. Proposal 0039 defines its distinct meaning.
+
+  - rule: mcpdesc.resource.members
+    lifecycle: modified
+    changes: [relaxation]
+    summary: Allow Resources and Resource Templates to declare an empty elicitations array as an explicit absence assertion.
+    requirements: [req-elicitations-empty-assertion]
+    schema:
+      - "#/$defs/resource/properties/elicitations"
+      - "#/$defs/resourceTemplate/properties/elicitations"
+    compatibility: >-
+      Version 0.9.0 required at least one entry. Proposal 0037 introduced the
+      empty array shape in the draft. Proposal 0039 defines its distinct meaning.
+
+  - rule: mcpdesc.prompt.members
+    lifecycle: modified
+    changes: [relaxation]
+    summary: Allow Prompts to declare an empty elicitations array as an explicit absence assertion.
+    requirements: [req-elicitations-empty-assertion]
+    schema:
+      - "#/$defs/prompt/properties/elicitations"
+    compatibility: >-
+      Version 0.9.0 required at least one entry. Proposal 0037 introduced the
+      empty array shape in the draft. Proposal 0039 defines its distinct meaning.

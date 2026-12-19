@@ -67,6 +67,7 @@ for (const [property, emptyValue] of [
   const invalid = { ...partial, [property]: emptyValue };
   assert.equal(validate(invalid), false, `${property} must be non-empty when present`);
 }
+const elicitationCases = { success: 0, conflict: 0 };
 const emptyInputSchema = { type: 'object', additionalProperties: false };
 for (const [label, document] of [
   ['tool.icons', { ...partial, tools: [{ name: 'tool', inputSchema: emptyInputSchema, icons: [] }] }],
@@ -114,22 +115,34 @@ for (const [label, document] of [
         required: ['option']
       }
     }];
-    const states = [omitted, document, populated];
-    for (let left = 0; left < states.length; left += 1) {
-      for (let right = left + 1; right < states.length; right += 1) {
-        assert.equal(semanticallyEquivalent(states[left], states[right]), false, label);
-        assert.throws(() => mergeProtocolDescriptions([states[left], states[right]]), /Conflicting Effective Protocol Views/);
-        const earlier = { ...structuredClone(states[left]), protocolVersions: ['2025-11-25'] };
-        const later = { ...structuredClone(states[right]), protocolVersions: ['2026-07-28'] };
-        for (const inputs of [[earlier, later], [later, earlier]]) {
-          const combined = mergeProtocolDescriptions(inputs);
-          assert.equal(combined[collection].length, 2, label);
-          for (const input of inputs) {
-            assert.ok(semanticallyEquivalent(
-              projectProtocolView(combined, input.protocolVersions[0]),
-              input
-            ), label);
+    const alternative = structuredClone(populated);
+    alternative[collection][0].elicitations[0].name = 'choose_alternative';
+    const states = [omitted, document, populated, alternative];
+    const scoped = (state, protocol) => ({ ...structuredClone(state), protocolVersions: [protocol] });
+    for (const [left, a] of states.entries()) {
+      for (const [right, b] of states.entries()) {
+        assert.equal(semanticallyEquivalent(a, b), left === right, label);
+        for (const shared of [true, false]) {
+          const inputs = [scoped(a, '2025-11-25'), scoped(b, shared ? '2025-11-25' : '2026-07-28')];
+          const context = `${label} ${left}/${right}, shared version: ${shared}`;
+          if (shared && left !== right) {
+            assert.throws(() => mergeProtocolDescriptions(structuredClone(inputs)),
+              /Conflicting Effective Protocol Views/, context);
+            elicitationCases.conflict++;
+            continue;
           }
+          // Check both input orders for each assignment of states to disjoint versions.
+          for (const pair of shared ? [inputs] : [inputs, [...inputs].reverse()]) {
+            const combined = mergeProtocolDescriptions(structuredClone(pair));
+            assert.deepEqual(errorCodes(combined), [], context);
+            if (left !== right) assert.equal(combined[collection].length, 2, context);
+            for (const input of pair) {
+              const recovered = projectProtocolView(combined, input.protocolVersions[0]);
+              assert.ok(semanticallyEquivalent(recovered, input), context);
+              assert.deepEqual(recovered[collection][0].elicitations, input[collection][0].elicitations, context);
+            }
+          }
+          elicitationCases.success++;
         }
       }
     }
@@ -149,6 +162,9 @@ for (const [label, document] of [
     assert.ok(semanticallyEquivalent(recovered, input), label);
   }
 }
+assert.deepEqual(elicitationCases, { success: 80, conflict: 48 });
+console.log('Elicitation merge: 128 cases passed (80 round trips, 48 conflicts).');
+
 for (const [label, document] of [
   ['capabilities.extensions', { ...partial, capabilities: [{ extensions: {} }] }],
   ['prompt.clientRequirements', { ...partial, prompts: [{ name: 'prompt', clientRequirements: {} }] }]

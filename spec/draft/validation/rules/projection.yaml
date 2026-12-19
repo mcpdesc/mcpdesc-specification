@@ -370,7 +370,7 @@ rules:
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.13, and the merge requirements of Sections 13, 14, and 17
+      - reference: MCP Description 0.9.1, Section 4.13, and the merge requirements of Sections 13, 14, and 17
         locations:
           - sections/04-versioning.md#req-merge-inputs
           - sections/04-versioning.md#req-merge-algorithm

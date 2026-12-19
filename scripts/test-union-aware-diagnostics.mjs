@@ -293,6 +293,34 @@ assert.ok(componentExampleReport.results.some((result) =>
 assert.ok(componentExampleReport.results.some((result) =>
   result.rule === 'mcpdesc.primitive-example.members' && result.status === 'failed'));
 
+// Proposal 0039: an empty assertion and a missing named declaration
+// are independent errors. Keep the two paths distinct for editor clients.
+{
+  const doc = JSON.parse(fs.readFileSync(path.join(invalidRoot,
+    'interaction-example-elicitations-empty-conflict.json'), 'utf8'));
+  const step = doc.tools[0].interactionExamples.asks_for_assignee.steps[0];
+  const stepPath = ['tools', 0, 'interactionExamples', 'asks_for_assignee', 'steps', 0];
+  const rule = 'mcpdesc.tool.interaction.elicitation-consistency';
+  const conflict = ['interaction-example-elicitation-empty-conflict', rule, 'error', stepPath];
+  const unknown = ['unknown-elicitation-declaration', rule, 'error', [...stepPath, 'declaration']];
+  const check = expected => {
+    const { diagnostics } = evaluateDocument(doc);
+    assert.deepEqual(diagnostics.map(d => [d.code, d.rule, d.severity, d.path])
+      .sort(([a], [b]) => a.localeCompare(b)), expected);
+  };
+  check([conflict]);
+  step.declaration = 'ask';
+  check([conflict, unknown]);
+  delete doc.tools[0].elicitations;
+  check([unknown]);
+  delete step.declaration;
+  check([]);
+  doc.tools[0].elicitations = [{ name: 'ask', ...step.request }];
+  check([]);
+  step.declaration = 'ask';
+  check([]);
+}
+
 // Proposal 0037: empty local tag arrays and Prompt arguments are allowed.
 // A root catalog constrains tag references only when present.
 const collectionFixture = JSON.parse(fs.readFileSync(path.join(fixtureRoot, 'empty-primitive-attributes.json'), 'utf8'));
