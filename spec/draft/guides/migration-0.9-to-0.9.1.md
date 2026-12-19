@@ -52,9 +52,13 @@ This draft permits empty `icons`, `tags`, `elicitations`, and `examples` on
 Tool, Resource, Resource Template, and Prompt declarations; empty Tool
 `interactionExamples`; empty Prompt and Resource Template `completionExamples`;
 and empty Prompt `arguments`. Omission and an empty value both declare no
-entries for these attributes. This does not assert runtime absence. The change
-does not apply to root collections, protocol scopes, security, or other empty
-values with their own meanings.
+entries for these attributes except `elicitations`. An empty `elicitations`
+array asserts that no fulfillment path in the described context and protocol
+scope uses MCP elicitation; omission makes no assertion, and a non-empty list
+is not exhaustive. Review any empty array carried over from an earlier 0.9.1
+draft: keep it only when the author can confirm the absence assertion, otherwise
+omit it. The change does not apply to root collections, protocol scopes,
+security, or other empty values with their own meanings.
 
 The draft also permits empty `info.icons`, and treats it as equivalent to
 omission for declared icons. Stdio `args` already permitted an empty array;

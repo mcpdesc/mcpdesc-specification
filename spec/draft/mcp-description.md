@@ -190,7 +190,7 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 <a id="req-ordinary-collections-omitted"></a>A producer MUST omit a non-empty-required collection when it has no entries, and a consumer MUST reject a present empty collection.
 
-The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. An empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
+The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. For attributes other than `elicitations`, an empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. The meaning of an empty `elicitations` array is defined in [Section 12.1](12-elicitation.md#121-purpose-and-placement). <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
 
 Info `icons` and stdio transport `args` MAY also be empty. Omission and an empty array both declare no icons or command arguments, respectively; no icons declared does not assert runtime absence. <a id="req-info-icons-stdio-args-empty-equivalent"></a>Implementations MUST preserve these empty values when they serialize, convert between JSON and YAML, or project a description that already contains them.
 
@@ -423,8 +423,10 @@ For protocol version `V`, the Effective Protocol View `P_V(D)` of document `D` c
 4. retain applicable transports, capabilities, primitives, and nested declarations;
 5. remove `protocolVersions` from retained declarations because applicability is unambiguous;
 6. preserve semantically significant empty values and inheritance, including security declarations;
-7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty primitive attribute listed in Section 3.3, and when filtering removes its last entry either omit it or retain its empty value; omit other ordinary declaration collections from which projection removes the last entry; and
+7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty `elicitations` array, but omit a populated array when filtering removes its last declaration; for other primitive attributes listed in Section 3.3, preserve an already-empty value and either omit or retain the empty value after filtering; omit other ordinary declaration collections from which projection removes the last entry; and
 8. validate the projected document structurally and semantically for `V`.
+
+<a id="req-view-projection-elicitations"></a>An Effective Protocol View MUST preserve an explicit empty `elicitations` array. If protocol filtering removes every entry from a non-empty array, the view MUST omit `elicitations`; it MUST NOT create an empty-array assertion.
 
 Projection produces an ordinary conforming MCP Description document, not a second format. A present primitive list asserts completeness for every root protocol version, including an empty list for a version to which no entry applies. A single root field cannot express unknown for one version and complete for another. <a id="req-view-projection-transports"></a>It MUST NOT materialize transport-dependent inherited values onto a primitive unless the operation also selects a transport and defines that resolution.
 
@@ -444,7 +446,9 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3 other than `elicitations`, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+
+<a id="req-merge-elicitations"></a>An empty `elicitations` array and an omitted `elicitations` field are not equivalent. A merge MUST preserve this distinction across disjoint protocol scopes, using separate scoped primitive variants when needed. When same-version views differ in this state, merge MUST report a conflict under the Effective Protocol View equivalence requirement.
 
 <a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
 
@@ -1086,6 +1090,8 @@ The scenario is illustrative and non-exhaustive. It asserts only that the shown 
 
 An `elicitation` step MAY contain `declaration`, naming an Elicitation Declaration on the same Tool. <a id="req-interaction-elicitation-declaration"></a>When present, the request mode and the request schema or known URL MUST be compatible with that declaration after local reference resolution. <a id="req-interaction-elicitation-response"></a>For `mode: "form"`, an accepted response MUST contain `content` conforming to the request schema; declined and cancelled responses MUST NOT contain `content`. For `mode: "url"`, the response MUST omit `content`.
 
+<a id="req-interaction-empty-elicitation"></a>A Tool with `elicitations: []` MUST NOT contain an `interactionExamples` step of type `elicitation`, whether or not the step names a declaration. <a id="req-interaction-empty-elicitation-diagnostic"></a>A validator MUST report this conflict at the step and identify the empty `elicitations` field. When the Tool omits `elicitations` or has a non-empty array, an unnamed step is permitted subject to the existing step constraints; a named step MUST resolve to an applicable declaration and agree with it.
+
 <a id="req-interaction-response-closed"></a>The Elicitation Interaction Response Object is closed. It MUST NOT contain fields other than `action`, `content`, and `_meta`. The action rules above determine when `content` is permitted. This closure applies to the response value in a Tool Interaction Example, not to the native MCP response received at runtime.
 
 <a id="req-interaction-sampling-protocol-version"></a>A `sampling` step request uses the native `sampling/createMessage` parameter field names and constraints of every MCP protocol version in the containing Tool's effective protocol scope, excluding JSON-RPC, transport, task, and Multi Round-Trip Request framing. The request includes the required `messages` and `maxTokens`. It MAY include model preferences, system prompt, context inclusion, stop sequences, temperature, metadata, and Tool-related fields where the applicable protocol versions support them. Its response uses the native completed sampling result field names and constraints of every applicable protocol version, excluding JSON-RPC and task framing.
@@ -1588,11 +1594,27 @@ prompts:
 
 An Elicitation Declaration documents that fulfilling a Tool, Resource, Resource Template, or Prompt may require additional interaction with the user through the MCP client.
 
-Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. The array MAY be empty; an empty array declares no Elicitation Declarations and does not assert that no runtime interaction occurs. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
+Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
+
+Interpret this field independently for each primitive and its effective protocol scope. It applies to Tool invocation, Resource reads, reads of concrete Resources expanded from a Resource Template, and Prompt retrieval. It does not describe discovery operations.
+
+| Value | Meaning |
+| --- | --- |
+| Omitted | The description makes no assertion about whether MCP elicitation may occur. |
+| `[]` | No fulfillment path in this context and protocol scope uses MCP elicitation. |
+| Non-empty | Each listed interaction may occur where applicable. Other interactions may also occur. No entry is guaranteed on every call. |
+
+<a id="req-elicitations-empty-assertion"></a>A present empty array asserts that no applicable execution path uses MCP elicitation; it does not assert the absence of other forms of user interaction.
+
+<a id="req-elicitations-empty-author"></a>A producer MUST NOT derive `elicitations: []` solely from missing discovery metadata, a client that does not support elicitation, or executions in which no elicitation was observed. If the producer cannot justify the absence assertion and has no interaction to declare, it MUST omit the field.
+
+<a id="req-elicitations-nonempty-not-exhaustive"></a>Consumers MUST NOT infer that an unlisted interaction is impossible when `elicitations` is non-empty. A declaration describes a stable purpose, mode, and applicable form schema or known URL. Its message may be representative. Conditions such as `when` are descriptive, not executable predicates. Array order does not specify runtime order.
+
+A validator can detect contradictory statements in a description. It cannot certify that a deployed server honors an absence assertion.
 
 A Resource Template declaration applies to `resources/read` operations on concrete Resource URIs produced from that template. It does not describe elicitation during template discovery.
 
-An Elicitation Declaration describes stable server behavior, not the protocol-specific wire exchange. It does not assert that every request triggers the interaction or that every client can complete it. <a id="req-elicitation-not-capability"></a>Consumers MUST NOT treat an Elicitation Declaration by itself as an unconditional `clientRequirements.elicitation` requirement (see [Section 8.5](#85-primitive-client-capability-requirements)).
+An Elicitation Declaration describes stable server behavior, not the protocol-specific wire exchange. It does not assert that every request triggers the interaction or that every client can complete it. <a id="req-elicitation-not-capability"></a>Consumers MUST NOT treat an Elicitation Declaration by itself as an unconditional `clientRequirements.elicitation` requirement (see [Section 8.5](#85-primitive-client-capability-requirements)). The presence or absence of `clientRequirements` does not establish whether the server uses elicitation.
 
 ### 12.2 Elicitation Declaration Object
 

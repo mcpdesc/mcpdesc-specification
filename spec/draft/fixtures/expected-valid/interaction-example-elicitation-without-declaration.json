@@ -1,0 +1,69 @@
+{
+  "mcpdesc": "0.9.1",
+  "info": { "name": "elicitation-without-declaration", "version": "1.0.0" },
+  "protocolVersions": ["2025-11-25"],
+  "tools": [
+    {
+      "name": "unknown_interaction",
+      "inputSchema": { "type": "object", "additionalProperties": false },
+      "interactionExamples": {
+        "unknown": {
+          "input": {},
+          "steps": [
+            {
+              "type": "elicitation",
+              "request": {
+                "mode": "form",
+                "message": "Which option should we use?",
+                "requestedSchema": {
+                  "type": "object",
+                  "properties": { "option": { "type": "string" } },
+                  "required": ["option"]
+                }
+              },
+              "response": { "action": "accept", "content": { "option": "A" } }
+            }
+          ],
+          "result": { "content": [{ "type": "text", "text": "Completed." }] }
+        }
+      }
+    },
+    {
+      "name": "known_interaction",
+      "inputSchema": { "type": "object", "additionalProperties": false },
+      "elicitations": [
+        {
+          "name": "choose_option",
+          "mode": "form",
+          "message": "Which option should we use?",
+          "requestedSchema": {
+            "type": "object",
+            "properties": { "option": { "type": "string" } },
+            "required": ["option"]
+          }
+        }
+      ],
+      "interactionExamples": {
+        "unknown": {
+          "input": {},
+          "steps": [
+            {
+              "type": "elicitation",
+              "request": {
+                "mode": "form",
+                "message": "Which option should we use?",
+                "requestedSchema": {
+                  "type": "object",
+                  "properties": { "option": { "type": "string" } },
+                  "required": ["option"]
+                }
+              },
+              "response": { "action": "accept", "content": { "option": "A" } }
+            }
+          ],
+          "result": { "content": [{ "type": "text", "text": "Completed." }] }
+        }
+      }
+    }
+  ]
+}

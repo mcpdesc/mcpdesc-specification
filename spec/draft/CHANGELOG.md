@@ -25,6 +25,7 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+- Implement Proposal 0039: distinguish omitted, empty, and non-empty primitive `elicitations` declarations. Reject contradictory Tool interaction examples and preserve the distinction through protocol views and merge. The existing array schema shape is unchanged.
 - Track the baseline and ordered origins in the [source manifest](validation/rule-changes/manifest.yaml).
 - Record validation rule changes by proposal and check contributions against the PR base and the stable catalog ([0040](proposal-snapshots/0040-validation-rule-change-history.md)).
 

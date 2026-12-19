@@ -262,14 +262,16 @@ rules:
       A single-version projection validates the source, keeps the declarations
       whose effective scope includes the protocol version, removes their scopes, and
       keeps everything else unchanged: security forms, examples, client
-      requirements, tags, extensions, and the components still referenced.
+      requirements, tags, extensions, elicitation presence, and the components
+      still referenced. An empty elicitation assertion is preserved; filtering
+      all entries from a populated list omits the list.
     applicability:
       protocolVersions: independent
     owner: mcpdesc
     summary: >-
       An Effective Protocol View is a valid document for one protocol version that keeps
       the applicable declarations and preserves their content, security
-      semantics, and referenced components.
+      semantics, elicitation presence, and referenced components.
     surface: Effective Protocol View
     kind: mcpdesc-semantic
     requirement: must
@@ -277,6 +279,7 @@ rules:
       - reference: MCP Description 0.9.1, Section 4.12, and the view requirements of Sections 3 to 17
         locations:
           - sections/04-versioning.md#req-view-projection
+          - sections/04-versioning.md#req-view-projection-elicitations
           - sections/04-versioning.md#req-view-projection-transports
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/03-document-structure.md#req-security-empties-preserved
@@ -340,6 +343,9 @@ rules:
       - path: view-fixtures/view-empty-primitive-attributes.json
         pointer: /expected
         outcome: passes
+      - path: view-fixtures/view-elicitations-filtered-empty.json
+        pointer: /expected
+        outcome: passes
     notes: >-
       Checked by the cases in view-fixtures/, which scripts/test-view-fixtures.mjs
       recomputes with the reference operations of scripts/mcpdesc-views.mjs.
@@ -351,13 +357,15 @@ rules:
       A merge validates every input, preserves primitive-list presence, requires equivalent views for a shared
       protocol version and equal unscoped metadata, collapses equivalent declarations,
       keeps differing ones as disjoint variants, renames colliding components,
-      and fails rather than guess when inputs conflict.
+      preserves the difference between omitted and empty elicitation lists, and
+      fails rather than guess when inputs conflict.
     applicability:
       protocolVersions: independent
     owner: mcpdesc
     summary: >-
       A merge result is valid, preserves every input protocol-version view, and fails
-      on any conflict it cannot represent faithfully.
+      on any conflict it cannot represent faithfully, including elicitation-list
+      presence conflicts.
     surface: Effective Protocol View
     kind: mcpdesc-semantic
     requirement: must
@@ -367,6 +375,7 @@ rules:
           - sections/04-versioning.md#req-merge-inputs
           - sections/04-versioning.md#req-merge-algorithm
           - sections/04-versioning.md#req-merge-equivalence
+          - sections/04-versioning.md#req-merge-elicitations
           - sections/04-versioning.md#req-merge-security
           - sections/04-versioning.md#req-merge-collections
           - sections/04-versioning.md#req-merge-primitive-presence
@@ -425,6 +434,12 @@ rules:
       - path: view-fixtures/merge-tools-same-version-variants.json
         pointer: /expectedFailure
         outcome: error
+      - path: view-fixtures/merge-elicitations-same-version-conflict.json
+        pointer: /expectedFailure
+        outcome: error
+      - path: view-fixtures/merge-elicitations-disjoint-variants.json
+        pointer: /expected
+        outcome: passes
       - path: view-fixtures/merge-unscoped-conflict.json
         pointer: /expectedFailure
         outcome: error

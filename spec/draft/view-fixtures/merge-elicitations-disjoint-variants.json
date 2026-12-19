@@ -1,0 +1,9 @@
+{
+  "description": "Merge preserves an omitted and an empty elicitation declaration on disjoint protocol versions.",
+  "operation": "merge",
+  "inputs": [
+    "inputs/elicitations-omitted-2025-11-25.json",
+    "inputs/elicitations-empty-2026-07-28.json"
+  ],
+  "expected": "expected/elicitations-disjoint-variants-merged.json"
+}

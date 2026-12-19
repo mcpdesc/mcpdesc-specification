@@ -26,3 +26,11 @@ origins:
     file: 0037.yaml
     source: ../../proposal-snapshots/0037-empty-primitive-collection-attributes.md
     summary: Allow empty optional collections and clarify which attributes compare equal to omission.
+
+  - type: proposal
+    id: "0039"
+    title: Elicitation List Presence
+    introducedOn: "2026-12-19"
+    file: 0039.yaml
+    source: ../../proposal-snapshots/0039-elicitation-list-presence.md
+    summary: Distinguish omitted, empty, and populated elicitation declarations; validate Tool-example conflicts and preserve the state in views and merges.

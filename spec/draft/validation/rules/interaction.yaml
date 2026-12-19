@@ -1,11 +1,12 @@
 rules:
   - id: mcpdesc.tool.interaction.elicitation-consistency
-    title: "Match elicitation steps to their declaration"
+    title: "Keep elicitation steps consistent with declarations"
     description: >-
-      A Tool's elicitation step must agree with the named elicitation
-      declaration and its requested form. Accepted form content must satisfy
-      that schema, while declined or cancelled responses have different
-      content rules. Check the reference, request, and response together.
+      A Tool with an empty elicitations array cannot contain an elicitation
+      step in an interaction example. Otherwise, a step must agree with any
+      named declaration and its requested form. Accepted form content must
+      satisfy that schema, while declined or cancelled responses have different
+      content rules. Check the assertion, reference, request, and response.
     applicability:
       protocolVersions:
         "2024-11-05": applies
@@ -15,9 +16,9 @@ rules:
         "2026-07-28": applies
     owner: mcpdesc
     summary: >-
-      An elicitation step matches the Tool's named Elicitation Declaration, and
-      its response content is present exactly when an accepted form response
-      requires it and validates against the requested schema.
+      An empty declaration list does not conflict with an interaction step;
+      named steps resolve to a matching declaration, and accepted form
+      responses validate against their request schema.
     surface: Tool interaction example
     path: steps
     kind: mcpdesc-semantic
@@ -27,6 +28,8 @@ rules:
         locations:
           - sections/09-tools.md#req-interaction-elicitation-declaration
           - sections/09-tools.md#req-interaction-elicitation-response
+          - sections/09-tools.md#req-interaction-empty-elicitation
+          - sections/09-tools.md#req-interaction-empty-elicitation-diagnostic
     sources:
       - tier: 1
         reference: MCP 2025-06-18 to 2026-07-28 schema.ts, interface ElicitResult, content (present for accepted form responses)
@@ -42,6 +45,12 @@ rules:
         outcome: error
       - path: expected-valid/named-tool-interaction-examples.json
         pointer: /tools/0/interactionExamples
+        outcome: passes
+      - path: expected-invalid/interaction-example-elicitations-empty-conflict.json
+        pointer: /tools/0/interactionExamples/asks_for_assignee/steps/0
+        outcome: error
+      - path: expected-valid/interaction-example-elicitation-without-declaration.json
+        pointer: /tools/0/interactionExamples/unknown/steps/0
         outcome: passes
 
   - id: mcpdesc.tool.interaction.client-requirements-consistency

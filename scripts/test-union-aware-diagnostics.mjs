@@ -64,11 +64,14 @@ const validDocuments = fixturePaths(fixtureRoot)
 for (const file of [...fixturePaths(invalidRoot), ...validDocuments.map(({ file }) => file)]) {
   const relative = path.relative(root, file);
   const isResponseClosureNarrowing = relative.endsWith('/elicitation-response-unknown-member.json');
-  compareDocument(
-    decodeDocumentSource(fs.readFileSync(file, 'utf8'), documentFormatForPath(file), relative),
-    relative,
-    !isResponseClosureNarrowing
-  );
+  const document = decodeDocumentSource(fs.readFileSync(file, 'utf8'), documentFormatForPath(file), relative);
+  if (relative.endsWith('/interaction-example-elicitations-empty-conflict.json')) {
+    assert.equal(baselineValidate(document), false, `RC.2 rejects the empty elicitation array introduced by Proposal 0037: ${relative}`);
+    assert.equal(currentValidate(document), true, `the candidate schema accepts the Proposal 0037 array shape: ${relative}`);
+    comparisons += 1;
+  } else {
+    compareDocument(document, relative, !isResponseClosureNarrowing);
+  }
 }
 
 function mutateAt(document, segments, mutate) {

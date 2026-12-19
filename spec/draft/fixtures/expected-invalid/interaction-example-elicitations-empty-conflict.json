@@ -1,0 +1,43 @@
+{
+  "mcpdesc": "0.9.1",
+  "info": { "name": "elicitation-empty-conflict", "version": "1.0.0" },
+  "protocolVersions": ["2025-11-25"],
+  "tools": [
+    {
+      "name": "close_issue",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "issue": { "type": "string" } },
+        "required": ["issue"],
+        "additionalProperties": false
+      },
+      "elicitations": [],
+      "interactionExamples": {
+        "asks_for_assignee": {
+          "input": { "issue": "issue-142" },
+          "steps": [
+            {
+              "type": "elicitation",
+              "request": {
+                "mode": "form",
+                "message": "Who should own this issue?",
+                "requestedSchema": {
+                  "type": "object",
+                  "properties": { "assignee": { "type": "string" } },
+                  "required": ["assignee"]
+                }
+              },
+              "response": {
+                "action": "accept",
+                "content": { "assignee": "sam" }
+              }
+            }
+          ],
+          "result": {
+            "content": [{ "type": "text", "text": "Updated issue owner." }]
+          }
+        }
+      }
+    }
+  ]
+}

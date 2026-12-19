@@ -24,7 +24,8 @@ assert.throws(() => checkTransitions(old, split, changes), /Unknown successor/);
 changes.get('a').replacedBy = ['a'];
 assert.throws(() => checkTransitions(old, split, changes), /cycle/);
 assert.throws(() => entries([['0037.yaml', {...group, events: [event, event]}]]), /Duplicate event/);
-assert.throws(() => entries([['0038.yaml', group]]), /0037.yaml/);
+assert.throws(() => entries([['0038.yaml', group]]), error =>
+  error.code === 'ERR_ASSERTION' && error.actual === '0038.yaml' && error.expected === '0037.yaml');
 assert.throws(() => checkCoverage(old, old, new Map([['0037:b', {...event, rule:'b'}]]), existing), /Removed event/);
 checkCoverage(now, old, new Map(), existing, new Set(['a']));
 const origin = { type: 'proposal', id: '0037', title: 'Test', summary: 'Test',

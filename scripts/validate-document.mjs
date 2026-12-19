@@ -518,6 +518,7 @@ const ruleForCode = new Map([
   ['elicitation-form-default-outside-enum', 'mcpdesc.elicitation.form-schema.consistency'],
   ['elicitation-form-invalid-range', 'mcpdesc.elicitation.form-schema.consistency'],
   ['unknown-elicitation-declaration', 'mcpdesc.tool.interaction.elicitation-consistency'],
+  ['interaction-example-elicitation-empty-conflict', 'mcpdesc.tool.interaction.elicitation-consistency'],
   ['interaction-example-elicitation-declaration-mismatch', 'mcpdesc.tool.interaction.elicitation-consistency'],
   ['interaction-example-elicitation-response-mismatch', 'mcpdesc.tool.interaction.elicitation-consistency'],
   ['interaction-example-elicitation-content-schema-mismatch', 'mcpdesc.tool.interaction.elicitation-consistency'],
@@ -739,6 +740,14 @@ function validateToolInteractionExamples(document) {
             : undefined;
 
           evaluated('mcpdesc.tool.interaction.elicitation-consistency', stepPath);
+          if (Array.isArray(tool.elicitations) && tool.elicitations.length === 0) {
+            diagnostics.push(semanticDiagnostic(
+              'interaction-example-elicitation-empty-conflict',
+              'error',
+              `${stepLocation} contains an elicitation step, but tools[${toolIndex}].elicitations is empty`,
+              [...stepPath]
+            ));
+          }
           for (const version of scope) {
             evaluated('mcp.elicitation.protocol-version', [...stepPath, 'type'], version);
             if (protocolOrder.get(version) < protocolOrder.get('2025-06-18')) {

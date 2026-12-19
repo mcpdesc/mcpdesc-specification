@@ -93,9 +93,7 @@ for (const [label, document] of [
   assertStructurallyConforming(document);
   assert.equal(semanticValidateDocument(document).some((diagnostic) => diagnostic.severity === 'error'), false, `${label} must be permitted to be empty`);
 
-  // 0037 applies to declaration attributes. Elicitations have a separate proposal.
   const [kind, field] = label.split('.');
-  if (field === 'elicitations') continue;
   const collection = kind + 's';
   const omitted = structuredClone(document);
   delete omitted[collection][0][field];
@@ -103,6 +101,41 @@ for (const [label, document] of [
   const view = projectProtocolView(document, version);
   assert.deepEqual(view[collection][0][field], document[collection][0][field], label);
   assert.equal(Object.hasOwn(projectProtocolView(omitted, version)[collection][0], field), false, label);
+
+  if (field === 'elicitations') {
+    const populated = structuredClone(document);
+    populated[collection][0].elicitations = [{
+      name: 'choose_option',
+      mode: 'form',
+      message: 'Which option should we use?',
+      requestedSchema: {
+        type: 'object',
+        properties: { option: { type: 'string' } },
+        required: ['option']
+      }
+    }];
+    const states = [omitted, document, populated];
+    for (let left = 0; left < states.length; left += 1) {
+      for (let right = left + 1; right < states.length; right += 1) {
+        assert.equal(semanticallyEquivalent(states[left], states[right]), false, label);
+        assert.throws(() => mergeProtocolDescriptions([states[left], states[right]]), /Conflicting Effective Protocol Views/);
+        const earlier = { ...structuredClone(states[left]), protocolVersions: ['2025-11-25'] };
+        const later = { ...structuredClone(states[right]), protocolVersions: ['2026-07-28'] };
+        for (const inputs of [[earlier, later], [later, earlier]]) {
+          const combined = mergeProtocolDescriptions(inputs);
+          assert.equal(combined[collection].length, 2, label);
+          for (const input of inputs) {
+            assert.ok(semanticallyEquivalent(
+              projectProtocolView(combined, input.protocolVersions[0]),
+              input
+            ), label);
+          }
+        }
+      }
+    }
+    continue;
+  }
+
   assert.ok(semanticallyEquivalent(document, omitted), label);
   for (const inputs of [[document, omitted], [omitted, document]]) {
     const merged = mergeProtocolDescriptions(inputs);

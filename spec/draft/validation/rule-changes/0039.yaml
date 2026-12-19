@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../rule-changes.schema.json
+proposal: "0039"
+events:
+  - rule: mcpdesc.tool.interaction.elicitation-consistency
+    lifecycle: modified
+    changes:
+      - behavior
+      - reference
+      - evidence
+    summary: Reject an elicitation interaction step when the Tool asserts that no elicitation occurs, including unnamed steps.
+    requirements:
+      - req-interaction-empty-elicitation
+      - req-interaction-empty-elicitation-diagnostic
+    diagnostic: interaction-example-elicitation-empty-conflict is an error located at the contradictory step.
+    compatibility: Candidate documents with an empty Tool elicitations array and an elicitation interaction example are no longer valid.
+
+  - rule: mcpdesc.view.projection
+    lifecycle: modified
+    changes:
+      - reference
+      - evidence
+    summary: Preserve explicit empty elicitation assertions and omit populated lists when protocol filtering removes every declaration.
+    requirements:
+      - req-view-projection-elicitations
+
+  - rule: mcpdesc.view.merge
+    lifecycle: modified
+    changes:
+      - behavior
+      - reference
+      - evidence
+    summary: Keep omitted, empty, and populated elicitation states distinct; conflict on incompatible same-version views and preserve disjoint variants.
+    requirements:
+      - req-merge-elicitations
+    compatibility: Previously equivalent same-version views that differ only by omitted versus empty elicitations now conflict.
