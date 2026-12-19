@@ -226,6 +226,18 @@ lists allowed labels. Keep diagnostic impact separate from compatibility.
 Run `npm run rules:changes` to check all contributions against the stable
 catalog. Run `npm run rules:changes -- <base-commit-sha>` against the PR
 target on the merged tree. CI checks the merge commit against its base.
-The PR check catches a changed record with no new or revised event.
+Each changed record needs a new or revised event in the PR. For existing
+rules, only those events count toward the required labels for that rule.
+
+| Changed field | Required label |
+|---|---|
+| `title`, `summary`, `description` | `editorial` |
+| `specification`, `sources` | `reference` |
+| `fixtures` | `evidence` |
+
+The stable comparison uses all contributions. It also checks that removing
+a positive `minItems` or `minProperties` at a retained schema location
+has a corresponding `schema` pointer in the history.
+
 Reviewers verify attribution, reversions and indirect behavior manually.
 Use `npm test` before release. Older tags need no generated history.

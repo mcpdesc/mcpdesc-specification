@@ -42,11 +42,11 @@ citations. An event can carry several labels. A change to prose, citations
 or evidence alone still merits an event. Formatting-only differences in
 YAML that leave the parsed record identical belong to Git history.
 
-This vocabulary covers the observed cases. A future restriction, merger,
+This vocabulary covers the observed cases. A future merger,
 new retirement pattern or a rule introduced and modified within one release
 needs additional test cases before generalizing the prototype.
 
-## Three decisions illustrated by the draft
+## Four decisions illustrated by the draft
 
 - [Document schema](preview.md#mcpdescdocumentschema). 0038 removes four
   root minima. The record was edited under 0037. A registry diff cannot
@@ -57,6 +57,12 @@ needs additional test cases before generalizing the prototype.
 - [Native projection](preview.md#mcpdescprojectionnative-schema). A wording
   revision and new evidence deserve history entries even when the outcome
   is unchanged. The site could filter those entries from a behavior-only view.
+- [Elicitation consistency](preview.md#mcpdesctoolinteractionelicitation-consistency).
+  A Tool with `elicitations: []` and an elicitation step failed schema
+  validation in 0.9.0. The draft after 0037 allowed this combination.
+  Proposal 0039 rejects the contradictory step, even without a name.
+  The restriction applies to the earlier draft. No valid 0.9.0 document
+  becomes invalid because of this check.
 
 ## What the reviewer should verify
 
@@ -73,13 +79,12 @@ The preview derives changed top-level fields and fixture citation counts
 per rule across the two endpoints. A changed citation counts as one removal
 and one addition. The script checks IDs, event uniqueness, lifecycle, split
 links, anchor existence, changed record coverage, selected labels and the
-18 schema minima in scope. It reads the working draft. The source manifest supplies origin details and ordering.
+22 schema minima in scope. It reads the working draft. The source manifest supplies origin details and ordering.
 
 Check the summary and proposal attribution against the commits and normative
 text. An unchanged record can still have a behavior change. Human review
-must detect it. The four elicitation minima and related wording are deferred
-to their separate review, including the mixed Tool record. This preview
-therefore covers all changed IDs but does not claim every field change has
-a final attribution. Changes to unchecked requirements are tracked in the
+must detect it. Review each contribution against the draft it changed.
+Compare the stable and candidate outcomes separately to assess compatibility.
+Changes to unchecked requirements are tracked in the
 [audit](../validation-0.9.1.md#reading-uncheckedrequirements) separately from
 rule events.

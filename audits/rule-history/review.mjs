@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 
 const read = p => readFileSync(p, 'utf8');
 import { candidateSpecification } from '../../scripts/candidate-specification.mjs';
-import { checkManifest } from '../../scripts/rule-changes.mjs';
+import { checkCoverage, checkManifest, checkMinima, entries } from '../../scripts/rule-changes.mjs';
 import { posix } from 'node:path';
 const candidate = candidateSpecification();
 const folder = candidate.specificationRoot + '/validation/rule-changes/';
@@ -59,33 +59,10 @@ for (const group of data.groups) {
     }
   }
 }
-for (const id of old.keys()) assert.ok(now.has(id), `Missing retirement record: ${id}`);
-for (const [id, r] of now) {
-  if (!same(old.get(id), r)) assert.ok(history.has(id), `Missing event: ${id}`);
-}
-function checkMinima(node, pointer = '#') {
-  if (!node || typeof node !== 'object') return;
-  for (const [key, child] of Object.entries(node)) {
-    if (['minItems','minProperties'].includes(key) && child === 1) {
-      const current = pointer.split('/').slice(1).reduce((obj,k) => obj?.[k], after);
-      if (current?.[key] === undefined && !pointer.endsWith('/properties/elicitations'))
-        assert.ok(pointers.has(pointer), pointer);
-    }
-    checkMinima(child, pointer + '/' + key);
-  }
-}
-checkMinima(before);
-for (const [id, entries] of history) {
-  const prior = old.get(id), current = now.get(id);
-  const tags = new Set(entries.flatMap(e => e.changes));
-  if (predecessor.has(id)) assert.ok(tags.has('split'), id);
-  if (!prior) continue;
-  for (const [field, tag] of Object.entries({
-    summary: 'editorial', description: 'editorial', fixtures: 'evidence', specification: 'reference'
-  })) {
-    if (!same(prior[field], current[field])) assert.ok(tags.has(tag), id + ' missing ' + tag);
-  }
-}
+const allEvents = entries(files);
+checkCoverage(old, now, allEvents);
+checkMinima(before, after, allEvents);
+for (const id of predecessor.keys()) assert.ok(history.get(id)?.some(e => e.changes.includes('split')), id);
 const code = str => '`' + str + '`';
 const labels = { introduced: 'New', retired: 'Retired', modified: 'Updated' };
 const version = data.target + ' ' + data.stage;
@@ -105,7 +82,8 @@ function requirement(anchor) {
 }
 const lines = ['# Validation rule changelog', '', '## ' + version, '',
   `Compared with ${data.baseline} · ${history.size} rules · ${events.length} events`, '',
-  '[Model](README.md) · [Source events](../../' + folder + 'manifest.yaml) · Elicitations excluded.', '',
+  '[Model](README.md) · [Source events](../../' + folder + 'manifest.yaml)', '',
+  'Change types describe each contribution. Compare the stable and draft catalogs for the cumulative effect. A restriction may apply only to an earlier draft.', '',
   '### Origins', '', '| Introduced | Origin | Impact | Events |', '|---|---|---|---|'];
 for (const item of [...manifest.origins].reverse()) {
   lines.push(`| ${item.introducedOn} | ${origin({origin:item.id}, true)} | ${item.summary} | ${files.get(item.file).events.length} |`);

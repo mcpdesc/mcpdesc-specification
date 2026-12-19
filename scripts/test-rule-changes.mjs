@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { checkManifest, checkCoverage, checkHistory, checkTransitions, entries, validGroup } from './rule-changes.mjs';
+import { checkMinima, checkManifest, checkCoverage, checkHistory, checkTransitions, entries, validGroup } from './rule-changes.mjs';
 
 const event = { rule: 'a', lifecycle: 'modified', changes: ['reference'], summary: 'Update citation.' };
 const group = { proposal: '0037', events: [event] };
@@ -12,6 +12,27 @@ const existing = new Map([['0037:a', event]]);
 assert.throws(() => checkCoverage(old, now, existing, existing), /Missing new/);
 checkCoverage(old, now, new Map([...existing, ['0038:a', event]]), existing);
 checkCoverage(old, now, new Map([['0037:a', {...event, summary: 'Correct anchor.'}]]), existing);
+// A previous proposal already mentions this rule and the right label.
+// It cannot justify a different proposal's unclassified change.
+for (const [field, label] of Object.entries({
+  title: 'editorial', summary: 'editorial', description: 'editorial',
+  specification: 'reference', sources: 'reference', fixtures: 'evidence'
+})) {
+  const prior = new Map([['0037:a', { ...event, changes: [label] }]]);
+  const next = new Map([['a', { specification: 'old', [field]: 'revised' }]]);
+  const contribution = new Map([...prior, ['0039:a', { ...event, changes: ['behavior'] }]]);
+  assert.throws(() => checkCoverage(old, next, contribution, prior), new RegExp(field + ' requires "' + label));
+  contribution.get('0039:a').changes.push(label);
+  checkCoverage(old, next, contribution, prior);
+  checkCoverage(old, next, prior); // Full release comparison uses all origins.
+}
+const schemaBefore = { properties: { elicitations: { minItems: 1 }, examples: { minProperties: 1 } } };
+const schemaAfter = { properties: { elicitations: {}, examples: {} } };
+const arrayEvent = { schema: ['#/properties/elicitations'] };
+assert.throws(() => checkMinima(schemaBefore, schemaAfter, []), /minItems.*elicitations/);
+assert.throws(() => checkMinima(schemaBefore, schemaAfter, [arrayEvent]), /minProperties.*examples/);
+checkMinima(schemaBefore, schemaAfter, [arrayEvent, { schema: ['#/properties/examples'] }]);
+
 const split = new Map([['a',{status:'retired'}], ['b',{}], ['c',{}]]);
 const changes = new Map([
   ['a',{rule:'a', lifecycle:'retired', replacedBy:['b','c']}],

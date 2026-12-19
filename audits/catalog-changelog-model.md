@@ -1,13 +1,13 @@
 # Validation catalog changelog model
 
 The [0.9.1 changelog preview](rule-history/preview.md) applies the model to
-proposals 0037 and 0038. The [event model](rule-history/README.md) defines
+proposals 0037, 0038 and 0039. The [event model](rule-history/README.md) defines
 the review data. Publication and website integration remain separate work.
 
 ## Reading the changelog
 
 Start with the target version, baseline and scope. Count distinct rules and
-events separately. In this draft 17 updated rules account for 21 updates.
+events separately. In this draft 18 updated rules account for 27 updates.
 
 | Section | Lifecycle | Meaning |
 |---|---|---|

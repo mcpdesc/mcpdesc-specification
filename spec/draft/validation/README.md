@@ -158,6 +158,11 @@ Read these files from the same tag as the catalog. See the
 [contributor guide](../../../scripts/README.md#rule-history) for checks.
 Older snapshots may have no history. Document validation does not depend on it.
 
+Read `changes` in the context of each contribution. When a proposal changes
+an earlier draft decision, use `compatibility` to identify the affected draft
+and explain the outcome for the stable version. A `restriction` relative to
+an earlier draft does not by itself imply a breaking change for stable users.
+
 ## Status and scope
 
 The normative requirements are those of the specification sections. The rule

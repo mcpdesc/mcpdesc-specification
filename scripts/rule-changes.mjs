@@ -67,6 +67,16 @@ export function entries(groups) {
   }
   return result;
 }
+// These labels describe observable edits, independently of their semantic impact.
+const fieldLabels = {
+  title: 'editorial',
+  description: 'editorial',
+  summary: 'editorial',
+  specification: 'reference',
+  sources: 'reference',
+  fixtures: 'evidence'
+};
+
 export function checkCoverage(previous, current, events, existing = new Map(), withdrawn = new Set()) {
   for (const id of previous.keys()) assert.ok(current.has(id) || withdrawn.has(id), 'Missing retirement record ' + id);
   for (const [key, event] of existing) {
@@ -75,11 +85,48 @@ export function checkCoverage(previous, current, events, existing = new Map(), w
         'Removed event without a corresponding rule change: ' + key);
     }
   }
-  const updated = new Set([...events].filter(([key,e]) => !same(existing.get(key), e)).map(([,e]) => e.rule));
+  const updated = new Map();
+  for (const [key, event] of events) {
+    if (same(existing.get(key), event)) continue;
+    const labels = updated.get(event.rule) ?? new Set();
+    for (const label of event.changes) labels.add(label);
+    updated.set(event.rule, labels);
+  }
   for (const [id, record] of current) {
-    if (!withdrawn.has(id) && !same(previous.get(id), record)) assert.ok(updated.has(id), 'Missing new or revised event for ' + id);
+    const prior = previous.get(id);
+    if (withdrawn.has(id) || same(prior, record)) continue;
+    const labels = updated.get(id);
+    assert.ok(labels, 'Missing new or revised event for ' + id);
+    if (!prior) continue;
+    for (const [field, label] of Object.entries(fieldLabels)) {
+      if (!same(prior[field], record[field])) {
+        assert.ok(labels.has(label), `${id}: changed ${field} requires "${label}" on a new or revised event`);
+      }
+    }
   }
 }
+
+// Compare existing schema locations only. A removed property or a new type
+// needs semantic review, not an inferred relaxation of its former minimum.
+export function checkMinima(before, after, events) {
+  const cited = new Set([...events.values()].flatMap(event => event.schema ?? []).map(decodeURIComponent));
+  function visit(left, right, path) {
+    if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return;
+    for (const key of ['minItems', 'minProperties']) {
+      if (left[key] > 0 && !Object.hasOwn(right, key)) {
+        assert.ok(cited.has(path), `Missing schema history for removed ${key} at ${path}`);
+      }
+    }
+    for (const key of Object.keys(left)) {
+      if (Object.hasOwn(right, key)) {
+        const token = key.replaceAll('~', '~0').replaceAll('/', '~1');
+        visit(left[key], right[key], path + '/' + token);
+      }
+    }
+  }
+  visit(before, after, '#');
+}
+
 export function checkTransitions(previous, current, events) {
   const replacements = new Map();
   for (const [key, event] of events) {
@@ -125,6 +172,7 @@ export function checkHistory(base) {
     }
   }
   checkCoverage(previous, current, events);
+  checkMinima(schemas[0], schemas[1], events);
   checkTransitions(previous, current, events);
   if (base) {
     assert.match(base, /^[a-f0-9]{7,40}$/);
