@@ -1,7 +1,7 @@
 # Proposals in MCP Description 0.9.1
 
-The following review-stage proposals are implemented in this draft; inclusion
-does not imply acceptance:
+The following proposals are implemented in this draft. Their snapshots
+record the proposal status at capture. Inclusion does not imply acceptance.
 
 - [0037 — Empty primitive collection attributes](proposal-snapshots/0037-empty-primitive-collection-attributes.md)
 - [0038 — Primitive list presence](proposal-snapshots/0038-primitive-list-presence.md)
@@ -10,7 +10,7 @@ does not imply acceptance:
 
 Release Candidate 1 includes review-stage follow-up changes to the collection
 handling in 0037: Info icons, stdio arguments, and the acceptance of MCP-native
-empty icon and sampling arrays. The current copied 0037 snapshot records this
+empty icon and sampling arrays. The current 0037 snapshot records this
 expanded scope, including its pending review-period decision. Its linked proposal
 PR remains the review venue; inclusion here does not imply acceptance.
 

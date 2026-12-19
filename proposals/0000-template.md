@@ -4,7 +4,12 @@
 - Author(s): <names or GitHub handles>
 - Created: <YYYY-MM-DD>
 - Target version: <version>
-- Related issues: <links>
+- Related issues: <public GitHub issue URL(s)>
+- Review PR: <full URL of this proposal's pull request>
+- AI assistance disclosure: <tool and extent, or None>
+
+<!-- Fill in Review PR after opening the proposal PR, before taking a snapshot.
+Use the same header in the snapshot. Record the review period for Review. -->
 
 ## Summary
 

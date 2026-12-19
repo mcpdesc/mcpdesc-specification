@@ -5,6 +5,7 @@
 - Created: 2026-12-18
 - Target version: To be determined
 - Related issues: [#124](https://github.com/mcpdesc/mcpdesc-specification/issues/124)
+- Review PR: https://github.com/mcpdesc/mcpdesc-specification/pull/131
 - Related proposals: [0037](https://github.com/mcpdesc/mcpdesc-specification/pull/125), [0038](https://github.com/mcpdesc/mcpdesc-specification/pull/127)
 - AI assistance disclosure: OpenAI Codex assisted with design analysis, drafting, example validation and PR preparation. The human contributor remains responsible for review and decisions.
 

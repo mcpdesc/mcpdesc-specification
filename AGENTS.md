@@ -64,6 +64,10 @@ Use RFC 2119/8174 key words only for genuine normative requirements and keep cap
 - Release by freezing `spec/draft/` into `spec/<version>/`, tagging the version, and updating the stable schema pointers. Initialize the next `spec/draft/` only when development of the next version explicitly begins.
 - When initializing a draft from a released version, start `spec/draft/PROPOSALS.md` empty and omit inherited `proposal-snapshots/`; retain links to the released manifest and redirect historical references to durable proposal records.
 - Link each normative pull request to an issue and, when applicable, a proposal.
+- Use `proposals/0000-template.md`. After opening the proposal PR, fill in
+  `Review PR`. Check the snapshot header against the issue and proposal PR,
+  including status. Review design fidelity under `GOVERNANCE.md`. Raise
+  substantive differences in the proposal discussion before updating the snapshot.
 - Keep `spec/draft/PROPOSALS.md` as a concise list of proposal snapshots included in the specification version. Inclusion means implemented in that version; use Git history as the source of truth for changes.
 - Keep changes focused; separate research/proposals from normative implementation when practical.
 - Prefer primary MCP specification sources for protocol claims.

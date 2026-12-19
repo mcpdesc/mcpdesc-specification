@@ -134,6 +134,11 @@ Link to the baseline's manifest for its proposal history and redirect inherited
 references to durable records in `proposals/`. Capture and list snapshots only
 as proposals are implemented in the new version. Preserve released artifacts.
 
+For active draft snapshots, `npm run validate` checks the header for a
+public issue link (`Related issue` or `Related issues`) and one `Review PR`
+with the full, plain proposal PR URL. Reviewers verify the destinations,
+status and design against the [proposal workflow](../GOVERNANCE.md#draft-snapshots-and-review-stage-proposals).
+
 ## Draft snapshot publication
 
 Public draft snapshots use annotated tags named `v<version>-draft.<iteration>`, such as `v0.8.0-draft.1`. They identify an immutable review and interoperability baseline but do not create a new `mcpdesc` conformance version or a stable release.

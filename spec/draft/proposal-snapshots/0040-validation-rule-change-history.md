@@ -5,6 +5,7 @@
 - Created: 2026-12-18
 - Target version: Future / undecided (0.9.1 is the proposed first comparison)
 - Related issues: [#132](https://github.com/mcpdesc/mcpdesc-specification/issues/132)
+- Review PR: https://github.com/mcpdesc/mcpdesc-specification/pull/133
 
 ## Summary
 

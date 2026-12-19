@@ -1,5 +1,7 @@
 # MCP Description Specification governance
 
+Last updated: 2026-12-19
+
 This repository is governed as part of the independent `{mcpdesc}` open source project. The [organization-level governance](https://github.com/mcpdesc/.github/blob/main/GOVERNANCE.md) remains applicable; this document defines the specification-specific process.
 
 ## Scope
@@ -93,13 +95,21 @@ Implementing a review-stage proposal in the active draft enables community imple
 For each proposal implemented in the active draft:
 
 1. the corresponding public issue and proposal pull request MUST be identified;
-2. `spec/draft/PROPOSALS.md` MUST list every proposal snapshot included in that specification version and link to the copied proposal under `proposal-snapshots/`;
-3. snapshot files MUST preserve the proposal text; Git history records their inclusion and any later change;
-4. the proposal itself MUST identify its public issue and review pull request when applicable;
+2. `spec/draft/PROPOSALS.md` MUST list every proposal snapshot included in that specification version and link to the snapshot under `proposal-snapshots/`;
+3. snapshots MUST preserve the intent, scope, compatibility commitments and unresolved decisions of the proposal. Editorial changes are allowed;
+4. the proposal and its snapshot MUST identify the public issue and the proposal PR in their headers using the [proposal template](proposals/0000-template.md);
 5. when an active draft is published as a prerelease, it MUST NOT be represented as a stable release or a claim of community consensus; and
 6. proposal acceptance MUST still follow the normal review period, resolution of substantive feedback, and an explicit maintainer decision. Inclusion in an unpublished draft is not evidence that acceptance is predetermined.
 
-Proposal snapshots are copies of design records, not independently editable proposal documents. Their presence in a versioned snapshot identifies them as implemented in that version. Git history records when the copies were included or changed, and a published tag preserves the exact specification tree.
+Fill in `Review PR` once the proposal PR exists, before including its snapshot.
+Use the proposal PR even while its status is `Draft`. Link the implementation
+PR back to that discussion. Record the proposal status at capture.
+
+Reviewers compare the implementation and snapshot with the design in the
+proposal PR. Wording and examples may differ if they preserve the same
+behavior. Discuss substantive differences in the issue and proposal PR,
+revise the design there and refresh the snapshot. Git records revisions.
+A published tag preserves the exact specification tree.
 
 If an included proposal is later rejected or withdrawn, its normative implementation MUST be removed from the active draft. The proposal decision and rationale MUST be recorded in its issue and pull request. Published tags remain immutable historical records of their specification trees.
 
