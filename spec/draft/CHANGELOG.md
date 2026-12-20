@@ -25,7 +25,15 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
-- Clarify merge and serialization of empty elicitation lists. Trace the four array constraints to 0039 and document both diagnostics for a conflicting named step.
+## Release Candidate 2 — 2026-12-20 (`v0.9.1-rc.2`)
+
+Prepared from `v0.9.1-rc.1` for interoperability and release review. This
+candidate is not a stable release and does not imply acceptance of the
+included proposals. The [migration guide](guides/migration-0.9-to-0.9.1.md)
+and [catalog migration notes](validation/catalog-changes-0.9.1.md) describe
+the compatibility impact for consumers.
+
+- Clarify merge and serialization of empty elicitation lists. Trace the four array constraints to 0037 and document both diagnostics for a conflicting named step.
 
 - Implement Proposal 0039: distinguish omitted, empty, and non-empty primitive `elicitations` declarations. Reject contradictory Tool interaction examples and preserve the distinction through protocol views and merge. The existing array schema shape is unchanged.
 - Track the baseline and ordered origins in the [source manifest](validation/rule-changes/manifest.yaml).

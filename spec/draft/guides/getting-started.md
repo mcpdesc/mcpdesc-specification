@@ -19,7 +19,7 @@ MCP Description supports JSON and restricted YAML as equal serializations of one
 The YAML examples in this guide use the normalized presentation profile in [Section 15.9](../sections/15-serialization.md#159-normalized-yaml-presentation); other conforming YAML presentations remain accepted.
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json
 mcpdesc: 0.9.1
 info:
   name: chess-rating-server
@@ -268,7 +268,7 @@ Tool `interactionExamples` are for the case where one Tool invocation needs more
 
 ## Step 6: Validate
 
-Structural validation checks the document shape. Use any JSON Schema Draft 2020-12 implementation with the published [MCP Description 0.9.1 schema](https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json). The `$schema` identifier in this example selects that exact schema resource.
+Structural validation checks the document shape. Use any JSON Schema Draft 2020-12 implementation with the published [MCP Description 0.9.1 schema](https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json). The `$schema` identifier in this example selects that exact schema resource.
 
 Complete conformance also requires semantic validation of protocol scopes, transport coverage, security, tag and component references, protocol-version-specific fields, and Tool-example compatibility with resolved embedded schemas. The `@mcpdesc/validator` library provides structural and semantic validation for applications. For command-line use, `mcpcontract validate` validates a document and selects its declared MCP Description version:
 

@@ -1,26 +1,26 @@
 ---
 title: MCP Description Specification
 version: 0.9.1
-status: Release candidate 1
-release-candidate-iteration: 1
-snapshot-tag: v0.9.1-rc.1
+status: Release candidate 2
+release-candidate-iteration: 2
+snapshot-tag: v0.9.1-rc.2
 released: false
 baseline: 0.9.0
-baseline-snapshot: v0.9.1-draft.1
-date: 2026-12-13
+baseline-snapshot: v0.9.1-rc.1
+date: 2026-12-20
 ---
 
 # MCP Description Specification
 
-**Version**: 0.9.1 (release candidate 1; `v0.9.1-rc.1`)
+**Version**: 0.9.1 (release candidate 2; `v0.9.1-rc.2`)
 
-**Status**: Release candidate 1 — not released
+**Status**: Release candidate 2 — not released
 
 **Baseline**: v0.9.0
 
-**Snapshot baseline**: `v0.9.1-draft.1`
+**Snapshot baseline**: `v0.9.1-rc.1`
 
-**Date**: 2026-12-13
+**Date**: 2026-12-20
 
 ## Abstract
 
@@ -32,11 +32,11 @@ It enables offline discovery and documentation generation. It also supports desc
 
 ## Status of This Document
 
-This document is Release Candidate 1 of MCP Description 0.9.1, prepared for the prospective tag `v0.9.1-rc.1` from `v0.9.1-draft.1` with additional review-stage changes. It is not yet tagged or published and may change before release. MCP Description 0.9.0 remains the current stable release.
+This document is Release Candidate 2 of MCP Description 0.9.1, prepared for the tag `v0.9.1-rc.2` from `v0.9.1-rc.1` with additional review-stage changes. It is a prerelease, not a stable release. MCP Description 0.9.0 remains the current stable release.
 
 The draft starts from 0.9.0 and aims to preserve validity of 0.9.0 documents when their version and, if present, schema identity are updated. More precise semantics may change the interpretation of some documents; compatibility must be assessed as changes are implemented. Unchanged 0.9.0 documents continue to use the 0.9.0 schema.
 
-Proposals implemented in this draft are listed in [`PROPOSALS.md`](PROPOSALS.md); the baseline's proposals are recorded in [`../0.9.0/PROPOSALS.md`](../0.9.0/PROPOSALS.md). The review-stage [primitive list presence proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/127) and [primitive collection attributes proposal](https://github.com/mcpdesc/mcpdesc-specification/pull/125) are implemented in this draft but are not yet accepted.
+Proposals implemented in this draft are listed in [`PROPOSALS.md`](PROPOSALS.md); the baseline's proposals are recorded in [`../0.9.0/PROPOSALS.md`](../0.9.0/PROPOSALS.md). Proposals 0037 and 0038 are in review; 0039 and 0040 are drafts. Their inclusion does not imply acceptance.
 
 ## 1. Introduction
 
@@ -289,7 +289,7 @@ A minimal valid MCP Description document:
 
 ```json
 {
-  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json",
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json",
   "mcpdesc": "0.9.1",
   "info": {
     "name": "chess-rating-server",
@@ -324,7 +324,7 @@ The specification uses [Semantic Versioning](https://semver.org/) for its versio
 The root `$schema` property, when present, identifies a JSON Schema resource for structurally validating the document's data model. It does not replace the `mcpdesc` format discriminator.
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json
 mcpdesc: 0.9.1
 ```
 
@@ -2005,10 +2005,10 @@ Even when omission and an empty collection have the same meaning, their serializ
 
 <a id="req-serialization-schema-property"></a>MCP Description documents SHOULD include a `$schema` property that references the appropriate JSON Schema, for editor validation and tooling support. `$schema` has the same meaning in JSON and YAML. The referenced schema remains a JSON Schema when the document is serialized as YAML.
 
-For this release candidate, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
+For this release candidate, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json
 mcpdesc: 0.9.1
 ```
 
@@ -2601,7 +2601,7 @@ See [examples/full-featured.yaml](examples/full-featured.yaml) for a complete MC
 
 ## Appendix C: JSON Schema
 
-The intended schema resource for this unpublished release candidate is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`. This repository contains the working JSON Schema at [../../schemas/mcp-description/0.9.1.json](../../schemas/mcp-description/0.9.1.json).
+The intended schema resource for this unpublished release candidate is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json`. This repository contains the working JSON Schema at [../../schemas/mcp-description/0.9.1.json](../../schemas/mcp-description/0.9.1.json).
 
 Frozen copies of earlier schemas may also be available from archival URLs, such as the legacy Draft 3 short URI `https://mcpdesc.org/schema/0.8.0.json` and the stable 0.7.0 mirror `https://mcpdesc.org/schema/mcp-description/0.7.0.json`. These URLs are only retrieval locations. They do not change the `$id` values embedded in the frozen schemas they mirror.
 
