@@ -1,0 +1,8 @@
+{
+  "mcpdesc": "0.9.1",
+  "info": { "name": "prompt-elicitations-not-array", "version": "1.0.0" },
+  "protocolVersions": ["2025-11-25"],
+  "prompts": [
+    { "name": "review", "elicitations": false }
+  ]
+}

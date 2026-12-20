@@ -78,3 +78,9 @@ rules:
       - path: expected-valid/empty-primitive-attributes.json
         pointer: "/prompts/0/arguments"
         outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/prompts/0/elicitations"
+        outcome: passes
+      - path: expected-invalid/prompt-elicitations-not-array.json
+        pointer: "/prompts/0/elicitations"
+        outcome: error

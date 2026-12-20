@@ -96,7 +96,7 @@ events:
       - editorial
       - reference
       - evidence
-    summary: Allow empty Prompt tags, arguments, and elicitations.
+    summary: Allow empty Prompt tags, arguments, and elicitations. Check that elicitations remains an array.
     schema:
       - "#/$defs/prompt/properties/tags"
       - "#/$defs/prompt/properties/arguments"

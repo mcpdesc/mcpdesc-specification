@@ -426,7 +426,7 @@ Fixture citations · +2 / −0
 
 > **Updated** · [0037 — Empty Primitive Collection Attributes](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md)
 >
-> **Allow empty Prompt tags, arguments, and elicitations.**
+> **Allow empty Prompt tags, arguments, and elicitations. Check that elicitations remains an array.**
 >
 > | Schema location | 0.9.0 | 0.9.1 draft |
 > |---|---|---|
@@ -442,7 +442,7 @@ Fixture citations · +2 / −0
 
 **Catalog record changes** · `description`, `specification`, `fixtures`
 
-Fixture citations · +2 / −1
+Fixture citations · +4 / −1
 
 #### 0.9.0
 
