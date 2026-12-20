@@ -4,6 +4,12 @@ This changelog records repository governance, release-process, and project-tooli
 
 ## Unreleased
 
+- Clarify the release skill's schema-first handoff to mcpdesc.org: publish exact
+  approved preparation bytes, pass the matching live publication check, then
+  create the annotated tag and export final documentation/catalog inputs.
+  Distinguish snapshot approval from site deployment permission and local
+  release checks from networked publication checks.
+
 - Test diagnostic attribution for all six example map placements and check
   applicability only on active catalog records.
 
