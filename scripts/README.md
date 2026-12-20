@@ -228,6 +228,13 @@ Revise an existing event for the same origin and ID. Never reuse another
 proposal's event. The [schema](../spec/draft/validation/rule-changes.schema.json)
 lists allowed labels. Keep diagnostic impact separate from compatibility.
 
+Attribute each effect to the proposal that introduced it. For example, 0037
+allowed empty elicitation arrays and 0039 defined their meaning. To correct
+attribution without editing the rule, move the effect to a new or revised
+event for the same ID in another origin. Keep the lifecycle, change labels,
+schema pointers and successors together. Review the summary, requirement
+links and compatibility notes against the proposal.
+
 Run `npm run rules:changes` to check all contributions against the stable
 catalog. Run `npm run rules:changes -- <base-commit-sha>` against the PR
 target on the merged tree. CI checks the merge commit against its base.

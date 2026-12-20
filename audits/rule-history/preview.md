@@ -2,7 +2,7 @@
 
 ## 0.9.1 draft
 
-Compared with 0.9.0 · 21 rules · 30 events
+Compared with 0.9.0 · 21 rules · 27 events
 
 [Model](README.md) · [Source events](../../spec/draft/validation/rule-changes/manifest.yaml)
 
@@ -12,7 +12,7 @@ Change types describe each contribution. Compare the stable and draft catalogs f
 
 | Introduced | Origin | Impact | Events |
 |---|---|---|---|
-| 2026-12-19 | [0039 — Elicitation List Presence](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Distinguish omitted, empty, and populated elicitation declarations; validate Tool-example conflicts and preserve the state in views and merges. | 6 |
+| 2026-12-19 | [0039 — Elicitation List Presence](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Distinguish omitted, empty, and populated elicitation declarations; validate Tool-example conflicts and preserve the state in views and merges. | 3 |
 | 2026-12-07 | [0037 — Empty Primitive Collection Attributes](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Allow empty optional collections and clarify which attributes compare equal to omission. | 14 |
 | 2026-12-07 | [0038 — Primitive List Presence](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Distinguish omitted root lists from empty lists during validation, projection and merge. | 6 |
 | 2026-12-06 | [Initialize the 0.9.1 draft](../../spec/draft/validation/rule-changes/maintenance-draft-initialization.yaml) | Update four rule references to point to permanent proposal records after starting the draft from 0.9.0. | 4 |
@@ -46,19 +46,16 @@ Change types describe each contribution. Compare the stable and draft catalogs f
 | [`mcpdesc.projection.native-schema`](#mcpdescprojectionnative-schema) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Evidence |
 | [`mcpdesc.projection.native-schema`](#mcpdescprojectionnative-schema) | Updated | [0038](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Editorial · Reference · Evidence |
 | [`mcpdesc.projection.source-valid`](#mcpdescprojectionsource-valid) | Updated | [0038](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Reference · Evidence |
-| [`mcpdesc.prompt.members`](#mcpdescpromptmembers) | Updated | [0039](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Relaxation |
 | [`mcpdesc.prompt.members`](#mcpdescpromptmembers) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Relaxation · Editorial · Reference · Evidence |
-| [`mcpdesc.resource.members`](#mcpdescresourcemembers) | Updated | [0039](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Relaxation |
 | [`mcpdesc.resource.members`](#mcpdescresourcemembers) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Relaxation · Editorial · Reference · Evidence |
 | [`mcpdesc.tags.references`](#mcpdesctagsreferences) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Reference |
 | [`mcpdesc.tool.interaction.elicitation-consistency`](#mcpdesctoolinteractionelicitation-consistency) | Updated | [0039](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Restriction · Behavior · Diagnostic · Editorial · Reference · Evidence |
 | [`mcpdesc.tool.interaction.members`](#mcpdesctoolinteractionmembers) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Relaxation · Editorial · Reference · Evidence |
-| [`mcpdesc.tool.members`](#mcpdesctoolmembers) | Updated | [0039](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Relaxation |
 | [`mcpdesc.tool.members`](#mcpdesctoolmembers) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Relaxation · Editorial · Reference · Evidence |
 | [`mcpdesc.view.merge`](#mcpdescviewmerge) | Updated | [0039](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Behavior · Editorial · Reference · Evidence |
 | [`mcpdesc.view.merge`](#mcpdescviewmerge) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Behavior · Evidence |
 | [`mcpdesc.view.merge`](#mcpdescviewmerge) | Updated | [0038](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Behavior · Editorial · Reference · Evidence |
-| [`mcpdesc.view.projection`](#mcpdescviewprojection) | Updated | [0039](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Editorial · Reference · Evidence |
+| [`mcpdesc.view.projection`](#mcpdescviewprojection) | Updated | [0039](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md) | Behavior · Editorial · Reference · Evidence |
 | [`mcpdesc.view.projection`](#mcpdescviewprojection) | Updated | [0037](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md) | Behavior · Reference · Evidence |
 | [`mcpdesc.view.projection`](#mcpdescviewprojection) | Updated | [0038](../../spec/draft/proposal-snapshots/0038-primitive-list-presence.md) | Behavior · Evidence |
 
@@ -427,30 +424,17 @@ Fixture citations · +2 / −0
 
 #### 0.9.1 draft
 
-> **Updated** · [0039 — Elicitation List Presence](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md)
->
-> **Allow Prompts to declare an empty elicitations array as an explicit absence assertion.**
->
-> | Schema location | 0.9.0 | 0.9.1 draft |
-> |---|---|---|
-> | `#/$defs/prompt/properties/elicitations` | `minItems: 1` | Removed |
->
-> **Compatibility** — Version 0.9.0 required at least one entry. Proposal 0037 introduced the empty array shape in the draft. Proposal 0039 defines its distinct meaning.
->
-> **Type of changes** · Relaxation
->
-> **Requirements** · [`req-elicitations-empty-assertion`](../../spec/draft/sections/12-elicitation.md#req-elicitations-empty-assertion)
-
----
-
 > **Updated** · [0037 — Empty Primitive Collection Attributes](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md)
 >
-> **Allow empty Prompt tags and arguments.**
+> **Allow empty Prompt tags, arguments, and elicitations.**
 >
 > | Schema location | 0.9.0 | 0.9.1 draft |
 > |---|---|---|
 > | `#/$defs/prompt/properties/tags` | `minItems: 1` | Removed |
 > | `#/$defs/prompt/properties/arguments` | `minItems: 1` | Removed |
+> | `#/$defs/prompt/properties/elicitations` | `minItems: 1` | Removed |
+>
+> **Compatibility** — Under 0039, an empty elicitations array asserts that no applicable path uses MCP elicitation. Omission makes no assertion.
 >
 > **Type of changes** · Relaxation · Editorial · Reference · Evidence
 
@@ -472,31 +456,18 @@ Fixture citations · +2 / −1
 
 #### 0.9.1 draft
 
-> **Updated** · [0039 — Elicitation List Presence](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md)
->
-> **Allow Resources and Resource Templates to declare an empty elicitations array as an explicit absence assertion.**
->
-> | Schema location | 0.9.0 | 0.9.1 draft |
-> |---|---|---|
-> | `#/$defs/resource/properties/elicitations` | `minItems: 1` | Removed |
-> | `#/$defs/resourceTemplate/properties/elicitations` | `minItems: 1` | Removed |
->
-> **Compatibility** — Version 0.9.0 required at least one entry. Proposal 0037 introduced the empty array shape in the draft. Proposal 0039 defines its distinct meaning.
->
-> **Type of changes** · Relaxation
->
-> **Requirements** · [`req-elicitations-empty-assertion`](../../spec/draft/sections/12-elicitation.md#req-elicitations-empty-assertion)
-
----
-
 > **Updated** · [0037 — Empty Primitive Collection Attributes](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md)
 >
-> **Allow empty Resource and Resource Template tags.**
+> **Allow empty Resource and Resource Template tags and elicitations.**
 >
 > | Schema location | 0.9.0 | 0.9.1 draft |
 > |---|---|---|
 > | `#/$defs/resource/properties/tags` | `minItems: 1` | Removed |
 > | `#/$defs/resourceTemplate/properties/tags` | `minItems: 1` | Removed |
+> | `#/$defs/resource/properties/elicitations` | `minItems: 1` | Removed |
+> | `#/$defs/resourceTemplate/properties/elicitations` | `minItems: 1` | Removed |
+>
+> **Compatibility** — Under 0039, an empty elicitations array asserts that no applicable path uses MCP elicitation. Omission makes no assertion.
 >
 > **Type of changes** · Relaxation · Editorial · Reference · Evidence
 
@@ -600,29 +571,16 @@ Fixture citations · +1 / −0
 
 #### 0.9.1 draft
 
-> **Updated** · [0039 — Elicitation List Presence](../../spec/draft/proposal-snapshots/0039-elicitation-list-presence.md)
->
-> **Allow Tools to declare an empty elicitations array as an explicit absence assertion.**
->
-> | Schema location | 0.9.0 | 0.9.1 draft |
-> |---|---|---|
-> | `#/$defs/tool/properties/elicitations` | `minItems: 1` | Removed |
->
-> **Compatibility** — Version 0.9.0 required at least one entry. Proposal 0037 introduced the empty array shape in the draft. Proposal 0039 defines its distinct meaning.
->
-> **Type of changes** · Relaxation
->
-> **Requirements** · [`req-elicitations-empty-assertion`](../../spec/draft/sections/12-elicitation.md#req-elicitations-empty-assertion)
-
----
-
 > **Updated** · [0037 — Empty Primitive Collection Attributes](../../spec/draft/proposal-snapshots/0037-empty-primitive-collection-attributes.md)
 >
-> **Allow empty Tool tags.**
+> **Allow empty Tool tags and elicitations.**
 >
 > | Schema location | 0.9.0 | 0.9.1 draft |
 > |---|---|---|
 > | `#/$defs/tool/properties/tags` | `minItems: 1` | Removed |
+> | `#/$defs/tool/properties/elicitations` | `minItems: 1` | Removed |
+>
+> **Compatibility** — Under 0039, an empty elicitations array asserts that no applicable path uses MCP elicitation. Omission makes no assertion.
 >
 > **Type of changes** · Relaxation · Editorial · Reference · Evidence
 
@@ -700,7 +658,9 @@ Fixture citations · +10 / −0
 >
 > **Preserve explicit empty elicitation assertions and omit populated lists when protocol filtering removes every declaration.**
 >
-> **Type of changes** · Editorial · Reference · Evidence
+> **Compatibility** — The earlier 0.9.1 draft allowed omission or an empty array after filtering out the last entry. Implementations must now omit the field in this case.
+>
+> **Type of changes** · Behavior · Editorial · Reference · Evidence
 >
 > **Requirements** · [`req-view-projection-elicitations`](../../spec/draft/sections/04-versioning.md#req-view-projection-elicitations)
 

@@ -66,9 +66,13 @@ events:
       - editorial
       - reference
       - evidence
-    summary: Allow empty Tool tags.
+    summary: Allow empty Tool tags and elicitations.
     schema:
       - "#/$defs/tool/properties/tags"
+      - "#/$defs/tool/properties/elicitations"
+    compatibility: >-
+      Under 0039, an empty elicitations array asserts that no applicable path
+      uses MCP elicitation. Omission makes no assertion.
   - rule: mcpdesc.resource.members
     lifecycle: modified
     changes:
@@ -76,10 +80,15 @@ events:
       - editorial
       - reference
       - evidence
-    summary: Allow empty Resource and Resource Template tags.
+    summary: Allow empty Resource and Resource Template tags and elicitations.
     schema:
       - "#/$defs/resource/properties/tags"
       - "#/$defs/resourceTemplate/properties/tags"
+      - "#/$defs/resource/properties/elicitations"
+      - "#/$defs/resourceTemplate/properties/elicitations"
+    compatibility: >-
+      Under 0039, an empty elicitations array asserts that no applicable path
+      uses MCP elicitation. Omission makes no assertion.
   - rule: mcpdesc.prompt.members
     lifecycle: modified
     changes:
@@ -87,10 +96,14 @@ events:
       - editorial
       - reference
       - evidence
-    summary: Allow empty Prompt tags and arguments.
+    summary: Allow empty Prompt tags, arguments, and elicitations.
     schema:
       - "#/$defs/prompt/properties/tags"
       - "#/$defs/prompt/properties/arguments"
+      - "#/$defs/prompt/properties/elicitations"
+    compatibility: >-
+      Under 0039, an empty elicitations array asserts that no applicable path
+      uses MCP elicitation. Omission makes no assertion.
   - rule: mcpdesc.tool.interaction.members
     lifecycle: modified
     changes:

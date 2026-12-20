@@ -49,6 +49,22 @@ assert.throws(() => entries([['0038.yaml', group]]), error =>
   error.code === 'ERR_ASSERTION' && error.actual === '0038.yaml' && error.expected === '0037.yaml');
 assert.throws(() => checkCoverage(old, old, new Map([['0037:b', {...event, rule:'b'}]]), existing), /Removed event/);
 checkCoverage(now, old, new Map(), existing, new Set(['a']));
+
+// Correct an attribution without changing the catalog. Resource and Resource
+// Template share one rule, so both schema locations must move together.
+const moved = { ...event, changes: ['relaxation'], schema: ['#/resource', '#/template'] };
+const source = new Map([['0039:a', moved], ['0039:b', { ...event, rule: 'b' }]]);
+const prior = new Map([...source, ['0037:a', event]]);
+const destination = { ...moved, changes: ['reference', 'relaxation'], schema: ['#/tags', ...moved.schema] };
+const transfer = (target, base = prior) => checkCoverage(old, old,
+  new Map([['0039:b', source.get('0039:b')], ['0037:a', target]]), base);
+transfer(destination);
+transfer(destination, source);
+assert.throws(() => transfer(destination, new Map([...source, ['0037:a', destination]])), /Removed event/);
+assert.throws(() => transfer({ ...destination, schema: ['#/resource'] }), /Removed event/);
+assert.throws(() => transfer({ ...destination, changes: ['reference'] }), /Removed event/);
+assert.throws(() => transfer({ ...destination, lifecycle: 'introduced' }), /Removed event/);
+assert.throws(() => checkCoverage(old, old, new Map(), existing), /Removed event/);
 const origin = { type: 'proposal', id: '0037', title: 'Test', summary: 'Test',
   introducedOn: '2026-12-07', file: '0037.yaml', source: '../../proposal-snapshots/0037-test.md' };
 const maintenance = { type: 'maintenance', id: 'init', title: 'Init', summary: 'Initialize',

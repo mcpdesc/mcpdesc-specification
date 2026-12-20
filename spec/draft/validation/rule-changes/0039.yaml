@@ -24,12 +24,16 @@ events:
   - rule: mcpdesc.view.projection
     lifecycle: modified
     changes:
+      - behavior
       - editorial
       - reference
       - evidence
     summary: Preserve explicit empty elicitation assertions and omit populated lists when protocol filtering removes every declaration.
     requirements:
       - req-view-projection-elicitations
+    compatibility: >-
+      The earlier 0.9.1 draft allowed omission or an empty array after filtering
+      out the last entry. Implementations must now omit the field in this case.
 
   - rule: mcpdesc.view.merge
     lifecycle: modified
@@ -42,37 +46,3 @@ events:
     requirements:
       - req-merge-elicitations
     compatibility: Unlike the earlier 0.9.1 draft, merge rejects same-version views that differ only in omitted versus empty elicitations.
-
-  - rule: mcpdesc.tool.members
-    lifecycle: modified
-    changes: [relaxation]
-    summary: Allow Tools to declare an empty elicitations array as an explicit absence assertion.
-    requirements: [req-elicitations-empty-assertion]
-    schema:
-      - "#/$defs/tool/properties/elicitations"
-    compatibility: >-
-      Version 0.9.0 required at least one entry. Proposal 0037 introduced the
-      empty array shape in the draft. Proposal 0039 defines its distinct meaning.
-
-  - rule: mcpdesc.resource.members
-    lifecycle: modified
-    changes: [relaxation]
-    summary: Allow Resources and Resource Templates to declare an empty elicitations array as an explicit absence assertion.
-    requirements: [req-elicitations-empty-assertion]
-    schema:
-      - "#/$defs/resource/properties/elicitations"
-      - "#/$defs/resourceTemplate/properties/elicitations"
-    compatibility: >-
-      Version 0.9.0 required at least one entry. Proposal 0037 introduced the
-      empty array shape in the draft. Proposal 0039 defines its distinct meaning.
-
-  - rule: mcpdesc.prompt.members
-    lifecycle: modified
-    changes: [relaxation]
-    summary: Allow Prompts to declare an empty elicitations array as an explicit absence assertion.
-    requirements: [req-elicitations-empty-assertion]
-    schema:
-      - "#/$defs/prompt/properties/elicitations"
-    compatibility: >-
-      Version 0.9.0 required at least one entry. Proposal 0037 introduced the
-      empty array shape in the draft. Proposal 0039 defines its distinct meaning.

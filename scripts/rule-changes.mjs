@@ -79,25 +79,33 @@ const fieldLabels = {
 
 export function checkCoverage(previous, current, events, existing = new Map(), withdrawn = new Set()) {
   for (const id of previous.keys()) assert.ok(current.has(id) || withdrawn.has(id), 'Missing retirement record ' + id);
-  for (const [key, event] of existing) {
-    if (!events.has(key) && same(previous.get(event.rule), current.get(event.rule))) {
-      assert.ok(![...events.keys()].some(k => k.startsWith(key.split(':')[0] + ':')),
-        'Removed event without a corresponding rule change: ' + key);
-    }
-  }
   const updated = new Map();
   for (const [key, event] of events) {
     if (same(existing.get(key), event)) continue;
-    const labels = updated.get(event.rule) ?? new Set();
-    for (const label of event.changes) labels.add(label);
-    updated.set(event.rule, labels);
+    const contributions = updated.get(event.rule) ?? [];
+    contributions.push(event);
+    updated.set(event.rule, contributions);
+  }
+  for (const [key, event] of existing) {
+    if (events.has(key) || !same(previous.get(event.rule), current.get(event.rule))) continue;
+    const origin = key.split(':')[0];
+    if (withdrawn.has(event.rule) && ![...events.keys()].some(k => k.startsWith(origin + ':'))) continue;
+    // A correction can move an effect into an existing event for the same rule.
+    // Require one revised destination to carry the whole effect.
+    const transferred = updated.get(event.rule)?.some(target =>
+      target.lifecycle === event.lifecycle &&
+      event.changes.every(label => target.changes.includes(label)) &&
+      (event.schema ?? []).every(pointer => target.schema?.includes(pointer)) &&
+      (event.replacedBy ?? []).every(id => target.replacedBy?.includes(id)));
+    assert.ok(transferred, 'Removed event without a corresponding rule change or complete reassignment: ' + key);
   }
   for (const [id, record] of current) {
     const prior = previous.get(id);
     if (withdrawn.has(id) || same(prior, record)) continue;
-    const labels = updated.get(id);
-    assert.ok(labels, 'Missing new or revised event for ' + id);
+    const contributions = updated.get(id);
+    assert.ok(contributions, 'Missing new or revised event for ' + id);
     if (!prior) continue;
+    const labels = new Set(contributions.flatMap(event => event.changes));
     for (const [field, label] of Object.entries(fieldLabels)) {
       if (!same(prior[field], record[field])) {
         assert.ok(labels.has(label), `${id}: changed ${field} requires "${label}" on a new or revised event`);
