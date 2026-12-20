@@ -120,8 +120,10 @@ For protocol version `V`, the Effective Protocol View `P_V(D)` of document `D` c
 4. retain applicable transports, capabilities, primitives, and nested declarations;
 5. remove `protocolVersions` from retained declarations because applicability is unambiguous;
 6. preserve semantically significant empty values and inheritance, including security declarations;
-7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty primitive attribute listed in Section 3.3, and when filtering removes its last entry either omit it or retain its empty value; omit other ordinary declaration collections from which projection removes the last entry; and
+7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty `elicitations` array, but omit a populated array when filtering removes its last declaration; for other primitive attributes listed in Section 3.3, preserve an already-empty value and either omit or retain the empty value after filtering; omit other ordinary declaration collections from which projection removes the last entry; and
 8. validate the projected document structurally and semantically for `V`.
+
+<a id="req-view-projection-elicitations"></a>An Effective Protocol View MUST preserve an explicit empty `elicitations` array. If protocol filtering removes every entry from a non-empty array, the view MUST omit `elicitations`; it MUST NOT create an empty-array assertion.
 
 Projection produces an ordinary conforming MCP Description document, not a second format. A present primitive list asserts completeness for every root protocol version, including an empty list for a version to which no entry applies. A single root field cannot express unknown for one version and complete for another. <a id="req-view-projection-transports"></a>It MUST NOT materialize transport-dependent inherited values onto a primitive unless the operation also selects a transport and defines that resolution.
 
@@ -141,29 +143,95 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3 other than `elicitations`, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. If an ordinary declaration collection requires at least one entry when present, a merge result MUST omit it when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+
+<a id="req-merge-elicitations"></a>An empty `elicitations` array and an omitted `elicitations` field are not equivalent. A merge MUST preserve this distinction across disjoint protocol scopes, using separate scoped primitive variants when needed. When same-version views differ in this state, merge MUST report a conflict under the Effective Protocol View equivalence requirement.
 
 <a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
 
 ### 4.14 Native MCP Projection
 
-Native projection produces the MCP values that a server returns from `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` for one MCP protocol version. Unlike the Effective Protocol View (Section 4.12), its result is not an MCP Description document.
+Native MCP projection transforms the primitive declarations available in an MCP Description document into native MCP values for a selected MCP protocol version.
 
-Native projection `N_V(D, k, i)` takes a document `D`, an MCP protocol version `V`, a primitive kind `k` (Tool, Resource, Resource Template, or Prompt), and an identifier `i`. The identifier is the Tool `name`, Resource `uri`, Resource Template `uriTemplate`, or Prompt `name`, and is unique within `P_V(D)` (Sections 9.5, 10.5, and 11.5). <a id="req-native-projection-steps"></a>A conforming native projection implementation MUST:
+It supports four primitive types: Tool, Resource, Resource Template, and Prompt.
 
-1. <a id="req-native-projection-source-valid"></a>validate `D` and fail with `projection-source-invalid` when validation reports an error;
-2. <a id="req-native-projection-protocol-version-declared"></a>require `V` to occur in root `protocolVersions`, otherwise fail with `projection-protocol-version-not-declared`;
-3. <a id="req-native-projection-declaration-applicable"></a>select the declaration of kind `k` with identifier `i` in `P_V(D)`, otherwise fail with `projection-declaration-not-applicable`;
-4. <a id="req-native-projection-references-resolved"></a>resolve every Reference Object in Tool `inputSchema` and `outputSchema` (Section 17);
-5. <a id="req-native-projection-fields"></a>build the value from the declaration fields that the MCP type of `k` defines in `V`, copying each value unchanged, where Prompt `arguments` entries and `icons` entries keep only the fields that MCP `PromptArgument` and `Icon` define in `V`; and
-6. <a id="req-native-projection-postcondition"></a>validate the value against the definition of that MCP type in the pinned MCP `schema.json` of `V`, and fail with `projection-postcondition-failed`, without returning the value, when it does not validate.
+The result is a single native MCP value or an ordered list of native MCP values. These values correspond to the entries in the results of `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list`.
 
-Because validation already rejects fields that `V` does not define, step 5 removes only MCP Description metadata: `protocolVersions`, `examples`, `interactionExamples`, `completionExamples`, `tags`, `elicitations`, `deprecated`, `security`, `clientRequirements`, and the `x-*` specification extensions of the declaration, its Prompt arguments, and its icons. Embedded JSON Schema keywords in `inputSchema` and `outputSchema`, including `x-*` keywords and `x-mcp-header`, and `_meta` entries are copied unchanged.
+Native MCP projection does not perform server discovery or establish the completeness of the server surface. Unlike an Effective Protocol View (Section 4.12), its result is not an MCP Description document.
 
-<a id="req-native-projection-no-synthesis"></a>Native projection MUST NOT add a field that the declaration does not contain, materialize a protocol default, copy a value into another field, or rewrite a value. An absent annotation hint stays absent, `execution.taskSupport` is not set to `"forbidden"`, no `$schema` is inserted into an embedded schema, and a Prompt argument without `required` stays without it. `deprecated` has no MCP counterpart and is omitted rather than moved into `_meta` or `description`.
+#### 4.14.1 Projection Preconditions
 
-<a id="req-native-projection-lists"></a>When the root list for kind `k` is present, its list projection for `V` is the sequence of `N_V(D, k, i)` for every declaration of kind `k` in `P_V(D)`, in document order; an asserted empty list produces `[]`. A failure for any declaration fails the whole list. <a id="req-native-projection-list-unknown"></a>When that root list is omitted, a list projection MUST fail with `projection-list-undeclared` rather than return an empty list.
+<a id="req-native-projection-steps"></a>A conforming implementation MUST perform these checks in order for both individual and list projections:
 
-<a id="req-native-projection-no-repair"></a>A `projection-postcondition-failed` failure indicates a defect in this specification, its validator, or the implementation. The exception is a Tool and protocol version for which validation reports the warning of [Section 9.2](#req-tool-schema-native-shape). There, the failure reflects a restriction of the MCP `Tool` type that this specification reports but does not enforce. In either case, implementations MUST NOT repair the value.
+1. <a id="req-native-projection-source-valid"></a>Validate the source document. If validation reports an error, fail with `projection-source-invalid`.
+2. <a id="req-native-projection-protocol-version-declared"></a>Verify that the selected MCP protocol version appears in the root `protocolVersions` array. Otherwise, fail with `projection-protocol-version-not-declared`.
 
-The `projection-fixtures/` folder of this specification gives, for each kind and supported protocol version, the exact expected MCP value or failure, in the case format of `projection-fixtures/schema/projection-case.schema.json`. Values are compared as canonical JSON.
+Both operations use the Effective Protocol View for the selected protocol version (Section 4.12).
+
+#### 4.14.2 Native Primitive Projection
+
+Native primitive projection selects a single declaration and produces its corresponding native MCP value.
+
+| Primitive type | Root list | Selection attribute |
+|---|---|---|
+| Tool | `tools` | `name` |
+| Resource | `resources` | `uri` |
+| Resource Template | `resourceTemplates` | `uriTemplate` |
+| Prompt | `prompts` | `name` |
+
+The value of the selection attribute uniquely identifies a declaration of the selected type within the Effective Protocol View (Sections 9.5, 10.5, and 11.5).
+
+<a id="req-native-projection-declaration-applicable"></a>The implementation MUST select the declaration whose selection attribute matches the requested value and project it according to Section 4.14.4. If no declaration matches, the implementation MUST fail with `projection-declaration-not-applicable`.
+
+#### 4.14.3 Native List Projection
+
+<a id="req-native-projection-lists"></a>The implementation MUST project all applicable declarations of the selected primitive type according to Section 4.14.4 and return the resulting values in document order. If any declaration fails to project, the entire list projection MUST fail without returning a partial result.
+
+<a id="req-native-projection-list-empty"></a>After the checks in Section 4.14.1 succeed, the implementation MUST return an empty array if the corresponding root list:
+
+- is omitted,
+- is explicitly empty, or
+- contains no applicable declaration for the selected MCP protocol version.
+
+An empty projection result does not, by itself, establish that the server exposes no primitives of the selected type.
+
+#### 4.14.4 Native Value Construction
+
+For each selected declaration, the following requirements apply:
+
+1. <a id="req-native-projection-references-resolved"></a>The implementation MUST resolve every Reference Object in Tool `inputSchema` and `outputSchema` (Section 17).
+2. <a id="req-native-projection-fields"></a>The implementation MUST retain only the fields defined by the corresponding native MCP type for the selected protocol version. For Prompt arguments and icons, it MUST retain only the fields defined by MCP `PromptArgument` and `Icon`, respectively. It MUST preserve the retained values after reference resolution and field selection.
+3. <a id="req-native-projection-postcondition"></a>The implementation MUST validate the resulting value against the corresponding type in the pinned MCP `schema.json` for the selected protocol version. If validation fails, the projection MUST fail with `projection-postcondition-failed` and return no value.
+
+**MCP Description metadata**
+
+Native projection excludes the following MCP Description metadata:
+
+- `protocolVersions`, `examples`, `interactionExamples`, and `completionExamples`
+- `tags`, `elicitations`, `deprecated`, `security`, and `clientRequirements`
+- `x-*` specification extensions on declarations, Prompt arguments, and icons
+
+**Embedded schemas and metadata**
+
+Embedded JSON Schema keywords in `inputSchema` and `outputSchema`, including `x-*` keywords and `x-mcp-header`, are preserved unchanged after reference resolution. Entries in `_meta` are also preserved unchanged.
+
+**Value preservation**
+
+<a id="req-native-projection-no-synthesis"></a>Native projection MUST NOT add a field that the declaration does not contain, materialize a protocol default, copy a value into another field, or rewrite a value.
+
+For example, an absent annotation hint stays absent. An omitted `execution.taskSupport` is never set to `"forbidden"`. No `$schema` is inserted into an embedded schema. A Prompt argument without `required` stays without it.
+
+The `deprecated` attribute has no native MCP counterpart. It is omitted and is not transferred to `_meta` or `description`.
+
+#### 4.14.5 Projection Failures
+
+| Diagnostic code | Condition |
+|---|---|
+| `projection-source-invalid` | The source document fails validation. |
+| `projection-protocol-version-not-declared` | The selected protocol version is not declared. |
+| `projection-declaration-not-applicable` | No declaration matches an individual projection request. |
+| `projection-postcondition-failed` | A projected value fails native MCP schema validation. |
+
+<a id="req-native-projection-no-repair"></a>A postcondition failure indicates a defect in this specification, its validator, or the projection implementation. An exception applies when validation reports the [Section 9.2 warning](#req-tool-schema-native-shape) for the Tool schema and selected protocol version. In that case, the failure reflects a restriction of the native MCP `Tool` type that MCP Description reports but does not enforce. In either case, implementations MUST NOT repair the value.
+
+The `projection-fixtures/` directory provides expected native MCP values and failures for each primitive type and supported protocol version. Cases conform to `projection-fixtures/schema/projection-case.schema.json`. Values are compared as canonical JSON.

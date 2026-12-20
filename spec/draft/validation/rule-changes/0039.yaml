@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../rule-changes.schema.json
+proposal: "0039"
+events:
+  - rule: mcpdesc.tool.interaction.elicitation-consistency
+    lifecycle: modified
+    changes:
+      - restriction
+      - behavior
+      - diagnostic
+      - editorial
+      - reference
+      - evidence
+    summary: Reject an elicitation interaction step when the Tool asserts that no elicitation occurs, including unnamed steps.
+    requirements:
+      - req-interaction-empty-elicitation
+      - req-interaction-empty-elicitation-diagnostic
+    diagnostic: >-
+      Report interaction-example-elicitation-empty-conflict at the step.
+      A named step also triggers unknown-elicitation-declaration at its declaration field.
+    compatibility: >-
+      This restricts the earlier 0.9.1 draft. Version 0.9.0 rejected the empty array
+      structurally. The current draft rejects the contradictory step instead.
+
+  - rule: mcpdesc.view.projection
+    lifecycle: modified
+    changes:
+      - behavior
+      - editorial
+      - reference
+      - evidence
+    summary: Preserve explicit empty elicitation assertions and omit populated lists when protocol filtering removes every declaration.
+    requirements:
+      - req-view-projection-elicitations
+    compatibility: >-
+      The earlier 0.9.1 draft allowed omission or an empty array after filtering
+      out the last entry. Implementations must now omit the field in this case.
+
+  - rule: mcpdesc.view.merge
+    lifecycle: modified
+    changes:
+      - behavior
+      - editorial
+      - reference
+      - evidence
+    summary: Keep omitted, empty, and populated elicitation states distinct; conflict on incompatible same-version views and preserve disjoint variants.
+    requirements:
+      - req-merge-elicitations
+    compatibility: Unlike the earlier 0.9.1 draft, merge rejects same-version views that differ only in omitted versus empty elicitations.

@@ -8,6 +8,7 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 <!-- update with `markdown-toc -i CHANGELOG.md --maxdepth 2 -->
 <!-- toc -->
 
+- [Unreleased](#unreleased)
 - [[0.9.0] — 2026-11-16](#090--2026-11-16)
 - [[0.8.0+editorial.1] — 2026-10-19](#080editorial1--2026-10-19)
 - [[0.8.0] — 2026-09-09](#080--2026-09-09)
@@ -21,6 +22,52 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 - [[0.1.0] — 2025-11-01](#010--2025-11-01)
 
 <!-- tocstop -->
+
+## Unreleased
+
+- Clarify merge and serialization of empty elicitation lists. Trace the four array constraints to 0039 and document both diagnostics for a conflicting named step.
+
+- Implement Proposal 0039: distinguish omitted, empty, and non-empty primitive `elicitations` declarations. Reject contradictory Tool interaction examples and preserve the distinction through protocol views and merge. The existing array schema shape is unchanged.
+- Track the baseline and ordered origins in the [source manifest](validation/rule-changes/manifest.yaml).
+- Record validation rule changes by proposal and check contributions against the PR base and the stable catalog ([0040](proposal-snapshots/0040-validation-rule-change-history.md)).
+
+- Move the Section 15 requirement to preserve empty values from
+  `mcpdesc.view.projection` to `uncheckedRequirements`. Checking preservation
+  requires both the input model and the decoded output.
+
+- Document how projection, merge and JSON/YAML conversion handle empty
+  collections. Test field presence, merge equivalence and conflicts for
+  values carried in MCP examples.
+
+- Trace empty Tool interaction maps and sampling arrays to their schema
+  changes. Cover the protocol version check for an explicit empty `tools` array.
+
+- Trace empty primitive `tags` and Prompt `arguments` to their individual
+  schema locations and fixture pointers. Tag reference checks still depend
+  on the presence of the root tag catalog.
+
+- Clarify the presentation role of icons in Appendix A. Use the same
+  `icons` array definition for Info, primitive declarations and Resource
+  Links. The Icon item constraints and merge behavior are unchanged.
+
+- Retire `mcpdesc.example.members` in the draft and split structural diagnostics
+  between `mcpdesc.primitive-example.members` and `mcpdesc.completion-example.members`.
+  See the [catalog migration notes](validation/catalog-changes-0.9.1.md).
+
+- Revise [native MCP projection](sections/04-versioning.md#req-native-projection-list-empty)
+  under proposal 0038. An omitted root list projects to `[]` as in 0.9.0.
+  This replaces RC1's `projection-list-undeclared` failure. Individual
+  selection and Effective Protocol View presence rules are unchanged.
+
+- Add six merge fixtures for omitted, empty and populated Tool lists under
+  proposal 0038, with evidence for `mcpdesc.view.merge`.
+
+- Track [rule changes by origin](validation/rule-changes/manifest.yaml) for 0037, 0038 and 0039.
+  Correct example and sampling rule descriptions and evidence, clarify list
+  completeness in terminology and align the proposal manifest with its snapshot.
+
+- Define the non-normative 0.9.0-to-0.9.1 conversion profile. It updates the
+  version and optional schema identity while preserving declared values.
 
 ## Release Candidate 1 — 2026-12-13 (`v0.9.1-rc.1`)
 
@@ -53,8 +100,9 @@ See the [0.9.0 to 0.9.1 migration notes](guides/migration-0.9-to-0.9.1.md).
 - Allow empty root primitive lists and distinguish omitted, empty, and complete
   non-empty lists. Preserve assertions through protocol views and merge; report
   an undeclared list for native list projection rather than treating it as empty.
-- A present 0.9.0 list may be partial, so retargeting it without establishing
-  completeness can change its meaning even when it remains valid.
+- Clarify that present non-empty root lists are complete within their applicable
+  context; this does not assert that the live server exposes no other
+  primitives outside that context.
 - Allow empty `icons`, `tags`, `elicitations`, and `examples` on primitive
   declarations, Tool `interactionExamples`, Prompt and Resource Template
   `completionExamples`, and Prompt `arguments`. Omitted and empty selected
@@ -162,7 +210,7 @@ Discriminator-driven schema validation
 
 - Implemented review-stage [Proposal 0034](../0.9.0/proposal-snapshots/0034-discriminator-driven-schema-validation.md), captured in [the proposal manifest](../0.9.0/PROPOSALS.md) and tracked in [issue #112](https://github.com/mcpdesc/mcpdesc-specification/issues/112) and [PR #113](https://github.com/mcpdesc/mcpdesc-specification/pull/113). Eight unambiguously discriminated object unions now use guarded `if`/`then` alternatives instead of `oneOf`, preserving document acceptance, closure, and extension eligibility. Other unions are unchanged. Review-stage content remains subject to incompatible change or removal.
 - Section 16.5 explains branch-specific diagnostics without changing the validation-result format. The candidate validator omits redundant conditional summaries only when specific selected-branch failures are present, retaining independent failures and rule attribution. Updated the resource-link `size` catalog pointer without changing rule IDs.
-- Added fixtures and generated equivalence, diagnostic, rule-result, and runtime/standalone CSP checks. Raw schema paths and diagnostic counts change; see the [migration guidance](guides/migration-0.8-to-0.9.md#discriminator-driven-diagnostics-after-rc1). Published RC.1 and stable snapshots remain unchanged.
+- Added fixtures and generated equivalence, diagnostic, rule-result, and runtime/standalone CSP checks. Raw schema paths and diagnostic counts change. Published RC.1 and stable snapshots remain unchanged.
 
 ### Release Candidate 1 — 2026-11-02 (`v0.9.0-rc.1`)
 
@@ -471,7 +519,7 @@ The accepted proposals represented by this release are listed in the [0.8.0 prop
 ## [0.5.0] — 2026-03-17
 
 ### Changed
-- **Renamed `transport` field to `transports`** (plural) for consistency with `tools`, `resources`, `prompts` and OpenAPI's `servers` — see [DECISION-001](../../docs/maintainers/design/mcp-description/DECISION-001-transports-array.md)
+- **Renamed `transport` field to `transports`** (plural) for consistency with `tools`, `resources`, `prompts` and OpenAPI's `servers` — see DECISION-001
 - **Added transport-scoped `security`** — each transport MAY include its own `security` array that overrides the root-level default (see Section 6.4)
 - Root-level `security` is now the default; transport-level `security` overrides it (OpenAPI-style inheritance)
 

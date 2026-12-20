@@ -64,11 +64,14 @@ const validDocuments = fixturePaths(fixtureRoot)
 for (const file of [...fixturePaths(invalidRoot), ...validDocuments.map(({ file }) => file)]) {
   const relative = path.relative(root, file);
   const isResponseClosureNarrowing = relative.endsWith('/elicitation-response-unknown-member.json');
-  compareDocument(
-    decodeDocumentSource(fs.readFileSync(file, 'utf8'), documentFormatForPath(file), relative),
-    relative,
-    !isResponseClosureNarrowing
-  );
+  const document = decodeDocumentSource(fs.readFileSync(file, 'utf8'), documentFormatForPath(file), relative);
+  if (relative.endsWith('/interaction-example-elicitations-empty-conflict.json')) {
+    assert.equal(baselineValidate(document), false, `RC.2 rejects the empty elicitation array introduced by Proposal 0037: ${relative}`);
+    assert.equal(currentValidate(document), true, `the candidate schema accepts the Proposal 0037 array shape: ${relative}`);
+    comparisons += 1;
+  } else {
+    compareDocument(document, relative, !isResponseClosureNarrowing);
+  }
 }
 
 function mutateAt(document, segments, mutate) {
@@ -284,11 +287,147 @@ delete componentExample.components.toolExamples.basic.input;
 const componentExampleReport = evaluateDocument(componentExample);
 assertSourceLocations(componentExample, componentExampleReport.diagnostics, 'inline component example');
 assert.ok(componentExampleReport.diagnostics.some((diagnostic) =>
-  diagnostic.rule === 'mcpdesc.example.members' && diagnostic.detail.kind === 'missing-member'));
+  diagnostic.rule === 'mcpdesc.primitive-example.members' && diagnostic.detail.kind === 'missing-member'));
 assert.ok(componentExampleReport.results.some((result) =>
   result.rule === 'mcpdesc.components.members' && result.status === 'passed'));
 assert.ok(componentExampleReport.results.some((result) =>
-  result.rule === 'mcpdesc.example.members' && result.status === 'failed'));
+  result.rule === 'mcpdesc.primitive-example.members' && result.status === 'failed'));
+
+// Proposal 0039: an empty assertion and a missing named declaration
+// are independent errors. Keep the two paths distinct for editor clients.
+{
+  const doc = JSON.parse(fs.readFileSync(path.join(invalidRoot,
+    'interaction-example-elicitations-empty-conflict.json'), 'utf8'));
+  const step = doc.tools[0].interactionExamples.asks_for_assignee.steps[0];
+  const stepPath = ['tools', 0, 'interactionExamples', 'asks_for_assignee', 'steps', 0];
+  const rule = 'mcpdesc.tool.interaction.elicitation-consistency';
+  const conflict = ['interaction-example-elicitation-empty-conflict', rule, 'error', stepPath];
+  const unknown = ['unknown-elicitation-declaration', rule, 'error', [...stepPath, 'declaration']];
+  const check = expected => {
+    const { diagnostics } = evaluateDocument(doc);
+    assert.deepEqual(diagnostics.map(d => [d.code, d.rule, d.severity, d.path])
+      .sort(([a], [b]) => a.localeCompare(b)), expected);
+  };
+  check([conflict]);
+  step.declaration = 'ask';
+  check([conflict, unknown]);
+  delete doc.tools[0].elicitations;
+  check([unknown]);
+  delete step.declaration;
+  check([]);
+  doc.tools[0].elicitations = [{ name: 'ask', ...step.request }];
+  check([]);
+  step.declaration = 'ask';
+  check([]);
+}
+
+// Proposal 0037: empty local tag arrays and Prompt arguments are allowed.
+// A root catalog constrains tag references only when present.
+const collectionFixture = JSON.parse(fs.readFileSync(path.join(fixtureRoot, 'empty-primitive-attributes.json'), 'utf8'));
+
+// Proposal 0037: distinguish an empty scenario map from an empty step list.
+function checkInteraction(change, expected, version = '2025-11-25') {
+  const { interactionExamples } = structuredClone(collectionFixture.tools[1]);
+  const tool = { name: 'sample', inputSchema: { type: 'object' }, interactionExamples };
+  const scenario = interactionExamples.sampling;
+  delete scenario.result.resultType;
+  change(tool, scenario, scenario.steps[0].request);
+  const { diagnostics } = evaluateDocument({
+    mcpdesc: '0.9.1', info: { name: 'example', version: '1.0.0' },
+    protocolVersions: [version], tools: [tool],
+  });
+  const errors = diagnostics.filter(d => d.severity === 'error');
+  assert.deepEqual(errors.map(d => [d.rule, d.code]), expected, String(change));
+}
+checkInteraction(tool => { delete tool.interactionExamples; }, []);
+checkInteraction(tool => { tool.interactionExamples = {}; }, []);
+checkInteraction((tool, scenario) => { scenario.steps = []; },
+  [['mcpdesc.tool.interaction.members', 'schema-validation']]);
+
+// Both empty arrays are present in the fixture. Their entries remain constrained.
+checkInteraction(() => {}, []);
+const invalidSamplingMember = [['mcp.interaction-message.members', 'schema-validation']];
+checkInteraction((tool, scenario, request) => { request.messages = []; }, invalidSamplingMember);
+checkInteraction((tool, scenario, request) => { request.tools = [1]; }, invalidSamplingMember);
+checkInteraction((tool, scenario, request) => { request.modelPreferences.hints = [1]; }, invalidSamplingMember);
+checkInteraction(() => {}, [
+  ['mcp.sampling.tools.protocol-version', 'interaction-example-version-mismatch'],
+], '2025-06-18');
+checkInteraction((tool, scenario, request) => { delete request.tools; }, [], '2025-06-18');
+
+function checkCollection(list, field, value, expected, withCatalog = true) {
+  const doc = structuredClone(collectionFixture);
+  if (!withCatalog) delete doc.tags;
+  if (value === undefined) delete doc[list][0][field];
+  else doc[list][0][field] = value;
+  const { diagnostics } = evaluateDocument(doc);
+  assert.deepEqual(diagnostics.map(d => [d.rule, d.code]), expected,
+    `${list}.${field} = ${JSON.stringify(value)}, root catalog: ${withCatalog}`);
+}
+for (const [list, type] of Object.entries({
+  tools: 'tool', resources: 'resource', resourceTemplates: 'resource', prompts: 'prompt'
+})) {
+  const malformed = [[`mcpdesc.${type}.members`, 'schema-validation']];
+  const tag = collectionFixture.tags[0].name;
+  for (const value of [undefined, [], [tag]]) checkCollection(list, 'tags', value, []);
+  checkCollection(list, 'tags', [null], malformed);
+  checkCollection(list, 'tags', [tag, tag], malformed);
+  checkCollection(list, 'tags', ['missing'], [['mcpdesc.tags.references', 'unknown-tag-reference']]);
+  checkCollection(list, 'tags', ['missing'], [], false);
+}
+for (const value of [undefined, [], [{ name: 'topic' }]]) {
+  checkCollection('prompts', 'arguments', value, []);
+}
+for (const value of [null, {}, { name: 'topic', required: 'yes' }]) {
+  checkCollection('prompts', 'arguments', [value], [['mcpdesc.prompt.members', 'schema-validation']]);
+}
+
+// Proposal 0037: malforming one family must leave the other family intact.
+const emptyMaps = collectionFixture;
+// Proposal 0037: relaxing the array minimum must not relax Icon entries.
+const iconSource = { src: 'https://example.org/icon.png' };
+const iconLocations = [
+  doc => doc.info,
+  doc => doc.tools[0],
+  doc => doc.resources[0],
+  doc => doc.resourceTemplates[0],
+  doc => doc.prompts[0],
+  doc => doc.tools[1].examples['resource-link'].result.content[0]
+];
+for (const locate of iconLocations) {
+  assert.deepEqual(locate(emptyMaps).icons, []);
+  for (const [icons, valid] of [
+    [undefined, true], [[], true], [[iconSource], true],
+    [[{ ...iconSource, sizes: [] }], true], [[{}], false],
+    [[{ ...iconSource, theme: 'green' }], false]
+  ]) {
+    const doc = structuredClone(emptyMaps);
+    if (icons === undefined) delete locate(doc).icons;
+    else locate(doc).icons = structuredClone(icons);
+    const { diagnostics } = evaluateDocument(doc);
+    assert.deepEqual(diagnostics.map(d => [d.rule, d.code]),
+      valid ? [] : [['mcp.icon.members', 'schema-validation']], String(locate) + JSON.stringify(icons));
+  }
+}
+
+const primitiveRule = 'mcpdesc.primitive-example.members';
+const completionRule = 'mcpdesc.completion-example.members';
+for (const list of ['tools', 'resources', 'resourceTemplates', 'prompts']) {
+  for (const field of ['examples', 'completionExamples']) {
+    if (field === 'completionExamples' && ['tools', 'resources'].includes(list)) continue;
+    assert.deepEqual(emptyMaps[list][0][field], {});
+    const doc = structuredClone(emptyMaps);
+    doc[list][0][field] = { broken: {} };
+    const { diagnostics, results } = evaluateDocument(doc);
+    const failed = field === 'examples' ? primitiveRule : completionRule;
+    const label = list + '.' + field;
+    assert.ok(diagnostics.length && diagnostics.every(d => d.rule === failed), label);
+    for (const rule of [primitiveRule, completionRule]) {
+      assert.equal(results.find(r => r.rule === rule)?.status, rule === failed ? 'failed' : 'passed', label);
+    }
+    assert.ok(!results.some(r => r.rule === 'mcpdesc.example.members'), label);
+  }
+}
 
 const resourceDocument = validDocuments.find(({ relative }) => relative.endsWith('/named-resource-examples.json')).document;
 let resourceContent;

@@ -122,6 +122,15 @@ uncheckedRequirements:
   - location: sections/12-elicitation.md#req-elicitation-not-capability
     reason: runtime
     note: "Constrains how consumers interpret a declaration."
+  - location: sections/12-elicitation.md#req-elicitations-empty-assertion
+    reason: guidance
+    note: "The document cannot establish whether the deployed implementation avoids MCP elicitation on every path in the declared context."
+  - location: sections/12-elicitation.md#req-elicitations-empty-author
+    reason: guidance
+    note: "Whether the author has evidence for an absence assertion is external to the document."
+  - location: sections/12-elicitation.md#req-elicitations-nonempty-not-exhaustive
+    reason: runtime
+    note: "Constrains consumer interpretation of the declared possible interactions."
   - location: sections/12-elicitation.md#req-elicitation-runtime-wording
     reason: runtime
     note: "Concerns the message a server sends at run time."
@@ -281,9 +290,15 @@ uncheckedRequirements:
   - location: sections/15-serialization.md#req-serialization-explicit-reuse
     reason: guidance
     note: "An authoring recommendation."
+  - location: sections/15-serialization.md#req-serialization-empty-values-preserved
+    reason: processing
+    note: >-
+      Serializers and JSON/YAML converters must preserve property presence and
+      values. Compare the input model with the decoded output to detect an
+      omitted property becoming an empty collection or the reverse.
   - location: sections/15-serialization.md#req-serialization-conversion
     reason: processing
-    note: "Checked for one document pair by scripts/test-serializations.mjs; concerns conversion tools."
+    note: "scripts/test-serializations.mjs compares a JSON and YAML pair and checks an empty-collection round trip. A single document cannot establish conversion fidelity."
   - location: sections/15-serialization.md#req-serialization-normalized-yaml-explicit
     reason: processing
     note: "Constrains producers that claim or are asked to use the output profile."

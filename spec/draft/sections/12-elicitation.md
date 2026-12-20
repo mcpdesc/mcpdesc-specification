@@ -4,11 +4,27 @@
 
 An Elicitation Declaration documents that fulfilling a Tool, Resource, Resource Template, or Prompt may require additional interaction with the user through the MCP client.
 
-Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. The array MAY be empty; an empty array declares no Elicitation Declarations and does not assert that no runtime interaction occurs. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
+Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
+
+Interpret this field independently for each primitive and its effective protocol scope. It applies to Tool invocation, Resource reads, reads of concrete Resources expanded from a Resource Template, and Prompt retrieval. It does not describe discovery operations.
+
+| Value | Meaning |
+| --- | --- |
+| Omitted | The description makes no assertion about whether MCP elicitation may occur. |
+| `[]` | No fulfillment path in this context and protocol scope uses MCP elicitation. |
+| Non-empty | Each listed interaction may occur where applicable. Other interactions may also occur. No entry is guaranteed on every call. |
+
+<a id="req-elicitations-empty-assertion"></a>A present empty array asserts that no applicable execution path uses MCP elicitation; it does not assert the absence of other forms of user interaction.
+
+<a id="req-elicitations-empty-author"></a>A producer MUST NOT derive `elicitations: []` solely from missing discovery metadata, a client that does not support elicitation, or executions in which no elicitation was observed. If the producer cannot justify the absence assertion and has no interaction to declare, it MUST omit the field.
+
+<a id="req-elicitations-nonempty-not-exhaustive"></a>Consumers MUST NOT infer that an unlisted interaction is impossible when `elicitations` is non-empty. A declaration describes a stable purpose, mode, and applicable form schema or known URL. Its message may be representative. Conditions such as `when` are descriptive, not executable predicates. Array order does not specify runtime order.
+
+A validator can detect contradictory statements in a description. It cannot certify that a deployed server honors an absence assertion.
 
 A Resource Template declaration applies to `resources/read` operations on concrete Resource URIs produced from that template. It does not describe elicitation during template discovery.
 
-An Elicitation Declaration describes stable server behavior, not the protocol-specific wire exchange. It does not assert that every request triggers the interaction or that every client can complete it. <a id="req-elicitation-not-capability"></a>Consumers MUST NOT treat an Elicitation Declaration by itself as an unconditional `clientRequirements.elicitation` requirement (see [Section 8.5](#85-primitive-client-capability-requirements)).
+An Elicitation Declaration describes stable server behavior, not the protocol-specific wire exchange. It does not assert that every request triggers the interaction or that every client can complete it. <a id="req-elicitation-not-capability"></a>Consumers MUST NOT treat an Elicitation Declaration by itself as an unconditional `clientRequirements.elicitation` requirement (see [Section 8.5](#85-primitive-client-capability-requirements)). The presence or absence of `clientRequirements` does not establish whether the server uses elicitation.
 
 ### 12.2 Elicitation Declaration Object
 

@@ -1,0 +1,8 @@
+{
+  "description": "An individual Resource Template request fails when the list is omitted.",
+  "document": "../fixtures/expected-valid/minimal-zero-primitives.json",
+  "protocolVersion": "2026-07-28",
+  "kind": "resourceTemplate",
+  "identifier": "test://resource/{id}",
+  "expectedError": "projection-declaration-not-applicable"
+}

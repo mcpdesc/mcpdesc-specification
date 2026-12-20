@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../rule-changes.schema.json#/$defs/manifest
+baseline:
+  snapshot: "0.9.0"
+
+# Oldest first. Array order breaks ties on the same day.
+origins:
+  - type: maintenance
+    id: draft-initialization
+    title: Initialize the 0.9.1 draft
+    introducedOn: "2026-12-06"
+    file: maintenance-draft-initialization.yaml
+    summary: Update four rule references to point to permanent proposal records after starting the draft from 0.9.0.
+
+  - type: proposal
+    id: "0038"
+    title: Primitive List Presence
+    introducedOn: "2026-12-07"
+    file: 0038.yaml
+    source: ../../proposal-snapshots/0038-primitive-list-presence.md
+    summary: Distinguish omitted root lists from empty lists during validation, projection and merge.
+
+  - type: proposal
+    id: "0037"
+    title: Empty Primitive Collection Attributes
+    introducedOn: "2026-12-07"
+    file: 0037.yaml
+    source: ../../proposal-snapshots/0037-empty-primitive-collection-attributes.md
+    summary: Allow empty optional collections and clarify which attributes compare equal to omission.
+
+  - type: proposal
+    id: "0039"
+    title: Elicitation List Presence
+    introducedOn: "2026-12-19"
+    file: 0039.yaml
+    source: ../../proposal-snapshots/0039-elicitation-list-presence.md
+    summary: Distinguish omitted, empty, and populated elicitation declarations; validate Tool-example conflicts and preserve the state in views and merges.

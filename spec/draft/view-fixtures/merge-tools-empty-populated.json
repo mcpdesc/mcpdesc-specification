@@ -1,0 +1,9 @@
+{
+  "description": "Only the later version declares search. The earlier view retains an empty list.",
+  "operation": "merge",
+  "inputs": [
+    "inputs/tools-empty-2025.json",
+    "inputs/tools-populated-2026.json"
+  ],
+  "expected": "expected/tools-scoped.json"
+}

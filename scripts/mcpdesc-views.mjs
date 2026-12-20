@@ -12,7 +12,6 @@ const primitiveCollections = new Set(['tools', 'resources', 'resourceTemplates',
 const emptyEquivalentPrimitiveAttributes = [
   'icons',
   'tags',
-  'elicitations',
   'examples',
   'interactionExamples',
   'completionExamples',

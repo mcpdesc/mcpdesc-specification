@@ -34,13 +34,14 @@ const schemaBytes = fs.readFileSync(schemaFile);
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 addFormats(ajv);
 const validate = ajv.compile(bundle.schema);
-const firstRule = bundle.catalog.rules[0];
+const activeRules = bundle.catalog.rules.filter((rule) => rule.status !== 'retired');
+const firstRule = activeRules[0];
 const versions = candidate.status.draft?.protocolVersions
   ?? JSON.parse(fs.readFileSync(path.join(root, candidate.schemaPath))).$defs.supportedProtocolVersion.enum;
-const independent = bundle.catalog.rules.filter((rule) => rule.applicability.protocolVersions === 'independent');
-assert.ok(independent.length > 0 && independent.length < bundle.catalog.rules.length);
+const independent = activeRules.filter((rule) => rule.applicability.protocolVersions === 'independent');
+assert.ok(independent.length > 0 && independent.length < activeRules.length);
 assert.ok(independent.some((rule) => rule.owner === 'mcp'));
-assert.ok(bundle.catalog.rules.some((rule) => rule.owner === 'mcpdesc' && rule.applicability.protocolVersions !== 'independent'));
+assert.ok(activeRules.some((rule) => rule.owner === 'mcpdesc' && rule.applicability.protocolVersions !== 'independent'));
 const dialectRule = bundle.catalog.rules.find((rule) => rule.id === 'json-schema.tool-schema.valid');
 assert.ok(dialectRule.applicability.schemaDialects.includes('https://json-schema.org/draft/2020-12/schema'));
 assert.ok(dialectRule.applicability.schemaDialects.includes('http://json-schema.org/draft-07/schema#'));

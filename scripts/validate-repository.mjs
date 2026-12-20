@@ -298,6 +298,17 @@ function checkIncludedProposalSnapshots(specificationPath) {
   if (uniqueListed.size !== listed.length) fail(`${manifestPath}: duplicate proposal snapshot link`);
   for (const filename of snapshots) {
     if (!uniqueListed.has(filename)) fail(`${manifestPath}: proposal snapshot is not listed: ${filename}`);
+    if (hasActiveDraft) {
+      const header = fs.readFileSync(path.join(directory, filename), 'utf8').split(/^##\s/m, 1)[0];
+      const location = `${snapshotDirectory}/${filename}`;
+      if (!/^- Related issues?: .*https:\/\/github\.com\/mcpdesc\/mcpdesc-specification\/issues\/[1-9]\d*(?=[),\s]|$)/m.test(header)) {
+        fail(`${location}: include a public issue URL under Related issues`);
+      }
+      const links = header.split(/\r?\n/).filter(line => line.startsWith('- Review PR:'));
+      if (links.length !== 1 || !/^- Review PR: https:\/\/github\.com\/mcpdesc\/mcpdesc-specification\/pull\/[1-9]\d* *$/.test(links[0])) {
+        fail(`${location}: include one Review PR with the full proposal pull request URL`);
+      }
+    }
     if (!hasActiveDraft && !fs.existsSync(path.join(root, 'proposals', filename))) {
       fail(`missing durable proposal record: proposals/${filename}`);
     }

@@ -259,7 +259,13 @@ for (const conversion of conversions.values()) {
     const full = path.join(released, directory);
     if (!fs.existsSync(full)) continue;
     for (const name of fs.readdirSync(full).filter((entry) => /\.(?:json|ya?ml)$/.test(entry))) {
-      if (!usedDocuments.has(path.join(full, name))) fail(`${conversionRel}: no case converts spec/${conversion.from}/${directory}/${name}`);
+      const sourcePath = path.join(full, name);
+      if (usedDocuments.has(sourcePath)) continue;
+      const source = decodeDocumentSource(fs.readFileSync(sourcePath, 'utf8'), documentFormatForPath(sourcePath), name);
+      const result = convert(source, conversion.from, conversion.to, [], `${conversionRel}: corpus spec/${conversion.from}/${directory}/${name}`);
+      if (result.status === 'unsupported' || result.status === 'invalid-source') {
+        fail(`${conversionRel}: corpus spec/${conversion.from}/${directory}/${name} cannot be converted (${result.status})`);
+      }
     }
   }
   for (const rule of conversion.rules) if (!coveredRules.has(rule.id)) fail(`${conversionRel}: no case is blocked by ${rule.id}`);

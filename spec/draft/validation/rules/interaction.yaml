@@ -1,11 +1,12 @@
 rules:
   - id: mcpdesc.tool.interaction.elicitation-consistency
-    title: "Match elicitation steps to their declaration"
+    title: "Keep elicitation steps consistent with declarations"
     description: >-
-      A Tool's elicitation step must agree with the named elicitation
-      declaration and its requested form. Accepted form content must satisfy
-      that schema, while declined or cancelled responses have different
-      content rules. Check the reference, request, and response together.
+      A Tool with an empty elicitations array cannot contain an elicitation
+      step in an interaction example. Otherwise, a step must agree with any
+      named declaration and its requested form. Accepted form content must
+      satisfy that schema, while declined or cancelled responses have different
+      content rules. Check the assertion, reference, request, and response.
     applicability:
       protocolVersions:
         "2024-11-05": applies
@@ -15,18 +16,20 @@ rules:
         "2026-07-28": applies
     owner: mcpdesc
     summary: >-
-      An elicitation step matches the Tool's named Elicitation Declaration, and
-      its response content is present exactly when an accepted form response
-      requires it and validates against the requested schema.
+      An elicitation step conflicts with an explicitly empty elicitations
+      array. A named step must match an applicable declaration. Accepted
+      form responses must validate against the requested schema.
     surface: Tool interaction example
     path: steps
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 9.4
+      - reference: MCP Description 0.9.1, Section 9.4
         locations:
           - sections/09-tools.md#req-interaction-elicitation-declaration
           - sections/09-tools.md#req-interaction-elicitation-response
+          - sections/09-tools.md#req-interaction-empty-elicitation
+          - sections/09-tools.md#req-interaction-empty-elicitation-diagnostic
     sources:
       - tier: 1
         reference: MCP 2025-06-18 to 2026-07-28 schema.ts, interface ElicitResult, content (present for accepted form responses)
@@ -42,6 +45,12 @@ rules:
         outcome: error
       - path: expected-valid/named-tool-interaction-examples.json
         pointer: /tools/0/interactionExamples
+        outcome: passes
+      - path: expected-invalid/interaction-example-elicitations-empty-conflict.json
+        pointer: /tools/0/interactionExamples/asks_for_assignee/steps/0
+        outcome: error
+      - path: expected-valid/interaction-example-elicitation-without-declaration.json
+        pointer: /tools/0/interactionExamples/unknown/steps/0
         outcome: passes
 
   - id: mcpdesc.tool.interaction.client-requirements-consistency
@@ -160,7 +169,8 @@ rules:
   - id: mcpdesc.tool.interaction.members
     title: "Shape Tool interaction examples and steps"
     description: >-
-      A Tool interaction example has input, ordered steps, and a result. Each
+      The interactionExamples map may be empty. Each scenario requires
+      input, at least one ordered step, and a result. Each
       step is an elicitation, sampling, or roots step with its request and
       response, and accepts only its defined properties.
     owner: mcpdesc
@@ -180,7 +190,7 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3 and 9.4
+      - reference: MCP Description 0.9.1, Sections 3.3 and 9.4
         locations:
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/09-tools.md#req-interaction-example-fields
@@ -205,7 +215,10 @@ rules:
     description: >-
       Interaction steps carry MCP values: elicitation requests and results,
       sampling requests, messages, and results, and roots lists. Each has the
-      members its MCP type requires and defines.
+      members its MCP type requires and defines. Sampling tools and
+      modelPreferences.hints may be empty where supported. A present tools
+      field is not treated as omitted; protocol and client-requirement checks
+      remain separate.
     owner: mcp
     summary: >-
       Elicitation, sampling, and roots requests and responses in interaction
@@ -237,10 +250,11 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.0, Sections 3.6 and 9.4
+      - reference: MCP Description 0.9.1, Sections 3.6 and 9.4
         locations:
           - sections/03-document-structure.md#req-carried-defined-fields
           - sections/09-tools.md#req-interaction-protocol-version-valid
+          - sections/09-tools.md#req-interaction-sampling-protocol-version
     sources:
       - tier: 1
         reference: "MCP 2025-11-25 and 2026-07-28 schema.ts, CreateMessageRequestParams, SamplingMessage, CreateMessageResult, ElicitRequestFormParams, ElicitResult, ListRootsResult, and Root"
@@ -271,3 +285,9 @@ rules:
       - path: expected-invalid/discriminated-union-members.json
         pointer: /tools/0/interactionExamples/invalid/steps/0
         outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /tools/1/interactionExamples/sampling/steps/0/request/tools
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /tools/1/interactionExamples/sampling/steps/0/request/modelPreferences/hints
+        outcome: passes

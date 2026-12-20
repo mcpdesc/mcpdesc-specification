@@ -9,7 +9,8 @@
 - Review PR: https://github.com/mcpdesc/mcpdesc-specification/pull/127
 - Related proposals: 0013; [Proposal 0037](https://github.com/mcpdesc/mcpdesc-specification/pull/125)
 - AI assistance disclosure: GitHub Copilot assisted with protocol research,
-  proposal analysis, drafting, and review preparation. The human contributor
+  proposal analysis, drafting, and review preparation. OpenAI Codex assisted with the draft
+  revision to native list projection and its tests. The human contributor
   remains responsible for review and decisions.
 
 ## Summary
@@ -31,9 +32,11 @@ the next release version. Frozen specification releases remain unchanged.
 
 MCP Description 0.9.0 permits root primitive lists to be omitted but rejects
 empty arrays. Omission makes no declaration rather than proving runtime
-absence, and a non-empty array need not be exhaustive. Consumers cannot
-distinguish an undeclared list from an explicit empty assertion, or rely on a
-non-empty list as complete.
+absence. It does not explicitly define whether a present list is complete for
+the context represented by the document. A described server surface can itself
+be narrower than everything a server implements or exposes at runtime.
+Consumers cannot distinguish an undeclared list from an explicit empty
+assertion, and the completeness scope of a present list is unstated.
 
 Authors can describe a server surface or record discovery in a particular
 authorization context. The same list assertion has different implications in
@@ -46,7 +49,7 @@ comparing a description with runtime behavior.
   lists for all four primitive kinds.
 - Explain both server-surface and observation interpretations without conflating
   discovery with invocation, retrieval, reading, or authorization.
-- Preserve list assertions through protocol projection and avoid silently
+- Preserve list assertions in Effective Protocol Views and avoid silently
   changing them in merge, serialization, or version conversion.
 - Keep empty attributes inside primitive declarations separate from root lists.
 
@@ -153,13 +156,32 @@ entry applies has an asserted empty list. A document cannot express unknown for
 one version and complete for another using that root field alone; use separate
 documents or a separately designed representation.
 
-Projection to a protocol version MUST preserve the three states. If a present
+An Effective Protocol View MUST preserve the three states. If a present
 non-empty list has no entry in the projected version, the projected list MUST
 be `[]`, not omitted. Merge MUST preserve each input's per-version assertions
 and MUST report a conflict when it cannot represent them faithfully. Merging
 observations from different authorization contexts or times MUST NOT silently
 promote them to a complete server surface. Detailed comparison and merge of
 separate observations are deferred to a separate proposal.
+
+### Native MCP projection
+
+Native list projection transforms the applicable declarations in the document.
+It does not reconstruct the server's discovery response. After source and
+protocol checks succeed, an omitted list, an explicit empty list and a list
+with no applicable entries all project to `[]`. A failure to project any
+applicable entry fails the entire list.
+
+Native primitive projection selects a single declaration by its selection
+attribute. If no declaration matches in the Effective Protocol View, the
+operation fails with `projection-declaration-not-applicable`.
+
+For example, if the document omits `tools`, projecting the Tool list returns
+`[]`. Projecting the Tool named `search` fails because there is no matching
+declaration to project.
+
+Consumers that need to distinguish omission from explicit emptiness must
+inspect the document or its Effective Protocol View before native projection.
 
 ## Schema impact
 
@@ -273,20 +295,22 @@ account. These are asserted completed listing results, not calls or reads.
 
 ## Compatibility
 
-Allowing empty root arrays is a structural relaxation in the next version, but
-making non-empty lists exhaustive is a semantic tightening. A 0.9.0 list may be
-partial even when its shape remains valid. This is a potentially breaking
-semantic change requiring review and an explicit compatibility decision. A new
-version also changes the `mcpdesc` discriminator and schema identity. Released
-validators continue to apply their own versions' semantics.
+Allowing empty root arrays is a structural relaxation in the next version.
+Clarifying that a present non-empty list is complete for its applicable context
+does not assert that it enumerates everything the server implements or exposes
+in other runtime contexts. The clarification does not require adding or
+removing declarations during migration. A new version also changes the
+`mcpdesc` discriminator and schema identity. Released validators continue to
+apply their own versions' semantics.
 
 ## Migration
 
-Do not silently relabel a partial list as complete or convert an omitted field
-to `[]`. Establish the external interpretation context and completeness first.
-Where they cannot be established, retain the older document version or omit
-the list in the new description. Conversion and projection must not confuse
-unknown and empty or silently lose a completeness assertion.
+Preserve each present list as declared when updating the document version. The
+0.9.1 meaning is completeness within the context represented by the document,
+not an assertion about every primitive the server may expose at runtime. Keep
+omitted fields omitted: converting omission to `[]` would add an assertion.
+Conversion and Effective Protocol Views must preserve the distinction between omitted and
+explicitly empty lists.
 
 ## Security and privacy considerations
 
@@ -298,10 +322,11 @@ must not be mistaken for an assertion about the full server surface.
 
 ## Alternatives considered
 
-- Keep 0.9.0 semantics, retaining partial lists but not expressing explicit
-  empty or exhaustive lists through the root fields.
-- Retain partial non-empty lists and add a separate completeness indicator;
-  consumers would interpret both the indicator and the list.
+- Keep the 0.9.0 omission and non-empty constraints, leaving completeness
+  within the represented context unstated and explicit emptiness unavailable.
+- Allow non-empty lists to be partial within the represented context and add a
+  separate completeness indicator; consumers would interpret both the indicator
+  and the list.
 - Define multiple contextual lists in one document now; this adds context
   matching, variant identity, per-context emptiness, and merge complexity that
   should be designed separately.
@@ -311,7 +336,7 @@ must not be mistaken for an assertion about the full server surface.
 Representation of per-version unknown versus empty lists and same-name
 context-dependent variants is deferred to a future contextual proposal. Detailed
 comparison and merge of separately observed documents are deferred to a
-separate proposal. This proposal still requires existing projection and merge
+separate proposal. This proposal still requires Effective Protocol View and merge
 implementations to preserve, or report conflicts for, assertions they process.
 
 ## Implementation and validation plan
@@ -324,7 +349,9 @@ implementations to preserve, or report conflicts for, assertions they process.
 3. Test omitted, empty, and complete non-empty lists for all four kinds and
    both interpretations, including protocol projection, empty projected views,
    failed and inconsistent observations, merge, and version conversion.
-4. Verify frozen releases and meaningful security empties remain unchanged;
+4. Check native list projection for omitted, empty, filtered and populated lists
+   of each type, and individual selection when a list is omitted.
+5. Verify frozen releases and meaningful security empties remain unchanged;
    run `npm test`.
 
 ## Decision record

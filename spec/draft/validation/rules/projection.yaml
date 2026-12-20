@@ -21,13 +21,19 @@ rules:
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.14, steps 1 and 2
+      - reference: MCP Description 0.9.1, Section 4.14.1
         locations:
           - sections/04-versioning.md#req-native-projection-source-valid
           - sections/04-versioning.md#req-native-projection-protocol-version-declared
     enforcement: external
     status: delegated
     fixtures:
+      - path: projection-fixtures/resources-list-invalid-source.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/tools-list-version-not-declared.json
+        pointer: /expectedError
+        outcome: error
       - path: projection-fixtures/tool-source-invalid.json
         pointer: /expectedError
         outcome: error
@@ -44,10 +50,9 @@ rules:
   - id: mcpdesc.projection.declaration-applicable
     title: "Select an applicable declaration for projection"
     description: >-
-      Native projection selects a Tool, Resource, Resource Template, or Prompt
-      by its identifier in one protocol view. A declaration outside that view
-      cannot be projected for that version. Check the identifier and the
-      declaration's inherited or explicit scope.
+      Individual projection selects a Tool or Prompt by name, a Resource
+      by uri or a Resource Template by uriTemplate. If the list is omitted
+      or no declaration matches in the selected view, selection fails.
     applicability:
       protocolVersions:
         "2024-11-05": applies
@@ -57,18 +62,30 @@ rules:
         "2026-07-28": applies
     owner: mcpdesc
     summary: >-
-      Native projection selects one declaration of the requested kind and
-      identifier in the Effective Protocol View for the protocol version.
+      Individual projection requires a matching declaration of the requested
+      type in the Effective Protocol View.
     surface: Native projection
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.14, step 3
+      - reference: MCP Description 0.9.1, Section 4.14.2
         locations:
           - sections/04-versioning.md#req-native-projection-declaration-applicable
     enforcement: external
     status: delegated
     fixtures:
+      - path: projection-fixtures/tools-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/resources-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/resource-templates-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
+      - path: projection-fixtures/prompts-selection-omitted.json
+        pointer: /expectedError
+        outcome: error
       - path: projection-fixtures/tool-not-applicable-2024-11-05.json
         pointer: /expectedError
         outcome: error
@@ -88,7 +105,9 @@ rules:
       failure returns no projected value. It is an implementation or
       specification defect, unless validation warned about the Tool schema
       under mcp.tool.schema.native-shape for that protocol version. A list
-      projection reports an undeclared list instead of treating it as empty.
+      projection returns [] for an omitted list, an empty list or a list
+      with no applicable entries. This result alone cannot establish
+      whether the server exposes primitives of that type.
     applicability:
       protocolVersions:
         "2024-11-05": applies
@@ -101,18 +120,20 @@ rules:
       A native projection keeps exactly the declaration fields that the MCP
       type defines in the protocol version, unchanged after reference resolution, and
       the value validates against the pinned MCP schema for that protocol version.
+      A list with no applicable declarations projects to an empty array.
+      If any entry fails, the whole list fails.
     surface: Tool, Resource, ResourceTemplate, Prompt
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.14, steps 4 to 6, no synthesis, and lists
+      - reference: MCP Description 0.9.1, Sections 4.14.3 to 4.14.5
         locations:
           - sections/04-versioning.md#req-native-projection-references-resolved
           - sections/04-versioning.md#req-native-projection-fields
           - sections/04-versioning.md#req-native-projection-postcondition
           - sections/04-versioning.md#req-native-projection-no-synthesis
           - sections/04-versioning.md#req-native-projection-lists
-          - sections/04-versioning.md#req-native-projection-list-unknown
+          - sections/04-versioning.md#req-native-projection-list-empty
           - sections/09-tools.md#req-tool-example-projection-omitted
           - sections/09-tools.md#req-interaction-projection-omitted
           - sections/04-versioning.md#req-native-projection-steps
@@ -176,9 +197,39 @@ rules:
         pointer: /expected
         outcome: passes
       - path: projection-fixtures/tools-list-undeclared.json
-        pointer: /expectedError
-        outcome: error
+        pointer: /expected
+        outcome: passes
       - path: projection-fixtures/tools-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/tools-list-scoped-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resources-list-undeclared.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resources-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resources-list-scoped-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resource-templates-list-undeclared.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resource-templates-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/resource-templates-list-scoped-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/prompts-list-undeclared.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/prompts-list-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: projection-fixtures/prompts-list-scoped-empty.json
         pointer: /expected
         outcome: passes
       - path: projection-fixtures/tool-boolean-property-schema-2026-07-28.json
@@ -211,27 +262,29 @@ rules:
       A single-version projection validates the source, keeps the declarations
       whose effective scope includes the protocol version, removes their scopes, and
       keeps everything else unchanged: security forms, examples, client
-      requirements, tags, extensions, and the components still referenced.
+      requirements, tags, extensions, elicitation presence, and the components
+      still referenced. An empty elicitation assertion is preserved; filtering
+      all entries from a populated list omits the list.
     applicability:
       protocolVersions: independent
     owner: mcpdesc
     summary: >-
       An Effective Protocol View is a valid document for one protocol version that keeps
       the applicable declarations and preserves their content, security
-      semantics, and referenced components.
+      semantics, elicitation presence, and referenced components.
     surface: Effective Protocol View
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.12, and the view requirements of Sections 3 to 17
+      - reference: MCP Description 0.9.1, Section 4.12, and the view requirements of Sections 3 to 17
         locations:
           - sections/04-versioning.md#req-view-projection
+          - sections/04-versioning.md#req-view-projection-elicitations
           - sections/04-versioning.md#req-view-projection-transports
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/03-document-structure.md#req-security-empties-preserved
           - sections/07-security.md#req-security-empty-distinction
           - sections/07-security.md#req-security-projection
-          - sections/15-serialization.md#req-serialization-empty-values-preserved
           - sections/09-tools.md#req-tool-example-views-preserved
           - sections/09-tools.md#req-interaction-views-preserved
           - sections/08-capabilities.md#req-client-requirements-views
@@ -290,6 +343,9 @@ rules:
       - path: view-fixtures/view-empty-primitive-attributes.json
         pointer: /expected
         outcome: passes
+      - path: view-fixtures/view-elicitations-filtered-empty.json
+        pointer: /expected
+        outcome: passes
     notes: >-
       Checked by the cases in view-fixtures/, which scripts/test-view-fixtures.mjs
       recomputes with the reference operations of scripts/mcpdesc-views.mjs.
@@ -301,22 +357,25 @@ rules:
       A merge validates every input, preserves primitive-list presence, requires equivalent views for a shared
       protocol version and equal unscoped metadata, collapses equivalent declarations,
       keeps differing ones as disjoint variants, renames colliding components,
-      and fails rather than guess when inputs conflict.
+      preserves the difference between omitted and empty elicitation lists, and
+      fails rather than guess when inputs conflict.
     applicability:
       protocolVersions: independent
     owner: mcpdesc
     summary: >-
       A merge result is valid, preserves every input protocol-version view, and fails
-      on any conflict it cannot represent faithfully.
+      on any conflict it cannot represent faithfully, including elicitation-list
+      presence conflicts.
     surface: Effective Protocol View
     kind: mcpdesc-semantic
     requirement: must
     specification:
-      - reference: MCP Description 0.9.0, Section 4.13, and the merge requirements of Sections 13, 14, and 17
+      - reference: MCP Description 0.9.1, Section 4.13, and the merge requirements of Sections 13, 14, and 17
         locations:
           - sections/04-versioning.md#req-merge-inputs
           - sections/04-versioning.md#req-merge-algorithm
           - sections/04-versioning.md#req-merge-equivalence
+          - sections/04-versioning.md#req-merge-elicitations
           - sections/04-versioning.md#req-merge-security
           - sections/04-versioning.md#req-merge-collections
           - sections/04-versioning.md#req-merge-primitive-presence
@@ -357,6 +416,30 @@ rules:
       - path: view-fixtures/merge-tag-catalog-conflict.json
         pointer: /expectedFailure
         outcome: error
+      - path: view-fixtures/merge-tools-both-omitted.json
+        pointer: /expected
+        outcome: passes
+      - path: view-fixtures/merge-tools-both-empty.json
+        pointer: /expected
+        outcome: passes
+      - path: view-fixtures/merge-tools-omitted-populated.json
+        pointer: /expectedFailure
+        outcome: error
+      - path: view-fixtures/merge-tools-empty-populated.json
+        pointer: /expected
+        outcome: passes
+      - path: view-fixtures/merge-tools-same-version-empty-populated.json
+        pointer: /expectedFailure
+        outcome: error
+      - path: view-fixtures/merge-tools-same-version-variants.json
+        pointer: /expectedFailure
+        outcome: error
+      - path: view-fixtures/merge-elicitations-same-version-conflict.json
+        pointer: /expectedFailure
+        outcome: error
+      - path: view-fixtures/merge-elicitations-disjoint-variants.json
+        pointer: /expected
+        outcome: passes
       - path: view-fixtures/merge-unscoped-conflict.json
         pointer: /expectedFailure
         outcome: error

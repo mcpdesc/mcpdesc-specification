@@ -1,7 +1,7 @@
 {
-  "description": "An omitted Tool list is unknown, not empty.",
+  "description": "An omitted Tool list projects to an empty array.",
   "document": "../fixtures/expected-valid/minimal-zero-primitives.json",
   "protocolVersion": "2026-07-28",
   "kind": "tool",
-  "expectedError": "projection-list-undeclared"
+  "expected": []
 }

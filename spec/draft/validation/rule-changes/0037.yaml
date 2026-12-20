@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../rule-changes.schema.json
+proposal: "0037"
+events:
+  - rule: mcpdesc.example.members
+    lifecycle: retired
+    changes:
+      - split
+      - editorial
+    summary: Separate primitive example checks from completion example checks.
+    replacedBy:
+      - mcpdesc.primitive-example.members
+      - mcpdesc.completion-example.members
+    diagnostic: Both successors retain schema-validation. Update filters that match the old ID.
+  - rule: mcpdesc.primitive-example.members
+    lifecycle: introduced
+    changes:
+      - split
+      - relaxation
+    summary: Validate local examples separately and accept empty maps on all four primitive types.
+    schema:
+      - "#/$defs/toolExamples"
+      - "#/$defs/resourceExamples"
+      - "#/$defs/resourceTemplateExamples"
+      - "#/$defs/promptExamples"
+    compatibility: Reusable component namespaces still require entries.
+  - rule: mcpdesc.completion-example.members
+    lifecycle: introduced
+    changes:
+      - split
+      - relaxation
+    summary: Validate completion examples separately and accept empty maps on Resource Templates and
+      Prompts.
+    schema:
+      - "#/$defs/completionExamples"
+    compatibility: Entries remain inline only.
+  - rule: mcp.icon.members
+    lifecycle: modified
+    changes:
+      - relaxation
+      - editorial
+      - reference
+      - evidence
+    summary: Allow empty icon arrays on Info, primitives and supported Resource Links.
+    schema:
+      - "#/$defs/icons"
+    compatibility: Preserve the presence of icons inside a carried Resource Link.
+  - rule: mcpdesc.document.schema
+    lifecycle: modified
+    changes:
+      - editorial
+      - reference
+      - evidence
+    summary: Clarify field-specific collection constraints and the boundary of root diagnostics.
+    requirements:
+      - req-primitive-attributes-empty-equivalent
+      - req-info-icons-stdio-args-empty-equivalent
+  - rule: mcpdesc.tags.references
+    lifecycle: modified
+    changes:
+      - reference
+    summary: Update the specification version cited for tag references.
+  - rule: mcpdesc.tool.members
+    lifecycle: modified
+    changes:
+      - relaxation
+      - editorial
+      - reference
+      - evidence
+    summary: Allow empty Tool tags and elicitations.
+    schema:
+      - "#/$defs/tool/properties/tags"
+      - "#/$defs/tool/properties/elicitations"
+    compatibility: >-
+      Under 0039, an empty elicitations array asserts that no applicable path
+      uses MCP elicitation. Omission makes no assertion.
+  - rule: mcpdesc.resource.members
+    lifecycle: modified
+    changes:
+      - relaxation
+      - editorial
+      - reference
+      - evidence
+    summary: Allow empty Resource and Resource Template tags and elicitations.
+    schema:
+      - "#/$defs/resource/properties/tags"
+      - "#/$defs/resourceTemplate/properties/tags"
+      - "#/$defs/resource/properties/elicitations"
+      - "#/$defs/resourceTemplate/properties/elicitations"
+    compatibility: >-
+      Under 0039, an empty elicitations array asserts that no applicable path
+      uses MCP elicitation. Omission makes no assertion.
+  - rule: mcpdesc.prompt.members
+    lifecycle: modified
+    changes:
+      - relaxation
+      - editorial
+      - reference
+      - evidence
+    summary: Allow empty Prompt tags, arguments, and elicitations. Check that elicitations remains an array.
+    schema:
+      - "#/$defs/prompt/properties/tags"
+      - "#/$defs/prompt/properties/arguments"
+      - "#/$defs/prompt/properties/elicitations"
+    compatibility: >-
+      Under 0039, an empty elicitations array asserts that no applicable path
+      uses MCP elicitation. Omission makes no assertion.
+  - rule: mcpdesc.tool.interaction.members
+    lifecycle: modified
+    changes:
+      - relaxation
+      - editorial
+      - reference
+      - evidence
+    summary: Allow an empty Tool interactionExamples map.
+    schema:
+      - "#/$defs/toolInteractionExamples"
+    compatibility: A declared scenario still requires at least one step.
+  - rule: mcp.interaction-message.members
+    lifecycle: modified
+    changes:
+      - relaxation
+      - editorial
+      - reference
+      - evidence
+    summary: Allow empty sampling tools and model preference hints where supported.
+    schema:
+      - "#/$defs/samplingCreateMessageRequest/properties/tools"
+      - "#/$defs/samplingModelPreferences/properties/hints"
+    compatibility: An explicit tools array still triggers protocol and capability checks.
+  - rule: mcpdesc.projection.native-schema
+    lifecycle: modified
+    changes:
+      - evidence
+    summary: Cover empty Prompt arguments and primitive icons in native projection fixtures.
+  - rule: mcpdesc.view.projection
+    lifecycle: modified
+    changes:
+      - behavior
+      - reference
+      - evidence
+    summary: Preserve already empty attributes and allow omission or emptiness after filtering the last
+      entry.
+    requirements:
+      - req-view-projection
+      - req-primitive-attributes-empty-equivalent
+    compatibility: Serialization fidelity is assessed separately by comparing input and output.
+  - rule: mcpdesc.view.merge
+    lifecycle: modified
+    changes:
+      - behavior
+      - evidence
+    summary: Treat omitted and empty declaration attributes as equivalent when merging.
+    requirements:
+      - req-merge-collections
+    compatibility: This includes Info icons and stdio args. Carried MCP values keep their own field presence.

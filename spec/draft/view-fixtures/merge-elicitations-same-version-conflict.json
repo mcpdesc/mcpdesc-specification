@@ -1,0 +1,9 @@
+{
+  "description": "Merge rejects omitted and empty elicitation declarations for the same protocol version.",
+  "operation": "merge",
+  "inputs": [
+    "inputs/elicitations-omitted-2025-11-25.json",
+    "inputs/elicitations-empty-2025-11-25.json"
+  ],
+  "expectedFailure": "req-merge-elicitations"
+}

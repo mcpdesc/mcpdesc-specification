@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../rule-changes.schema.json
+proposal: "0038"
+events:
+  - rule: mcpdesc.document.schema
+    lifecycle: modified
+    changes:
+      - relaxation
+    summary: Allow empty root lists for Tools, Resources, Resource Templates and Prompts.
+    requirements:
+      - req-root-fields
+      - req-primitive-list-completeness
+    schema:
+      - "#/properties/tools"
+      - "#/properties/resources"
+      - "#/properties/resourceTemplates"
+      - "#/properties/prompts"
+    diagnostic: Empty lists no longer trigger schema-validation.
+  - rule: mcpdesc.view.projection
+    lifecycle: modified
+    changes:
+      - behavior
+      - evidence
+    summary: Keep a present root list empty when filtering removes its last declaration.
+    requirements:
+      - req-view-projection
+  - rule: mcpdesc.view.merge
+    lifecycle: modified
+    changes:
+      - behavior
+      - editorial
+      - reference
+      - evidence
+    summary: Preserve root list presence for each protocol version.
+    requirements:
+      - req-merge-primitive-presence
+    diagnostic: Report a conflict when omitted and present lists cannot both be preserved.
+  - rule: mcpdesc.projection.native-schema
+    lifecycle: modified
+    changes:
+      - editorial
+      - reference
+      - evidence
+    summary: Clarify that omitted, empty and fully filtered lists project to an empty array.
+    requirements:
+      - req-native-projection-list-empty
+    compatibility: Omission keeps the 0.9.0 result. Inspect the source to distinguish it from explicit emptiness.
+  - rule: mcpdesc.projection.source-valid
+    lifecycle: modified
+    changes:
+      - reference
+      - evidence
+    summary: Cite the revised projection checks and add invalid-source and undeclared-version cases.
+  - rule: mcpdesc.projection.declaration-applicable
+    lifecycle: modified
+    changes:
+      - editorial
+      - reference
+      - evidence
+    summary: Clarify selection by name, URI or URI template when projecting one declaration.
+    requirements:
+      - req-native-projection-declaration-applicable

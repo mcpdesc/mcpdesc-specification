@@ -201,9 +201,10 @@ rules:
   - id: mcpdesc.example.members
     title: "Shape named example maps and example objects"
     description: >-
-      Named example maps are non-empty, use names matching ^[A-Za-z0-9._-]+$, and
-      hold an example object or a Reference Object. Each example object has its
-      required members, such as input and result, and only its defined properties.
+      Retired after 0.9.1 RC1. The combined structural check is now split
+      between mcpdesc.primitive-example.members for examples and
+      mcpdesc.completion-example.members for completionExamples.
+      Earlier catalogs retain their original diagnostic attribution.
     owner: mcpdesc
     summary: >-
       Example maps and Tool, Resource, Resource Template, Prompt, and completion
@@ -211,22 +212,6 @@ rules:
       properties.
     surface: Tool, Resource, Resource Template, Prompt, and completion examples
     kind: structural
-    documentSchema:
-      - "#/$defs/toolExamples"
-      - "#/$defs/toolExample"
-      - "#/$defs/resourceExamples"
-      - "#/$defs/resourceExample"
-      - "#/$defs/resourceTemplateExamples"
-      - "#/$defs/resourceTemplateExample"
-      - "#/$defs/promptExamples"
-      - "#/$defs/promptExample"
-      - "#/$defs/completionExamples"
-      - "#/$defs/completionExample"
-      - "#/$defs/completionArgument"
-      - "#/$defs/completionContext"
-    requirement: must
-    applicability:
-      protocolVersions: independent
     specification:
       - reference: MCP Description 0.9.0, Sections 9.3, 10.4, and 11.3
         locations:
@@ -248,11 +233,116 @@ rules:
           - sections/11-prompts.md#req-prompt-completion-example-closed
           - sections/11-prompts.md#req-prompt-completion-context-shape
     enforcement: internal
+    status: retired
+    fixtures:
+      - path: expected-invalid/component-extension-boundaries.json
+        pointer: "/components/toolExamples/x-map-extension"
+        outcome: error
+
+  - id: mcpdesc.primitive-example.members
+    title: "Check primitive examples and their maps"
+    description: >-
+      Tool, Resource, Resource Template and Prompt examples maps may be
+      empty. Each entry is an inline example or a reference to a reusable
+      example of the matching type.
+      Names match ^[A-Za-z0-9._-]+$. Each example object has its required
+      members and only its defined properties.
+    owner: mcpdesc
+    summary: >-
+      Primitive examples have valid names and conform to the entry shape
+      for their primitive type.
+    surface: Tool, Resource, Resource Template and Prompt examples
+    kind: structural
+    documentSchema:
+      - "#/$defs/toolExamples"
+      - "#/$defs/toolExample"
+      - "#/$defs/resourceExamples"
+      - "#/$defs/resourceExample"
+      - "#/$defs/resourceTemplateExamples"
+      - "#/$defs/resourceTemplateExample"
+      - "#/$defs/promptExamples"
+      - "#/$defs/promptExample"
+    requirement: must
+    applicability:
+      protocolVersions: independent
+    specification:
+      - reference: MCP Description 0.9.1, Sections 3.3, 9.3, 10.4 and 11.3
+        locations:
+          - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
+          - sections/09-tools.md#req-tool-example-fields
+          - sections/10-resources.md#req-resource-example-fields
+          - sections/10-resources.md#req-resource-template-example-fields
+          - sections/11-prompts.md#req-prompt-example-fields
+          - sections/09-tools.md#req-tool-examples-map
+          - sections/09-tools.md#req-tool-example-closed
+          - sections/10-resources.md#req-resource-examples-map
+          - sections/10-resources.md#req-resource-example-closed
+          - sections/11-prompts.md#req-prompt-examples-map
+          - sections/11-prompts.md#req-prompt-example-closed
+          - sections/11-prompts.md#req-prompt-example-arguments-shape
+    enforcement: internal
     status: internal
     fixtures:
       - path: expected-invalid/component-extension-boundaries.json
         pointer: "/components/toolExamples/x-map-extension"
         outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /tools/0/examples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /resources/0/examples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /resourceTemplates/0/examples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /prompts/0/examples
+        outcome: passes
+
+  - id: mcpdesc.completion-example.members
+    title: "Check inline completion examples"
+    description: >-
+      Resource Template and Prompt completionExamples maps may be empty.
+      Each value must be an inline Completion Example Object. Component
+      references are not allowed.
+      Names match ^[A-Za-z0-9._-]+$. Each example object has its required
+      members and only its defined properties.
+    owner: mcpdesc
+    summary: >-
+      Completion examples have valid names, required members and closed
+      argument and context objects.
+    surface: Resource Template and Prompt completion examples
+    kind: structural
+    documentSchema:
+      - "#/$defs/completionExamples"
+      - "#/$defs/completionExample"
+      - "#/$defs/completionArgument"
+      - "#/$defs/completionContext"
+    requirement: must
+    applicability:
+      protocolVersions: independent
+    specification:
+      - reference: MCP Description 0.9.1, Sections 3.3, 10.4.6 and 11.4
+        locations:
+          - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
+          - sections/10-resources.md#req-template-completion-examples-map
+          - sections/10-resources.md#req-template-completion-example-closed
+          - sections/10-resources.md#req-template-completion-context-shape
+          - sections/11-prompts.md#req-prompt-completion-examples-map
+          - sections/11-prompts.md#req-prompt-completion-example-closed
+          - sections/11-prompts.md#req-prompt-completion-context-shape
+    enforcement: internal
+    status: internal
+    fixtures:
+      - path: expected-invalid/malformed-completion-examples.json
+        pointer: /resourceTemplates/0/completionExamples/bad
+        outcome: error
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /resourceTemplates/0/completionExamples
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: /prompts/0/completionExamples
+        outcome: passes
 
   - id: mcp.example-result.members
     title: "Give example results their MCP result shape"

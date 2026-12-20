@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { stringify } from 'yaml';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -22,6 +23,13 @@ const jsonDocument = decodeDocumentSource(
 );
 assert.deepEqual(yamlDocument, jsonDocument);
 assert.deepEqual(validateDocument(yamlDocument), validateDocument(jsonDocument));
+
+// Conversion preserves the decoded model, even for merge-equivalent forms.
+const attributesPath = path.join(specificationRoot, 'fixtures/expected-valid/empty-primitive-attributes.json');
+const attributes = JSON.parse(fs.readFileSync(attributesPath, 'utf8'));
+const asYaml = decodeDocumentSource(stringify(attributes), 'yaml', 'attributes.yaml');
+assert.deepEqual(asYaml, attributes);
+assert.deepEqual(decodeDocumentSource(JSON.stringify(asYaml), 'json', attributesPath), attributes);
 
 const presenceYaml = decodeDocumentSource(
   `mcpdesc: ${candidateSpecification().version}\ninfo: {name: lists, version: 1.0.0, icons: []}\nprotocolVersions: ["2026-07-28"]\ntransports: [{type: stdio, command: server, args: []}]\ntools: []\nresources: []\nresourceTemplates: []\nprompts: []\nsecurity: []\n`,

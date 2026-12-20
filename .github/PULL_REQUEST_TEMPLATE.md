@@ -9,7 +9,9 @@ Please read CONTRIBUTING.md and GOVERNANCE.md before opening this pull request.
 
 ## Related issues and proposals
 
-<!-- Link the issue this addresses and any proposal under proposals/. -->
+<!-- Link the public issue. For a proposal, fill in Review PR in the
+proposal header once this PR opens. For an implementation, link the
+proposal PR and snapshot, then complete the relevant checks below. -->
 
 ## Compatibility classification
 
@@ -29,7 +31,15 @@ Please read CONTRIBUTING.md and GOVERNANCE.md before opening this pull request.
 - [ ] Examples or fixtures under `spec/draft/examples/`
 - [ ] `spec/draft/CHANGELOG.md`
 - [ ] Migration or compatibility notes
-- [ ] Proposal status
+- [ ] Snapshot listed in `spec/draft/PROPOSALS.md`
+- [ ] Snapshot issue, proposal PR and status verified against the proposal
+- [ ] Design and compatibility preserved, with substantive revisions linked to the proposal discussion
+
+## Validation rule impact
+
+<!-- Implementation PRs: check the manifest entry, link the proposal or maintenance YAML and list
+affected IDs. Check indirect schema and processing effects. Explain any
+missing or removed events, or why this PR has no rule impact. -->
 
 ## Checklist
 

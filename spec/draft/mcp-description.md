@@ -104,7 +104,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ### 2.2 Definitions
 
 **MCP Description Document**
-A document conforming to this specification that describes the complete server surface of an MCP server, or a partial surface corresponding to what's observed through a particular runtime context. The format of an MCP Description document may be JSON or YAML. Also a valid MCP Description document must conform to the JSON-compatible data model defined in Section 3.1.
+A document conforming to this specification that describes an MCP server surface within an applicable context. A document can omit information or describe a restricted context; each present root primitive list nevertheless asserts completeness within that context and the applicable protocol versions (Section 3.4). The document uses the JSON-compatible data model defined in Section 3.1, serialized as conforming JSON or YAML.
 
 **Server Surface**
 The durable, externally relevant characteristics and behavior of an MCP server that an MCP Description document can represent, including transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
@@ -116,7 +116,7 @@ A server surface represented by an MCP Description document. It does not need to
 The projection of an MCP Description document containing the declarations applicable to one MCP protocol version.
 
 **Applicable Context and Observation**
-This is the context to consider when reading an MCP Description document. The context may be complete which means that the full server surface is described, or partial when the document corresponds only to what 's observed for a particular access and/or runtime condictions - defined as an Observation.
+The external context used to interpret an MCP Description document: the intended server surface or a particular observation, including its authorization context and time. An observation may concern a restricted context, but each present root primitive list still asserts completeness within that context and the applicable protocol versions. It does not assert completeness across other contexts or prove current server behavior. No default interpretation or context field is defined (Section 3.4).
 
 **Primitive**
 A Tool, Resource, Resource Template, or Prompt declaration in an MCP Description. Indeed, the [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server) calls Tools, Resources, and Prompts server primitives.
@@ -190,7 +190,7 @@ Only `mcpdesc`, `info`, and non-empty `protocolVersions` are required at the doc
 
 <a id="req-ordinary-collections-omitted"></a>A producer MUST omit a non-empty-required collection when it has no entries, and a consumer MUST reject a present empty collection.
 
-The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. An empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
+The following optional primitive attributes MAY be empty: `icons`, `tags`, `elicitations`, and `examples` on each Tool, Resource, Resource Template, or Prompt; `interactionExamples` on a Tool; `completionExamples` on a Resource Template or Prompt; and `arguments` on a Prompt. For attributes other than `elicitations`, an empty array or map declares no entries, as does omission of the same attribute. This equivalence does not assert that corresponding runtime behavior is absent. In particular, omitted Prompt `arguments` and `arguments: []` both declare no Prompt arguments. The meaning of an empty `elicitations` array is defined in [Section 12.1](12-elicitation.md#121-purpose-and-placement). <a id="req-primitive-attributes-empty-equivalent"></a>Implementations MUST preserve empty values when they serialize, convert between JSON and YAML, or project a declaration that already contains them. Existing item validation, uniqueness, references, protocol-version availability, and scope rules continue to apply.
 
 Info `icons` and stdio transport `args` MAY also be empty. Omission and an empty array both declare no icons or command arguments, respectively; no icons declared does not assert runtime absence. <a id="req-info-icons-stdio-args-empty-equivalent"></a>Implementations MUST preserve these empty values when they serialize, convert between JSON and YAML, or project a description that already contains them.
 
@@ -215,7 +215,7 @@ Each root primitive list, `tools`, `resources`, `resourceTemplates`, or `prompts
 | Empty array | The list is empty. |
 | Non-empty array | The listed declarations form the complete list. |
 
-<a id="req-primitive-list-completeness"></a>A producer MUST NOT present a partial list as complete. <a id="req-primitive-absence"></a>Omission MUST NOT be interpreted as an empty list or as proof that no runtime context exposes primitives of that kind. A present list is an author assertion, not proof of current server behavior or authorization.
+<a id="req-primitive-list-completeness"></a>A present non-empty list MUST be complete for the applicable context and protocol versions. <a id="req-primitive-absence"></a>Omission MUST NOT be interpreted as an empty list or as proof that no runtime context exposes primitives of that kind. A present list is an author assertion, not proof of current server behavior or authorization.
 
 External context determines whether an assertion describes the intended server surface or a single observation, including its authorization context and time. No default interpretation or context field is defined. <a id="req-primitive-list-context"></a>A consumer lacking this context MUST NOT assume a server-wide assertion. <a id="req-primitive-list-security"></a>Consumers making security decisions MUST account for uncertainty in context, freshness, and trust. Discovery does not establish that a Tool was called, a Resource read, or a Prompt retrieved, or that those actions are authorized.
 
@@ -423,8 +423,10 @@ For protocol version `V`, the Effective Protocol View `P_V(D)` of document `D` c
 4. retain applicable transports, capabilities, primitives, and nested declarations;
 5. remove `protocolVersions` from retained declarations because applicability is unambiguous;
 6. preserve semantically significant empty values and inheritance, including security declarations;
-7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty primitive attribute listed in Section 3.3, and when filtering removes its last entry either omit it or retain its empty value; omit other ordinary declaration collections from which projection removes the last entry; and
+7. preserve omission of each root primitive list and retain a present list as an array, including `[]` when no entry applies; preserve an already-empty `elicitations` array, but omit a populated array when filtering removes its last declaration; for other primitive attributes listed in Section 3.3, preserve an already-empty value and either omit or retain the empty value after filtering; omit other ordinary declaration collections from which projection removes the last entry; and
 8. validate the projected document structurally and semantically for `V`.
+
+<a id="req-view-projection-elicitations"></a>An Effective Protocol View MUST preserve an explicit empty `elicitations` array. If protocol filtering removes every entry from a non-empty array, the view MUST omit `elicitations`; it MUST NOT create an empty-array assertion.
 
 Projection produces an ordinary conforming MCP Description document, not a second format. A present primitive list asserts completeness for every root protocol version, including an empty list for a version to which no entry applies. A single root field cannot express unknown for one version and complete for another. <a id="req-view-projection-transports"></a>It MUST NOT materialize transport-dependent inherited values onto a primitive unless the operation also selects a transport and defines that resolution.
 
@@ -444,32 +446,98 @@ P_V(merge(D_1, ..., D_n)) is semantically equivalent to D_V
 
 Semantic equivalence need not preserve property order, redundant scopes, array order where semantically insignificant, or the original choice between an omitted scope and an explicit full-parent scope. <a id="req-merge-security"></a>Merge tools MUST preserve the distinction among omitted `security`, `security: []`, and `security: [{}]`.
 
-Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. For every other ordinary declaration collection, a merge result MUST omit the collection when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+Omission contributes no entries to an ordinary declaration collection during merge. <a id="req-merge-collections"></a>For the primitive attributes listed in Section 3.3 other than `elicitations`, Info `icons`, and stdio `args`, omission and an empty array or map contribute the same zero entries; a merge result with no entries MAY omit the attribute or emit its empty value. If an ordinary declaration collection requires at least one entry when present, a merge result MUST omit it when it has no entries. This equivalence MUST NOT be applied to security declarations, protocol scopes, root primitive lists, carried MCP values, or other excluded fields. Merge output MUST satisfy transport protocol coverage whenever it contains `transports`.
+
+<a id="req-merge-elicitations"></a>An empty `elicitations` array and an omitted `elicitations` field are not equivalent. A merge MUST preserve this distinction across disjoint protocol scopes, using separate scoped primitive variants when needed. When same-version views differ in this state, merge MUST report a conflict under the Effective Protocol View equivalence requirement.
 
 <a id="req-merge-primitive-presence"></a>A merge MUST preserve each input's per-version primitive-list assertions and report a conflict when unknown and present states cannot be represented together. <a id="req-merge-primitive-context"></a>It MUST NOT silently promote observations from different authorization contexts or times to a complete server surface. External context is not encoded in the document; callers and consumers are responsible for establishing compatible contexts. Detailed multi-observation merge is outside this specification.
 
 ### 4.14 Native MCP Projection
 
-Native projection produces the MCP values that a server returns from `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` for one MCP protocol version. Unlike the Effective Protocol View (Section 4.12), its result is not an MCP Description document.
+Native MCP projection transforms the primitive declarations available in an MCP Description document into native MCP values for a selected MCP protocol version.
 
-Native projection `N_V(D, k, i)` takes a document `D`, an MCP protocol version `V`, a primitive kind `k` (Tool, Resource, Resource Template, or Prompt), and an identifier `i`. The identifier is the Tool `name`, Resource `uri`, Resource Template `uriTemplate`, or Prompt `name`, and is unique within `P_V(D)` (Sections 9.5, 10.5, and 11.5). <a id="req-native-projection-steps"></a>A conforming native projection implementation MUST:
+It supports four primitive types: Tool, Resource, Resource Template, and Prompt.
 
-1. <a id="req-native-projection-source-valid"></a>validate `D` and fail with `projection-source-invalid` when validation reports an error;
-2. <a id="req-native-projection-protocol-version-declared"></a>require `V` to occur in root `protocolVersions`, otherwise fail with `projection-protocol-version-not-declared`;
-3. <a id="req-native-projection-declaration-applicable"></a>select the declaration of kind `k` with identifier `i` in `P_V(D)`, otherwise fail with `projection-declaration-not-applicable`;
-4. <a id="req-native-projection-references-resolved"></a>resolve every Reference Object in Tool `inputSchema` and `outputSchema` (Section 17);
-5. <a id="req-native-projection-fields"></a>build the value from the declaration fields that the MCP type of `k` defines in `V`, copying each value unchanged, where Prompt `arguments` entries and `icons` entries keep only the fields that MCP `PromptArgument` and `Icon` define in `V`; and
-6. <a id="req-native-projection-postcondition"></a>validate the value against the definition of that MCP type in the pinned MCP `schema.json` of `V`, and fail with `projection-postcondition-failed`, without returning the value, when it does not validate.
+The result is a single native MCP value or an ordered list of native MCP values. These values correspond to the entries in the results of `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list`.
 
-Because validation already rejects fields that `V` does not define, step 5 removes only MCP Description metadata: `protocolVersions`, `examples`, `interactionExamples`, `completionExamples`, `tags`, `elicitations`, `deprecated`, `security`, `clientRequirements`, and the `x-*` specification extensions of the declaration, its Prompt arguments, and its icons. Embedded JSON Schema keywords in `inputSchema` and `outputSchema`, including `x-*` keywords and `x-mcp-header`, and `_meta` entries are copied unchanged.
+Native MCP projection does not perform server discovery or establish the completeness of the server surface. Unlike an Effective Protocol View (Section 4.12), its result is not an MCP Description document.
 
-<a id="req-native-projection-no-synthesis"></a>Native projection MUST NOT add a field that the declaration does not contain, materialize a protocol default, copy a value into another field, or rewrite a value. An absent annotation hint stays absent, `execution.taskSupport` is not set to `"forbidden"`, no `$schema` is inserted into an embedded schema, and a Prompt argument without `required` stays without it. `deprecated` has no MCP counterpart and is omitted rather than moved into `_meta` or `description`.
+#### 4.14.1 Projection Preconditions
 
-<a id="req-native-projection-lists"></a>When the root list for kind `k` is present, its list projection for `V` is the sequence of `N_V(D, k, i)` for every declaration of kind `k` in `P_V(D)`, in document order; an asserted empty list produces `[]`. A failure for any declaration fails the whole list. <a id="req-native-projection-list-unknown"></a>When that root list is omitted, a list projection MUST fail with `projection-list-undeclared` rather than return an empty list.
+<a id="req-native-projection-steps"></a>A conforming implementation MUST perform these checks in order for both individual and list projections:
 
-<a id="req-native-projection-no-repair"></a>A `projection-postcondition-failed` failure indicates a defect in this specification, its validator, or the implementation. The exception is a Tool and protocol version for which validation reports the warning of [Section 9.2](#req-tool-schema-native-shape). There, the failure reflects a restriction of the MCP `Tool` type that this specification reports but does not enforce. In either case, implementations MUST NOT repair the value.
+1. <a id="req-native-projection-source-valid"></a>Validate the source document. If validation reports an error, fail with `projection-source-invalid`.
+2. <a id="req-native-projection-protocol-version-declared"></a>Verify that the selected MCP protocol version appears in the root `protocolVersions` array. Otherwise, fail with `projection-protocol-version-not-declared`.
 
-The `projection-fixtures/` folder of this specification gives, for each kind and supported protocol version, the exact expected MCP value or failure, in the case format of `projection-fixtures/schema/projection-case.schema.json`. Values are compared as canonical JSON.
+Both operations use the Effective Protocol View for the selected protocol version (Section 4.12).
+
+#### 4.14.2 Native Primitive Projection
+
+Native primitive projection selects a single declaration and produces its corresponding native MCP value.
+
+| Primitive type | Root list | Selection attribute |
+|---|---|---|
+| Tool | `tools` | `name` |
+| Resource | `resources` | `uri` |
+| Resource Template | `resourceTemplates` | `uriTemplate` |
+| Prompt | `prompts` | `name` |
+
+The value of the selection attribute uniquely identifies a declaration of the selected type within the Effective Protocol View (Sections 9.5, 10.5, and 11.5).
+
+<a id="req-native-projection-declaration-applicable"></a>The implementation MUST select the declaration whose selection attribute matches the requested value and project it according to Section 4.14.4. If no declaration matches, the implementation MUST fail with `projection-declaration-not-applicable`.
+
+#### 4.14.3 Native List Projection
+
+<a id="req-native-projection-lists"></a>The implementation MUST project all applicable declarations of the selected primitive type according to Section 4.14.4 and return the resulting values in document order. If any declaration fails to project, the entire list projection MUST fail without returning a partial result.
+
+<a id="req-native-projection-list-empty"></a>After the checks in Section 4.14.1 succeed, the implementation MUST return an empty array if the corresponding root list:
+
+- is omitted,
+- is explicitly empty, or
+- contains no applicable declaration for the selected MCP protocol version.
+
+An empty projection result does not, by itself, establish that the server exposes no primitives of the selected type.
+
+#### 4.14.4 Native Value Construction
+
+For each selected declaration, the following requirements apply:
+
+1. <a id="req-native-projection-references-resolved"></a>The implementation MUST resolve every Reference Object in Tool `inputSchema` and `outputSchema` (Section 17).
+2. <a id="req-native-projection-fields"></a>The implementation MUST retain only the fields defined by the corresponding native MCP type for the selected protocol version. For Prompt arguments and icons, it MUST retain only the fields defined by MCP `PromptArgument` and `Icon`, respectively. It MUST preserve the retained values after reference resolution and field selection.
+3. <a id="req-native-projection-postcondition"></a>The implementation MUST validate the resulting value against the corresponding type in the pinned MCP `schema.json` for the selected protocol version. If validation fails, the projection MUST fail with `projection-postcondition-failed` and return no value.
+
+**MCP Description metadata**
+
+Native projection excludes the following MCP Description metadata:
+
+- `protocolVersions`, `examples`, `interactionExamples`, and `completionExamples`
+- `tags`, `elicitations`, `deprecated`, `security`, and `clientRequirements`
+- `x-*` specification extensions on declarations, Prompt arguments, and icons
+
+**Embedded schemas and metadata**
+
+Embedded JSON Schema keywords in `inputSchema` and `outputSchema`, including `x-*` keywords and `x-mcp-header`, are preserved unchanged after reference resolution. Entries in `_meta` are also preserved unchanged.
+
+**Value preservation**
+
+<a id="req-native-projection-no-synthesis"></a>Native projection MUST NOT add a field that the declaration does not contain, materialize a protocol default, copy a value into another field, or rewrite a value.
+
+For example, an absent annotation hint stays absent. An omitted `execution.taskSupport` is never set to `"forbidden"`. No `$schema` is inserted into an embedded schema. A Prompt argument without `required` stays without it.
+
+The `deprecated` attribute has no native MCP counterpart. It is omitted and is not transferred to `_meta` or `description`.
+
+#### 4.14.5 Projection Failures
+
+| Diagnostic code | Condition |
+|---|---|
+| `projection-source-invalid` | The source document fails validation. |
+| `projection-protocol-version-not-declared` | The selected protocol version is not declared. |
+| `projection-declaration-not-applicable` | No declaration matches an individual projection request. |
+| `projection-postcondition-failed` | A projected value fails native MCP schema validation. |
+
+<a id="req-native-projection-no-repair"></a>A postcondition failure indicates a defect in this specification, its validator, or the projection implementation. An exception applies when validation reports the [Section 9.2 warning](#req-tool-schema-native-shape) for the Tool schema and selected protocol version. In that case, the failure reflects a restriction of the native MCP `Tool` type that MCP Description reports but does not enforce. In either case, implementations MUST NOT repair the value.
+
+The `projection-fixtures/` directory provides expected native MCP values and failures for each primitive type and supported protocol version. Cases conform to `projection-fixtures/schema/projection-case.schema.json`. Values are compared as canonical JSON.
 
 ## 5. Info Object
 
@@ -1022,6 +1090,8 @@ The scenario is illustrative and non-exhaustive. It asserts only that the shown 
 
 An `elicitation` step MAY contain `declaration`, naming an Elicitation Declaration on the same Tool. <a id="req-interaction-elicitation-declaration"></a>When present, the request mode and the request schema or known URL MUST be compatible with that declaration after local reference resolution. <a id="req-interaction-elicitation-response"></a>For `mode: "form"`, an accepted response MUST contain `content` conforming to the request schema; declined and cancelled responses MUST NOT contain `content`. For `mode: "url"`, the response MUST omit `content`.
 
+<a id="req-interaction-empty-elicitation"></a>A Tool with `elicitations: []` MUST NOT contain an `interactionExamples` step of type `elicitation`, whether or not the step names a declaration. <a id="req-interaction-empty-elicitation-diagnostic"></a>A validator MUST report this conflict at the step and identify the empty `elicitations` field. When the Tool omits `elicitations` or has a non-empty array, an unnamed step is permitted subject to the existing step constraints; a named step MUST resolve to an applicable declaration and agree with it.
+
 <a id="req-interaction-response-closed"></a>The Elicitation Interaction Response Object is closed. It MUST NOT contain fields other than `action`, `content`, and `_meta`. The action rules above determine when `content` is permitted. This closure applies to the response value in a Tool Interaction Example, not to the native MCP response received at runtime.
 
 <a id="req-interaction-sampling-protocol-version"></a>A `sampling` step request uses the native `sampling/createMessage` parameter field names and constraints of every MCP protocol version in the containing Tool's effective protocol scope, excluding JSON-RPC, transport, task, and Multi Round-Trip Request framing. The request includes the required `messages` and `maxTokens`. It MAY include model preferences, system prompt, context inclusion, stop sequences, temperature, metadata, and Tool-related fields where the applicable protocol versions support them. Its response uses the native completed sampling result field names and constraints of every applicable protocol version, excluding JSON-RPC and task framing.
@@ -1524,11 +1594,27 @@ prompts:
 
 An Elicitation Declaration documents that fulfilling a Tool, Resource, Resource Template, or Prompt may require additional interaction with the user through the MCP client.
 
-Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. The array MAY be empty; an empty array declares no Elicitation Declarations and does not assert that no runtime interaction occurs. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
+Tool, Resource, Resource Template, and Prompt Objects MAY contain an `elicitations` array of Elicitation Declaration Objects. <a id="req-elicitations-entries"></a>Each present entry MUST be a valid Elicitation Declaration Object.
+
+Interpret this field independently for each primitive and its effective protocol scope. It applies to Tool invocation, Resource reads, reads of concrete Resources expanded from a Resource Template, and Prompt retrieval. It does not describe discovery operations.
+
+| Value | Meaning |
+| --- | --- |
+| Omitted | The description makes no assertion about whether MCP elicitation may occur. |
+| `[]` | No fulfillment path in this context and protocol scope uses MCP elicitation. |
+| Non-empty | Each listed interaction may occur where applicable. Other interactions may also occur. No entry is guaranteed on every call. |
+
+<a id="req-elicitations-empty-assertion"></a>A present empty array asserts that no applicable execution path uses MCP elicitation; it does not assert the absence of other forms of user interaction.
+
+<a id="req-elicitations-empty-author"></a>A producer MUST NOT derive `elicitations: []` solely from missing discovery metadata, a client that does not support elicitation, or executions in which no elicitation was observed. If the producer cannot justify the absence assertion and has no interaction to declare, it MUST omit the field.
+
+<a id="req-elicitations-nonempty-not-exhaustive"></a>Consumers MUST NOT infer that an unlisted interaction is impossible when `elicitations` is non-empty. A declaration describes a stable purpose, mode, and applicable form schema or known URL. Its message may be representative. Conditions such as `when` are descriptive, not executable predicates. Array order does not specify runtime order.
+
+A validator can detect contradictory statements in a description. It cannot certify that a deployed server honors an absence assertion.
 
 A Resource Template declaration applies to `resources/read` operations on concrete Resource URIs produced from that template. It does not describe elicitation during template discovery.
 
-An Elicitation Declaration describes stable server behavior, not the protocol-specific wire exchange. It does not assert that every request triggers the interaction or that every client can complete it. <a id="req-elicitation-not-capability"></a>Consumers MUST NOT treat an Elicitation Declaration by itself as an unconditional `clientRequirements.elicitation` requirement (see [Section 8.5](#85-primitive-client-capability-requirements)).
+An Elicitation Declaration describes stable server behavior, not the protocol-specific wire exchange. It does not assert that every request triggers the interaction or that every client can complete it. <a id="req-elicitation-not-capability"></a>Consumers MUST NOT treat an Elicitation Declaration by itself as an unconditional `clientRequirements.elicitation` requirement (see [Section 8.5](#85-primitive-client-capability-requirements)). The presence or absence of `clientRequirements` does not establish whether the server uses elicitation.
 
 ### 12.2 Elicitation Declaration Object
 
@@ -1903,14 +1989,15 @@ A JSON document and a YAML document that decode to the same JSON-compatible data
 
 MCP Description-defined properties do not accept `null`; a property without a value is omitted. A `null` inside a JSON-compatible value, such as an example value, an extension value, or `_meta`, is data and is preserved.
 
-<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty, and their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
+<a id="req-serialization-empty-collections"></a>An ordinary declaration collection required to be non-empty MUST be omitted when it has no entries (see [Section 3.3](#33-optional-sections-and-ordinary-collections)); an explicit empty array or object is not conforming. The primitive attributes, Info `icons`, and stdio `args` listed in Section 3.3 MAY instead be empty. Except for `elicitations`, their empty and omitted forms declare the same zero entries. <a id="req-serialization-empty-values-preserved"></a>Serialization and JSON/YAML conversion MUST preserve property presence and values, including these empty attributes; they MUST NOT normalize an explicit empty attribute to omission or omission to an empty value. These forms remain distinct in serialized data:
 
 - `security: []` clears inherited security, while omitting `security` inherits it.
 - `security: [{}]` allows anonymous access as an alternative.
 - An empty scope array in a Security Requirement Object is significant.
+- `elicitations: []` asserts that no applicable fulfillment path uses MCP elicitation. Omission makes no assertion (see [Section 12.1](12-elicitation.md#121-purpose-and-placement)).
 - An empty root primitive list asserts emptiness, while omission makes no list assertion.
 
-For the listed attributes, omitted and empty forms are semantically equivalent only for their declared entries; this does not make their serialized data, hashes, or signatures identical.
+Even when omission and an empty collection have the same meaning, their serialized data differ. Do not assume their hashes or signatures are identical.
 
 <a id="req-serialization-value-formats"></a>String values MUST be valid JSON strings after decoding. URI values MUST conform to [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986). Email values SHOULD conform to [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322). Date values MUST conform to ISO 8601.
 
@@ -2489,7 +2576,9 @@ inline values, or convert between relative and absolute references.
 
 ## Appendix A: Icon Object
 
-<a id="req-icon-fields"></a>The Icon object describes an icon for UI display. Several objects in this specification use it.
+<a id="req-icon-fields"></a>Icons are optional presentation metadata for human-facing user interfaces. They do not define the functional behavior of a server or primitive.
+
+The Info Object can provide icons for the server. Tools, Resources, Resource Templates, and Prompts can each provide their own icons. An MCP Resource Link in an example can also carry icons when the applicable MCP type supports them.
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|

@@ -309,6 +309,17 @@ for (const directory of ['examples', 'fixtures']) {
       corpus++;
       continue;
     }
+    if (relative === 'expected-invalid/interaction-example-elicitations-empty-conflict.json') {
+      assert.equal(baselineAjv.getSchema(baselineExports.document)(document), false,
+        'The frozen baseline rejects the empty elicitation array introduced by Proposal 0037');
+      for (const { runtime, standalone } of modes) {
+        assert.equal(runtime.document(document), true);
+        assert.equal(standalone.document(document), true);
+      }
+      accepted++;
+      corpus++;
+      continue;
+    }
     if (relative === 'expected-invalid/elicitation-response-unknown-member.json') {
       assert.equal(baselineAjv.getSchema(baselineExports.document)(document), true);
       for (const { runtime, standalone } of modes) {

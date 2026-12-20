@@ -1,0 +1,7 @@
+{
+  "description": "Projection omits a populated elicitation list when all declarations are outside the selected protocol scope.",
+  "operation": "view",
+  "inputs": ["inputs/elicitations-scoped.json"],
+  "protocolVersion": "2026-07-28",
+  "expected": "expected/elicitations-filtered-empty-view.json"
+}

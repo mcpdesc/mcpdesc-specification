@@ -7,6 +7,7 @@
 // Effective Protocol View test half of `npm test`.
 
 import assert from 'node:assert/strict';
+import { primitiveListMergeCases } from './primitive-list-merge-cases.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -66,6 +67,7 @@ for (const [property, emptyValue] of [
   const invalid = { ...partial, [property]: emptyValue };
   assert.equal(validate(invalid), false, `${property} must be non-empty when present`);
 }
+const elicitationCases = { success: 0, conflict: 0 };
 const emptyInputSchema = { type: 'object', additionalProperties: false };
 for (const [label, document] of [
   ['tool.icons', { ...partial, tools: [{ name: 'tool', inputSchema: emptyInputSchema, icons: [] }] }],
@@ -91,7 +93,78 @@ for (const [label, document] of [
 ]) {
   assertStructurallyConforming(document);
   assert.equal(semanticValidateDocument(document).some((diagnostic) => diagnostic.severity === 'error'), false, `${label} must be permitted to be empty`);
+
+  const [kind, field] = label.split('.');
+  const collection = kind + 's';
+  const omitted = structuredClone(document);
+  delete omitted[collection][0][field];
+  const version = document.protocolVersions[0];
+  const view = projectProtocolView(document, version);
+  assert.deepEqual(view[collection][0][field], document[collection][0][field], label);
+  assert.equal(Object.hasOwn(projectProtocolView(omitted, version)[collection][0], field), false, label);
+
+  if (field === 'elicitations') {
+    const populated = structuredClone(document);
+    populated[collection][0].elicitations = [{
+      name: 'choose_option',
+      mode: 'form',
+      message: 'Which option should we use?',
+      requestedSchema: {
+        type: 'object',
+        properties: { option: { type: 'string' } },
+        required: ['option']
+      }
+    }];
+    const alternative = structuredClone(populated);
+    alternative[collection][0].elicitations[0].name = 'choose_alternative';
+    const states = [omitted, document, populated, alternative];
+    const scoped = (state, protocol) => ({ ...structuredClone(state), protocolVersions: [protocol] });
+    for (const [left, a] of states.entries()) {
+      for (const [right, b] of states.entries()) {
+        assert.equal(semanticallyEquivalent(a, b), left === right, label);
+        for (const shared of [true, false]) {
+          const inputs = [scoped(a, '2025-11-25'), scoped(b, shared ? '2025-11-25' : '2026-07-28')];
+          const context = `${label} ${left}/${right}, shared version: ${shared}`;
+          if (shared && left !== right) {
+            assert.throws(() => mergeProtocolDescriptions(structuredClone(inputs)),
+              /Conflicting Effective Protocol Views/, context);
+            elicitationCases.conflict++;
+            continue;
+          }
+          // Check both input orders for each assignment of states to disjoint versions.
+          for (const pair of shared ? [inputs] : [inputs, [...inputs].reverse()]) {
+            const combined = mergeProtocolDescriptions(structuredClone(pair));
+            assert.deepEqual(errorCodes(combined), [], context);
+            if (left !== right) assert.equal(combined[collection].length, 2, context);
+            for (const input of pair) {
+              const recovered = projectProtocolView(combined, input.protocolVersions[0]);
+              assert.ok(semanticallyEquivalent(recovered, input), context);
+              assert.deepEqual(recovered[collection][0].elicitations, input[collection][0].elicitations, context);
+            }
+          }
+          elicitationCases.success++;
+        }
+      }
+    }
+    continue;
+  }
+
+  assert.ok(semanticallyEquivalent(document, omitted), label);
+  for (const inputs of [[document, omitted], [omitted, document]]) {
+    const merged = mergeProtocolDescriptions(inputs);
+    assert.equal(merged[collection].length, 1, label);
+    assert.ok(semanticallyEquivalent(projectProtocolView(merged, version), view), label);
+  }
+  const earlier = { ...omitted, protocolVersions: ['2025-11-25'] };
+  const combined = mergeProtocolDescriptions([earlier, document]);
+  for (const input of [earlier, document]) {
+    const recovered = projectProtocolView(combined, input.protocolVersions[0]);
+    assert.ok(semanticallyEquivalent(recovered, input), label);
+  }
 }
+assert.deepEqual(elicitationCases, { success: 80, conflict: 48 });
+console.log('Elicitation merge: 128 cases passed (80 round trips, 48 conflicts).');
+
 for (const [label, document] of [
   ['capabilities.extensions', { ...partial, capabilities: [{ extensions: {} }] }],
   ['prompt.clientRequirements', { ...partial, prompts: [{ name: 'prompt', clientRequirements: {} }] }]
@@ -167,6 +240,28 @@ for (const [collection, declaration] of Object.entries(scopedPrimitiveEntries)) 
   assert.ok(semanticallyEquivalent(projectProtocolView(mergedViews, '2026-07-28'), later));
 }
 
+// Section 4.13: reject the intended conflict, or recover both original views.
+const mergeFailures = {
+  'req-merge-primitive-presence': /Conflicting .* list presence/,
+  'req-merge-equivalence': /Conflicting Effective Protocol Views/
+};
+const mergeCounts = { success: 0, 'req-merge-primitive-presence': 0, 'req-merge-equivalence': 0 };
+for (const { label, expected, inputs } of primitiveListMergeCases()) {
+  const merge = () => mergeProtocolDescriptions(structuredClone(inputs));
+  if (expected === 'success') {
+    const result = merge();
+    for (const input of inputs) {
+      const view = projectProtocolView(result, input.protocolVersions[0]);
+      assert.ok(semanticallyEquivalent(view, input), label + ' round trip for ' + input.protocolVersions[0]);
+    }
+  } else {
+    assert.throws(merge, mergeFailures[expected], label);
+  }
+  mergeCounts[expected]++;
+}
+assert.deepEqual(mergeCounts, { success: 56, 'req-merge-primitive-presence': 24, 'req-merge-equivalence': 48 });
+console.log('Primitive list merge: 128 cases passed (56 round trips, 24 presence conflicts, 48 view conflicts).');
+
 function toolSchemaDocument(protocolVersions, inputSchema) {
   return {
     ...structuredClone(partial),
@@ -199,9 +294,20 @@ for (const version of ['2025-11-25', '2026-07-28']) {
 const projectedNativeCollections = projectProtocolView(emptyNativeCollections, '2026-07-28');
 assert.deepEqual(projectedNativeCollections.tools[1].interactionExamples.sampling.steps[0].request, samplingRequest);
 assert.deepEqual(projectedNativeCollections.tools[1].examples['resource-link'].result.content[0].icons, []);
-const withoutSamplingTools = structuredClone(emptyNativeCollections);
-delete withoutSamplingTools.tools[1].interactionExamples.sampling.steps[0].request.tools;
-assert.equal(semanticallyEquivalent(emptyNativeCollections, withoutSamplingTools), false);
+// Empty collections inside carried MCP values retain their own field presence.
+for (const path of [
+  ['interactionExamples', 'sampling', 'steps', 0, 'request', 'tools'],
+  ['interactionExamples', 'sampling', 'steps', 0, 'request', 'modelPreferences', 'hints'],
+  ['examples', 'resource-link', 'result', 'content', 0, 'icons']
+]) {
+  const omitted = structuredClone(projectedNativeCollections);
+  const parent = path.slice(0, -1).reduce((value, key) => value[key], omitted.tools[1]);
+  delete parent[path.at(-1)];
+  assert.deepEqual(errorCodes(omitted), [], path.join('.'));
+  assert.equal(semanticallyEquivalent(projectedNativeCollections, omitted), false, path.join('.'));
+  assert.throws(() => mergeProtocolDescriptions([projectedNativeCollections, omitted]),
+    /Conflicting Effective Protocol Views/, path.join('.'));
+}
 const invalidSamplingCollections = structuredClone(emptyNativeCollections);
 invalidSamplingCollections.tools[1].interactionExamples.sampling.steps[0].request.modelPreferences.hints = [5];
 assert.ok(errorCodes(invalidSamplingCollections).length > 0);

@@ -30,7 +30,7 @@ Do not remove existing copyright, license, origin, or attribution notices.
 A non-trivial specification change should include:
 
 1. a corresponding public issue explaining the problem and use cases;
-2. a proposal authored for review and captured exactly under `spec/draft/proposal-snapshots/` when design choices or compatibility are involved;
+2. a proposal authored for review and captured under `spec/draft/proposal-snapshots/` when design choices or compatibility are involved;
 3. normative text updates;
 4. corresponding JSON Schema changes;
 5. positive and negative examples or fixtures;
@@ -39,7 +39,20 @@ A non-trivial specification change should include:
 
 A schema change without corresponding specification text and examples is incomplete.
 
-Every proposal corresponds to a public issue. Its normative changes are implemented first in the active development version under `spec/draft/`, with a copy of the proposal placed under `spec/draft/proposal-snapshots/` and listed in `spec/draft/PROPOSALS.md`. Inclusion means the proposal is implemented for that specification version; Git history records when the copy was added or changed. Once accepted, the proposal becomes a durable decision record under the root `proposals/` directory. See the proposal workflow in [`GOVERNANCE.md`](GOVERNANCE.md).
+Use the [proposal template](proposals/0000-template.md). Link the public issue,
+then fill in `Review PR` once the proposal PR opens. On implementation, keep
+both links in the snapshot and list it in `spec/draft/PROPOSALS.md`. Review
+the design and compatibility commitments even when the wording differs.
+Inclusion records implementation. Acceptance follows the
+[proposal workflow](GOVERNANCE.md#how-a-proposal-moves-through-the-process).
+
+### Record rule changes as you implement them
+
+Use [the history guide](scripts/README.md#rule-history) to add or update
+one event per rule and origin in the same PR as the change. Include wording,
+reference and fixture edits. Check shared schemas and operation semantics
+even when no YAML rule changed. Explain any conclusion of no rule impact.
+Update the source manifest alongside its contribution. Review the event again after changes requested during review.
 
 ## Compatibility classification
 

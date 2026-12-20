@@ -47,6 +47,8 @@ rules:
     description: >-
       A Prompt has a name, and each argument has a name. Both accept only the
       properties of their Section 11 tables, each with its defined type.
+      The tags array may be empty. Tag names must be unique strings.
+      Omitted and empty arguments arrays both declare no arguments.
     owner: mcpdesc
     summary: >-
       Prompt and Prompt Argument Objects have their required fields, defined
@@ -60,7 +62,7 @@ rules:
     applicability:
       protocolVersions: independent
     specification:
-      - reference: MCP Description 0.9.1 Draft 1, Sections 3.3, 11.1, and 11.2
+      - reference: MCP Description 0.9.1, Sections 3.3, 11.1, 11.2 and 13
         locations:
           - sections/03-document-structure.md#req-primitive-attributes-empty-equivalent
           - sections/11-prompts.md#req-prompt-fields
@@ -71,5 +73,14 @@ rules:
     status: internal
     fixtures:
       - path: expected-valid/empty-primitive-attributes.json
-        pointer: "/prompts/0"
+        pointer: "/prompts/0/tags"
         outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/prompts/0/arguments"
+        outcome: passes
+      - path: expected-valid/empty-primitive-attributes.json
+        pointer: "/prompts/0/elicitations"
+        outcome: passes
+      - path: expected-invalid/prompt-elicitations-not-array.json
+        pointer: "/prompts/0/elicitations"
+        outcome: error

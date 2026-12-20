@@ -21,9 +21,10 @@ When those sources disagree, the workflow controls CI triggering, `package.json`
 | [`test-schema-publication.mjs`](test-schema-publication.mjs) | Invoked by `npm test` and `npm run test:publication`; therefore also runs in repository CI. | Exercises the schema-publication verifier with in-process HTTP responses and pure checks only; it never depends on the live mcpdesc.org endpoint. |
 | [`test-discriminated-unions.mjs`](test-discriminated-unions.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | Checks Proposal 0034's eight discriminator-driven unions against inverse-reconstructed, hash-pinned RC.1 definitions, with valid seeds for every tag, field mutations, combinatorial transports, non-objects, and the draft document corpus. Compares AJV runtime and generated standalone acceptance and raw diagnostics in all-errors and first-error modes; executes standalone code with dynamic compilation disabled and verifies candidate diagnostic cleanup, rule attribution, and rule results. This does not replace downstream browser entry-point or editor integration tests. |
 | [`test-export-validator-snapshot.mjs`](test-export-validator-snapshot.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | Exports the candidate selector (the active draft snapshot, otherwise a dated stable protocol version) from a temporary tagged repository and verifies manifest digests, schema identity, runtime behavior, and fixtures, including that exported projection cases resolve their source documents and exported view cases their inputs and expected documents in the bundle. It also guards the frozen 0.8.0 schema bytes. |
-| [`test-projection-fixtures.mjs`](test-projection-fixtures.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | Checks the native projection cases in `projection-fixtures/` (Section 4.14) without implementing projection: source validity, protocol version and declaration selection, each expected value against the pinned MCP `schema.json` type, exactly the declaration's fields without MCP Description fields, unchanged after reference resolution, document order in lists, that each postcondition failure case selects a value failing its pinned type, and coverage of every kind, supported protocol version, projection error, and at least one postcondition failure. |
+| [`test-projection-fixtures.mjs`](test-projection-fixtures.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | Checks the native projection cases in `projection-fixtures/` (Section 4.14) without implementing projection: source validity, protocol version and declaration selection, each expected value against the pinned MCP `schema.json` type, exactly the declaration's fields without MCP Description fields, unchanged after reference resolution, document order in lists, that each postcondition failure case selects a value failing its pinned type, and coverage of four list states and individual selection from omitted lists for every kind, every supported protocol version, every projection error, and at least one postcondition failure. |
 | [`test-view-fixtures.mjs`](test-view-fixtures.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | Recomputes the Effective Protocol View and merge cases in `view-fixtures/` (Sections 4.12 and 4.13) with `mcpdesc-views.mjs`: each expected document is valid and semantically equivalent to the result, each expected failure is thrown and names an existing requirement anchor, every merge result satisfies the round-trip invariant, every input and expected file is used, and each operation has result and failure cases. |
 | [`test-conversion-fixtures.mjs`](test-conversion-fixtures.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | Checks the version conversion profile in `conversion/` (Proposal 0028) without implementing conversion for users: recomputes each case from the conversion rules (automatic rewrites, requested fixes, then the candidate validator), fails on any target error that no conversion rule explains, and requires coverage of every released source document, conversion rule, fix, and diagnostic code. Historical results are temporarily retargeted to the candidate for validation; expected patches retain their historical target. Source documents are checked against the frozen source schema; their semantic validity is checked in `@mcpdesc/core`. |
+| [`primitive-list-merge-cases.mjs`](primitive-list-merge-cases.mjs) | Used by `test-views.mjs` in `npm test`. | 128 ordered pairs across four primitive kinds, four list states and shared or distinct protocol versions. |
 | [`test-views.mjs`](test-views.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | See its module header for the behaviors covered. |
 | [`test-validation-rules.mjs`](test-validation-rules.mjs) | Invoked by `npm test`; therefore also runs in repository CI. | Checks the candidate specification's validation rule registry (`validation/rules/`) against `validation/rule.schema.json`, identifier ownership, protocol version applicability, source tiers, the support-tier policy for gaps, and fixture evidence. Fails when a fixture citation's outcome differs from what the candidate validator or projection case shows, a fixture diagnostic identifies no active rule or a severity without cited evidence, a projection failure is cited by a rule whose requirements do not define it, the validator references an unregistered rule, a location, requirement anchor, or fixture pointer does not resolve, or a rule cites no requirement anchor. Also fails when a canonical schema definition has no `documentSchema` owner or a location is owned twice, a requirement anchor is neither cited by a rule nor listed in `validation/unchecked-requirements.yaml`, or an obligation sentence has no anchor (Proposal 0033). Also checks the candidate validator's rule results (Proposal 0031): every fixture result matches `validation/result.schema.json` with one result per rule and declared version, every `passed` result has a recorded evaluation, no check in a skipped stage is `passed` or `not-applicable`, diagnostic protocol versions are within the rule's applicability, every declared semantic check is evaluated by some fixture, and each citation's outcome matches the evaluations within its fragment and the document's rule results. Reports the catalog coverage: owned schema locations, document-schema failures attributed below the root, rules with failure evidence, and anchored obligations, and the rule-result status counts. |
 | [`normalize-schema.mjs`](normalize-schema.mjs) | Invoked explicitly with `npm run schema:normalize -- <schema.json> [...]`; release-candidate preparation uses the same formatter internally. | Recursively sorts object keys and writes two-space JSON with one trailing newline. Array order is preserved. |
@@ -133,6 +134,11 @@ Link to the baseline's manifest for its proposal history and redirect inherited
 references to durable records in `proposals/`. Capture and list snapshots only
 as proposals are implemented in the new version. Preserve released artifacts.
 
+For active draft snapshots, `npm run validate` checks the header for a
+public issue link (`Related issue` or `Related issues`) and one `Review PR`
+with the full, plain proposal PR URL. Reviewers verify the destinations,
+status and design against the [proposal workflow](../GOVERNANCE.md#draft-snapshots-and-review-stage-proposals).
+
 ## Draft snapshot publication
 
 Public draft snapshots use annotated tags named `v<version>-draft.<iteration>`, such as `v0.8.0-draft.1`. They identify an immutable review and interoperability baseline but do not create a new `mcpdesc` conformance version or a stable release.
@@ -196,3 +202,54 @@ npm run schema:diff -- old-schema.json new-schema.json
 ```
 
 The comparison reports root `$id` and `description` changes as release metadata. All other added, removed, or changed JSON Pointers are reported under validation changes. The command exits with status 0 when there are no validation changes, status 1 when validation changes exist, and status 2 for usage or input errors.
+
+## 0.9.1 validation audit
+
+From the repository root with its dependencies installed and 0.9.0 history
+available, run `node scripts/audit-0.9.1-validation.mjs /path/to/standalone.js`.
+Use the validator package from Core commit 71356ad (0.15.0-rc.2) with its
+locked dependencies installed. The script accepts an explicit path, checks
+the package version and compares both selectors. This optional historical
+check is separate from CI. See the [audit report](../audits/validation-0.9.1.md).
+
+## Rule history
+
+Update `spec/draft/validation/rule-changes/manifest.yaml` with each contribution.
+List origins oldest first by first implementation date. Keep the date when
+revising a summary. For ties, use implementation order. Link proposals to
+their snapshots and explain maintenance in the summary. Set `baseline.snapshot`
+once when initializing the draft.
+
+For the active draft, add `spec/draft/validation/rule-changes/NNNN.yaml`
+with a quoted `proposal` number and an `events` list. Use
+`maintenance-<slug>.yaml` and `maintenance: <slug>` for independent edits.
+Copy the structure of [0038](../spec/draft/validation/rule-changes/0038.yaml).
+Revise an existing event for the same origin and ID. Never reuse another
+proposal's event. The [schema](../spec/draft/validation/rule-changes.schema.json)
+lists allowed labels. Keep diagnostic impact separate from compatibility.
+
+Attribute each effect to the proposal that introduced it. For example, 0037
+allowed empty elicitation arrays and 0039 defined their meaning. To correct
+attribution without editing the rule, move the effect to a new or revised
+event for the same ID in another origin. Keep the lifecycle, change labels,
+schema pointers and successors together. Review the summary, requirement
+links and compatibility notes against the proposal.
+
+Run `npm run rules:changes` to check all contributions against the stable
+catalog. Run `npm run rules:changes -- <base-commit-sha>` against the PR
+target on the merged tree. CI checks the merge commit against its base.
+Each changed record needs a new or revised event in the PR. For existing
+rules, only those events count toward the required labels for that rule.
+
+| Changed field | Required label |
+|---|---|
+| `title`, `summary`, `description` | `editorial` |
+| `specification`, `sources` | `reference` |
+| `fixtures` | `evidence` |
+
+The stable comparison uses all contributions. It also checks that removing
+a positive `minItems` or `minProperties` at a retained schema location
+has a corresponding `schema` pointer in the history.
+
+Reviewers verify attribution, reversions and indirect behavior manually.
+Use `npm test` before release. Older tags need no generated history.

@@ -1,0 +1,7 @@
+{
+  "description": "An omitted Resource list does not bypass source validation.",
+  "document": "../fixtures/expected-invalid/missing-tool-input-schema.json",
+  "protocolVersion": "2026-07-28",
+  "kind": "resource",
+  "expectedError": "projection-source-invalid"
+}
