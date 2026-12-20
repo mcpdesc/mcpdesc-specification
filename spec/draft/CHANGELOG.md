@@ -62,7 +62,7 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 - Add six merge fixtures for omitted, empty and populated Tool lists under
   proposal 0038, with evidence for `mcpdesc.view.merge`.
 
-- Review [validation catalog changes for 0037 and 0038](validation/catalog-changes-0.9.1.md).
+- Track [rule changes by origin](validation/rule-changes/manifest.yaml) for 0037, 0038 and 0039.
   Correct example and sampling rule descriptions and evidence, clarify list
   completeness in terminology and align the proposal manifest with its snapshot.
 
@@ -210,7 +210,7 @@ Discriminator-driven schema validation
 
 - Implemented review-stage [Proposal 0034](../0.9.0/proposal-snapshots/0034-discriminator-driven-schema-validation.md), captured in [the proposal manifest](../0.9.0/PROPOSALS.md) and tracked in [issue #112](https://github.com/mcpdesc/mcpdesc-specification/issues/112) and [PR #113](https://github.com/mcpdesc/mcpdesc-specification/pull/113). Eight unambiguously discriminated object unions now use guarded `if`/`then` alternatives instead of `oneOf`, preserving document acceptance, closure, and extension eligibility. Other unions are unchanged. Review-stage content remains subject to incompatible change or removal.
 - Section 16.5 explains branch-specific diagnostics without changing the validation-result format. The candidate validator omits redundant conditional summaries only when specific selected-branch failures are present, retaining independent failures and rule attribution. Updated the resource-link `size` catalog pointer without changing rule IDs.
-- Added fixtures and generated equivalence, diagnostic, rule-result, and runtime/standalone CSP checks. Raw schema paths and diagnostic counts change; see the [migration guidance](guides/migration-0.8-to-0.9.md#discriminator-driven-diagnostics-after-rc1). Published RC.1 and stable snapshots remain unchanged.
+- Added fixtures and generated equivalence, diagnostic, rule-result, and runtime/standalone CSP checks. Raw schema paths and diagnostic counts change. Published RC.1 and stable snapshots remain unchanged.
 
 ### Release Candidate 1 — 2026-11-02 (`v0.9.0-rc.1`)
 
@@ -519,7 +519,7 @@ The accepted proposals represented by this release are listed in the [0.8.0 prop
 ## [0.5.0] — 2026-03-17
 
 ### Changed
-- **Renamed `transport` field to `transports`** (plural) for consistency with `tools`, `resources`, `prompts` and OpenAPI's `servers` — see [DECISION-001](../../docs/maintainers/design/mcp-description/DECISION-001-transports-array.md)
+- **Renamed `transport` field to `transports`** (plural) for consistency with `tools`, `resources`, `prompts` and OpenAPI's `servers` — see DECISION-001
 - **Added transport-scoped `security`** — each transport MAY include its own `security` array that overrides the root-level default (see Section 6.4)
 - Root-level `security` is now the default; transport-level `security` overrides it (OpenAPI-style inheritance)
 

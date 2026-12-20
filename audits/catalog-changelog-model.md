@@ -2,12 +2,12 @@
 
 The [0.9.1 changelog preview](rule-history/preview.md) applies the model to
 proposals 0037, 0038 and 0039. The [event model](rule-history/README.md) defines
-the review data. Publication and website integration remain separate work.
+the review data. The [source manifest](../spec/draft/validation/rule-changes/manifest.yaml) orders contributions.
 
 ## Reading the changelog
 
 Start with the target version, baseline and scope. Count distinct rules and
-events separately. In this draft 18 updated rules account for 27 updates.
+events separately. Derive counts from the events for the selected version.
 
 | Section | Lifecycle | Meaning |
 |---|---|---|
@@ -37,7 +37,7 @@ summary and change types. Include only relevant supporting information.
 
 The [audit](validation-0.9.1.md) retains unchanged controls, intermediate
 candidate behavior, unchecked requirements and unresolved questions.
-The [earlier comparison](../spec/draft/validation/catalog-changes-0.9.1.md)
-remains a reference for schema evidence and migration notes. The specification
+The [consumer guide](../spec/draft/validation/catalog-changes-0.9.1.md)
+summarizes migration actions. The specification
 changelog summarizes the release. Rule and result format changes belong
 in their respective format changelogs.

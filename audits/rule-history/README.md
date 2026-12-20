@@ -2,9 +2,9 @@
 
 Start with the [0.9.1 preview](preview.md). Select a rule in New, Retired or Updated to
 see its history. [Source events](../../spec/draft/validation/rule-changes/) record intent. The
-[local review script](review.mjs) compares the actual records. This is a
-local model for the [audit](../validation-0.9.1.md), independent of the
-publication format and website.
+[local review script](review.mjs) compares the actual records. This local preview supports the
+[audit](../validation-0.9.1.md). The [manifest](../../spec/draft/validation/rule-changes/manifest.yaml)
+orders the contributions used to generate it.
 
 ## One event per rule and origin in a release
 
@@ -79,7 +79,7 @@ The preview derives changed top-level fields and fixture citation counts
 per rule across the two endpoints. A changed citation counts as one removal
 and one addition. The script checks IDs, event uniqueness, lifecycle, split
 links, anchor existence, changed record coverage, selected labels and the
-22 schema minima in scope. It reads the working draft. The source manifest supplies origin details and ordering.
+removed schema minima in scope. It reads the working draft. The source manifest supplies origin details and ordering.
 
 Check the summary and proposal attribution against the commits and normative
 text. An unchanged record can still have a behavior change. Human review

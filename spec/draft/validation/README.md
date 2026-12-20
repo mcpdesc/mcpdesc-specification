@@ -622,7 +622,7 @@ The rule-format version describes the data structure; the catalog snapshot
 identifies the specification requirements and documentation published together.
 The [rule-format changelog](CHANGELOG.md) records format and publication-contract
 changes; the [specification changelog](../CHANGELOG.md) records rule-content
-changes by draft and links to the [0.9.1 catalog comparison](catalog-changes-0.9.1.md).
+changes by draft and links to the [0.9.1 catalog migration notes](catalog-changes-0.9.1.md).
 Format `1.1.0` is the Draft 3 catalog format; `1.2.0` is the Draft 4 format.
 Format `1.0.0` was published first but is used by no rule catalog. These
 versioned schemas remain unchanged. Format `1.2.0` added `documentSchema` and
