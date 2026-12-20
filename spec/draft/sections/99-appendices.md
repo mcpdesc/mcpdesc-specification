@@ -27,7 +27,7 @@ See [examples/full-featured.yaml](../examples/full-featured.yaml) for a complete
 
 ## Appendix C: JSON Schema
 
-The intended schema resource for this unpublished release candidate is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`. This repository contains the working JSON Schema at [../../../schemas/mcp-description/0.9.1.json](../../../schemas/mcp-description/0.9.1.json).
+The intended schema resource for this unpublished release candidate is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json`. This repository contains the working JSON Schema at [../../../schemas/mcp-description/0.9.1.json](../../../schemas/mcp-description/0.9.1.json).
 
 Frozen copies of earlier schemas may also be available from archival URLs, such as the legacy Draft 3 short URI `https://mcpdesc.org/schema/0.8.0.json` and the stable 0.7.0 mirror `https://mcpdesc.org/schema/mcp-description/0.7.0.json`. These URLs are only retrieval locations. They do not change the `$id` values embedded in the frozen schemas they mirror.
 

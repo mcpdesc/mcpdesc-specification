@@ -18,17 +18,23 @@ Use repository scripts as the source of deterministic release behavior. Do not r
    - Validator snapshot export: `npm run release:prepare -- validator <x.y.z|x.y.z-draft.n|x.y.z-rc.n|x.y.z-rev.YYYYMMDD> <output-directory>`
    - Stable: `npm run release:prepare -- stable <x.y.z> <YYYY-MM-DD>`
      The helper has end-to-end coverage in `scripts/test-freeze-version.mjs`. Review its complete output and complete the manual release decisions and prose.
-4. Complete the review-required prose, proposal provenance, schema pointers, tests, or status changes printed by the script. Match `PROPOSALS.md` to the actual Markdown files in `proposal-snapshots/`. Use Git history for provenance. Apply the rule history checks below before tagging. Snapshot exports require an exact approved tag at a clean `HEAD`.
-5. Run the matching check:
+4. Complete the review-required prose, proposal provenance, schema pointers, tests, or status changes printed by the script. Match `PROPOSALS.md` to the actual Markdown files in `proposal-snapshots/`. Use Git history for provenance. Apply the rule history checks below before tagging. Validator snapshot exports require an exact approved tag at a clean `HEAD`; schema deployment does not.
+5. Run the matching local preparation check:
    - `npm run release:check -- draft`
    - `npm run release:check -- rc`
    - `npm run release:check -- stable <x.y.z>`
-   - `npm run release:check -- stable-publication <x.y.z>` after stable schema deployment
-6. Run `npm test` and `git diff --check`. Stable releases must pass `stable-publication` before tagging. For a validator snapshot export, review its manifest, schema digest, semantic source, and fixture corpus before intake in `mcpdesc/core`.
+   These checks validate local metadata, not live schema hosting.
+6. Run `npm test` and `git diff --check`. For a validator snapshot export, review its manifest, schema digest, semantic source, and fixture corpus before intake in `mcpdesc/core`.
    For a validator revision (`x.y.z-rev.YYYYMMDD`), before tagging confirm against GOVERNANCE.md "Validator revision selectors" that the defect qualifies (otherwise use the next draft), that the work is on `release/<major>.<minor>.x`, and that the repository changelog in the commit to be tagged records each correction, its normative source, the behavior before and after, and every changed or moved fixture. After tagging, publish a GitHub release that announces the behavior change and the affected fixtures.
 7. Open a pull request with compatibility classification, validation results, and AI-assistance disclosure. Wait for CI and maintainer approval.
-8. Treat annotated specification tags as exact snapshot identities, not authorization to publish tooling packages. Validator package release authority belongs to `mcpdesc/core`.
-9. After specification publication, verify GitHub release state and schema provenance. Verify validator intake and publication in `mcpdesc/core` separately.
+8. For a new draft, release candidate, or stable specification release, pin the exact clean preparation commit approved by the maintainer and hand off its schema bytes and full SHA to `mcpdesc.org`. The maintainer may copy the schema into that site's `public/schema/mcp-description/<snapshot>.json` and invoke its `publish-mcpdesc-schema` skill for source verification, Astro build, deployment, and live checks. Schema hosting precedes tagging; do not require an existing tag or treat a draft or unmerged preparation PR as an automatic blocker. Resolve pending review decisions through explicit snapshot approval. Site commit/push/deployment permission is separate.
+9. After the canonical schema is live, run the matching networked publication check from the approved preparation checkout:
+   - Draft: `npm run release:check -- draft-publication`
+   - Release candidate: `npm run release:check -- rc-publication`
+   - Stable: `npm run release:check -- stable-publication <x.y.z>`
+   New companion schemas may be checked before tagging using a clean-commit catalog export with `--prepare` and `rules:check-publication -- <snapshot> <bundle> --schema-only`. This preview is not a final catalog publication.
+10. Only after validation, live publication checks, and explicit maintainer tagging approval, create and push the annotated specification tag at the approved release commit. If integration changes the commit, repeat the relevant checks and compare schema bytes before tagging; never overwrite a published schema identity. Treat tags as exact snapshot identities, not authorization to publish tooling packages. Validator package release authority belongs to `mcpdesc/core`.
+11. From the annotated tag, export final catalogs and validator snapshots and hand off documentation/catalog publication to `mcpdesc.org`. Verify GitHub release state and schema provenance. Verify validator intake and publication in `mcpdesc/core` separately.
 
 ## Rule history readiness
 

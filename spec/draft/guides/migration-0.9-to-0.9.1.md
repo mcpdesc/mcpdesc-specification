@@ -4,7 +4,7 @@ MCP Description 0.9.1 builds on 0.9.0. Its compatibility goal is that
 documents valid under 0.9.0 remain valid after changing `mcpdesc` to `0.9.1`
 and updating `$schema`, when present, to the applicable 0.9.1 schema identity.
 The currently published 0.9.1 schema is identified by
-`https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`.
+`https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json`.
 Unchanged documents continue to use their 0.9.0 version and schema.
 
 Validity does not guarantee unchanged meaning. Later changes may clarify

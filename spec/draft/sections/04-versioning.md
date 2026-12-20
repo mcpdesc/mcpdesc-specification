@@ -21,7 +21,7 @@ The specification uses [Semantic Versioning](https://semver.org/) for its versio
 The root `$schema` property, when present, identifies a JSON Schema resource for structurally validating the document's data model. It does not replace the `mcpdesc` format discriminator.
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json
 mcpdesc: 0.9.1
 ```
 

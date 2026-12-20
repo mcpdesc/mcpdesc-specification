@@ -95,10 +95,10 @@ Even when omission and an empty collection have the same meaning, their serializ
 
 <a id="req-serialization-schema-property"></a>MCP Description documents SHOULD include a `$schema` property that references the appropriate JSON Schema, for editor validation and tooling support. `$schema` has the same meaning in JSON and YAML. The referenced schema remains a JSON Schema when the document is serialized as YAML.
 
-For this release candidate, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
+For this release candidate, the intended `$schema` value is `https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json`; it is not yet published. Draft and release-candidate schema identifiers remain immutable once published. `$schema` does not replace the required `mcpdesc: 0.9.1` discriminator (see [Section 3.2](#32-root-object)).
 
 ```yaml
-$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json
+$schema: https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json
 mcpdesc: 0.9.1
 ```
 
