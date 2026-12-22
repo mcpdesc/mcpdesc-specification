@@ -25,6 +25,9 @@ This project uses specification versioning aligned with its `mcpdesc` field.
 
 ## Unreleased
 
+Terminology tweaks to address gaps with coding agents understanding.
+
+
 ## Release Candidate 2 — 2026-12-20 (`v0.9.1-rc.2`)
 
 Prepared from `v0.9.1-rc.1` for interoperability and release review. This

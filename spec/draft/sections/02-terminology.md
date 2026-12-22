@@ -7,19 +7,23 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ### 2.2 Definitions
 
 **MCP Description Document**
-A document conforming to this specification that describes an MCP server surface within an applicable context. A document can omit information or describe a restricted context; each present root primitive list nevertheless asserts completeness within that context and the applicable protocol versions (Section 3.4). The document uses the JSON-compatible data model defined in Section 3.1, serialized as conforming JSON or YAML.
+A document conforming to this specification that describes an MCP server surface within an applicable context.
 
 **Server Surface**
-The durable, externally relevant characteristics and behavior of an MCP server that an MCP Description document can represent, including transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
+The durable, externally relevant characteristics and behavior of an MCP server that includes transports, instructions, security requirements, capabilities, primitives, schemas, and applicable extensions.
 
 **Described Server Surface**
-A server surface represented by an MCP Description document. It does not need to include everything that server implements or exposes in every runtime context.
+A server surface represented by an MCP Description document. It need not include everything the server exposes at runtime across all applicable contexts.
 
 **Effective Protocol View**
-The projection of an MCP Description document containing the declarations applicable to one MCP protocol version.
+The projection of an MCP Description document containing the declarations applicable to one protocol version.
 
 **Applicable Context and Observation**
-The external context used to interpret an MCP Description document: the intended server surface or a particular observation, including its authorization context and time. An observation may concern a restricted context, but each present root primitive list still asserts completeness within that context and the applicable protocol versions. It does not assert completeness across other contexts or prove current server behavior. No default interpretation or context field is defined (Section 3.4).
+The external information necessary to interpret an MCP Description document: it may identify the intended server surface or a particular observation, including its authorization context and capture time.
+
+A typical observation is a runtime dump exported from a live server using an authorized connection and a specific protocol version.
+
+Each present primitive list in an observation is complete for the observed surface at capture time; this says nothing about other contexts or later server state (Section 3.4).
 
 **Primitive**
 A Tool, Resource, Resource Template, or Prompt declaration in an MCP Description. Indeed, the [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server) calls Tools, Resources, and Prompts server primitives.
