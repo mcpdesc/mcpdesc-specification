@@ -1,6 +1,8 @@
 # Changelog
 
-This changelog records repository governance, release-process, and project-tooling changes. Changes to the MCP Description format are recorded in the versioned specification changelog, currently [0.9.0](spec/0.9.0/CHANGELOG.md).
+This changelog records repository governance, release-process, and project-tooling changes. 
+
+Changes to the MCP Description specifications are recorded in the versioned specification changelogs, see [0.9.1 CHANGELOG](spec/0.9.1/CHANGELOG.md).
 
 ## Unreleased
 
