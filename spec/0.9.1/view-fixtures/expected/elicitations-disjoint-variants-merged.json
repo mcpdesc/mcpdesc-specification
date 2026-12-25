@@ -1,0 +1,19 @@
+{
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1.json",
+  "mcpdesc": "0.9.1",
+  "info": { "name": "elicitation-merge", "version": "1.0.0" },
+  "protocolVersions": ["2025-11-25", "2026-07-28"],
+  "tools": [
+    {
+      "name": "create_issue",
+      "protocolVersions": ["2025-11-25"],
+      "inputSchema": { "type": "object", "additionalProperties": false }
+    },
+    {
+      "name": "create_issue",
+      "protocolVersions": ["2026-07-28"],
+      "inputSchema": { "type": "object", "additionalProperties": false },
+      "elicitations": []
+    }
+  ]
+}

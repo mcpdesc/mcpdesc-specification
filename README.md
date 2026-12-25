@@ -8,16 +8,16 @@ A portable, machine-readable contract format for describing Model Context Protoc
 
 | Version | Status | Canonical source |
 |---|---|---|
-| 0.9.1 | Release Candidate 2 (`v0.9.1-rc.2`; prerelease) | [`spec/draft/`](spec/draft/) |
-| 0.9.0 | Current stable release | [`mcpdesc/mcpdesc-specification`](https://github.com/mcpdesc/mcpdesc-specification/tree/v0.9.0/spec/0.9.0) |
+| 0.9.1 | Current stable release | [`spec/0.9.1/`](spec/0.9.1/) |
+| 0.9.0 | Previous stable release | [`mcpdesc/mcpdesc-specification`](https://github.com/mcpdesc/mcpdesc-specification/tree/v0.9.0/spec/0.9.0) |
 | 0.8.0 | Previous stable release | [`mcpdesc/mcpdesc-specification`](https://github.com/mcpdesc/mcpdesc-specification/tree/v0.8.0/spec/0.8.0) |
 | 0.7.0 | Historical stable release | [`cisco-open/mcptoolkit-contract`](https://github.com/cisco-open/mcptoolkit-contract/tree/main/spec) |
 
 The machine-readable form of this status is in [`specification-status.json`](specification-status.json).
 
-MCP Description 0.9.0 is the current stable specification, with a canonical schema identity of `https://mcpdesc.org/schema/mcp-description/0.9.0.json`. 
-- it includes Proposals 0024–0036, YAML scalar-resolution clarification, and the normalized YAML presentation profile. 
-- the 0.9.0 [changelog](spec/0.9.0/CHANGELOG.md) and [migration guide](spec/0.9.0/guides/migration-0.8-to-0.9.md) describe the changes from 0.8.0. 
+MCP Description 0.9.1 is the current stable specification, with a canonical schema identity of `https://mcpdesc.org/schema/mcp-description/0.9.1.json`.
+- it adds empty collection attributes, primitive and elicitation list presence semantics, and validation rule change history.
+- the 0.9.1 [changelog](spec/0.9.1/CHANGELOG.md) and [migration guide](spec/0.9.1/guides/migration-0.9-to-0.9.1.md) describe the changes from 0.9.0.
 - executable validation is maintained as `@mcpdesc/validator` in the [`mcpdesc/core`](https://github.com/mcpdesc/core) tooling repository.
 
 MCP Description 0.9.0 builds on top of version 0.8.0 which 
